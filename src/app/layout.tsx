@@ -20,15 +20,18 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+        <link href="/css/bootstrap.min.css" rel="stylesheet" />
+        <link href="/css/font-awesome.min.css" rel="stylesheet" />
+        <link href="/css/style.css" rel="stylesheet" />
       </head>
       <body>
         <AuthProvider>
-          <Header />
-          <main className="min-h-[80vh]">
-            {children}
-          </main>
-          <Footer />
-        </AuthProvider>
+        <Header />
+        <main className="container min-h-[80vh]">
+          {children}
+        </main>
+        <Footer />
+      </AuthProvider>
       </body>
     </html>
   );

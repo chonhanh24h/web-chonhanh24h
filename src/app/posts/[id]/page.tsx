@@ -2,9 +2,9 @@
 
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { MapPin, Phone, MessageSquare, Share2, Heart, Calendar, User, ChevronRight, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { Loader2 } from 'lucide-react';
 import api from '@/services/api';
-import { motion } from 'framer-motion';
 
 export default function PostDetailPage() {
   const { id } = useParams();
@@ -28,144 +28,206 @@ export default function PostDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container min-h-[60vh] flex flex-col items-center justify-center gap-4">
+      <div className="container" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
         <Loader2 className="w-12 h-12 text-primary animate-spin" />
-        <p className="text-muted-foreground">Đang tải chi tiết tin đăng...</p>
+        <p>Đang tải chi tiết tin đăng...</p>
       </div>
     );
   }
 
   if (!post) {
     return (
-      <div className="container py-20 text-center">
-        <h2 className="text-3xl font-bold mb-4">Oops! Không tìm thấy tin đăng</h2>
-        <p className="text-muted-foreground mb-8">Tin đăng này có thể đã bị gỡ hoặc không tồn tại.</p>
+      <div className="container text-center" style={{ padding: '60px 0' }}>
+        <h2>Oops! Không tìm thấy tin đăng</h2>
+        <p style={{ marginBottom: '20px' }}>Tin đăng này có thể đã bị gỡ hoặc không tồn tại.</p>
         <button onClick={() => window.location.href = '/'} className="btn btn-primary">Quay về trang chủ</button>
       </div>
     );
   }
 
+  const nextImage = () => {
+    if (post.image && post.image.length > 0) {
+      setActiveImage((prev) => (prev + 1) % post.image.length);
+    }
+  };
+
+  const prevImage = () => {
+    if (post.image && post.image.length > 0) {
+      setActiveImage((prev) => (prev - 1 + post.image.length) % post.image.length);
+    }
+  };
+
   return (
-    <div className="container py-10">
-      <nav className="flex items-center gap-2 text-sm text-muted-foreground mb-8 overflow-x-auto whitespace-nowrap pb-2">
-        <a href="/" className="hover:text-primary">Trang chủ</a>
-        <ChevronRight className="w-4 h-4 flex-shrink-0" />
-        <a href={`/search?category=${post.categoryID}`} className="hover:text-primary">{post.category || 'Danh mục'}</a>
-        <ChevronRight className="w-4 h-4 flex-shrink-0" />
-        <span className="text-foreground font-medium truncate">{post.title}</span>
-      </nav>
+    <div>
+      <link href="/css/details.css" rel="stylesheet" />
+      <div id="search2">
+        <div id="breadcrumbs">
+          <ol className="breadcrumb">
+            <li><Link href="/">Trang chủ</Link></li>
+            <li><Link href={`/search?category=${post.categoryID}`}>{post.category || 'Danh mục'}</Link></li>
+            <li className="active">Tin đăng</li>
+          </ol>
+        </div>
+        <form className="form-inline" action="/search" method="GET">
+          <h3 className="col-md-2 col-sm-2 col-xs-12">Bạn cần tìm?</h3>
+          <div className="form-group col-md-3 col-sm-3 col-xs-4">
+            <input type="text" name="search" className="form-control" placeholder="Tên sản phẩm..." />
+          </div>
+          <div className="form-group col-md-3 col-sm-3 col-xs-3">
+            <select name="categoryID" className="form-control">
+              <option value="">Danh mục</option>
+            </select>
+          </div>
+          <div className="form-group col-md-3 col-sm-3 col-xs-3">
+            <select name="cityID" className="form-control">
+              <option value="">Khu vực</option>
+            </select>
+          </div>
+          <div className="form-group col-md-1 col-sm-1 col-xs-2">
+            <button type="submit" className="btn btn-default search-submit"><i className="glyphicon glyphicon-search"></i> </button>
+          </div>
+          <div className="clearfix"></div>
+        </form>
+      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        {/* Left: Images & Info */}
-        <div className="lg:col-span-2 space-y-8">
-          <div className="bg-card rounded-3xl overflow-hidden border border-border">
-            <div className="relative aspect-video bg-black flex items-center justify-center">
-              <img 
-                src={post.image?.[activeImage] || 'https://via.placeholder.com/800x600?text=ChợNhanh24h'} 
-                alt={post.title} 
-                className="max-w-full max-h-full object-contain"
-              />
-              <div className="absolute bottom-4 right-4 bg-black/50 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs">
-                {activeImage + 1} / {post.image?.length || 1}
-              </div>
+      <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
+
+      <div id="content">
+        <div id="post-article" className="col-md-8 col-sm-8 col-xs-12">
+          <div id="sort-bar">
+            <div className="col-md-6 col-sm-6 col-xs-6">
+              <button className="btn btn-default"><i className="fa fa-chevron-left" aria-hidden="true"></i> <span className="hidden-xs2">tin trước</span></button>
             </div>
-            {post.image?.length > 1 && (
-              <div className="p-4 flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
-                {post.image.map((img: string, idx: number) => (
-                  <button 
-                    key={idx}
-                    onClick={() => setActiveImage(idx)}
-                    className={`flex-shrink-0 w-24 h-20 rounded-xl overflow-hidden border-2 transition-all ${activeImage === idx ? 'border-primary' : 'border-transparent'}`}
-                  >
-                    <img src={img} className="w-full h-full object-cover" alt="" />
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="col-md-6 col-sm-6 col-xs-6">
+              <button className="btn btn-default"> <span className="hidden-xs2">tin sau</span> <i className="fa fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
           </div>
 
-          <div className="space-y-6">
-            <h1 className="text-3xl font-bold leading-tight">{post.title}</h1>
-            <div className="flex flex-wrap items-center gap-6 text-muted-foreground">
-              <span className="text-primary text-2xl font-bold">{post.price?.toLocaleString()} VNĐ</span>
-              <span className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {new Date(post.createdAt).toLocaleDateString('vi-VN')}</span>
-              <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {post.address}, {post.city}</span>
-            </div>
+          <header>
+            <h1>{post.title}</h1>
+            <p className="price">{post.price?.toLocaleString('vi-VN')} VND</p>
+          </header>
+          <section>
+            <div id="posted_photo">
+              <div id="selected_photo">
+                <img src={post.image?.[activeImage] || 'https://via.placeholder.com/800x600?text=ChợNhanh24h'} alt={post.title} />
+                {post.image?.length > 1 && (
+                  <>
+                    <div className="btn-redirect btn-prev" onClick={prevImage}>
+                      <i className="fa fa-chevron-left"></i>
+                    </div>
+                    <div className="btn-redirect btn-next" onClick={nextImage}>
+                      <i className="fa fa-chevron-right"></i>
+                    </div>
+                  </>
+                )}
+              </div>
 
-            <div className="pt-8 border-t border-border">
-              <h3 className="text-xl font-bold mb-4">Mô tả chi tiết</h3>
-              <p className="text-foreground/80 whitespace-pre-wrap leading-relaxed text-lg">
-                {post.content}
-              </p>
-            </div>
-
-            {/* Post attributes (dynamic) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-8 border-t border-border">
-              {post.maker && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Hãng xe</p>
-                  <p className="font-bold">{post.maker}</p>
-                </div>
-              )}
-              {post.year && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Năm sản xuất</p>
-                  <p className="font-bold">{post.year}</p>
-                </div>
-              )}
-              {post.acreage && (
-                <div>
-                  <p className="text-sm text-muted-foreground mb-1">Diện tích</p>
-                  <p className="font-bold">{post.acreage} m²</p>
+              {post.image?.length > 1 && (
+                <div id="slider_photo">
+                  <div className="btn-redirect2 text-center no-padding btn-prev col-md-1 col-sm-1 col-xs-2 owl-controls" onClick={prevImage}>
+                    <i className="fa fa-chevron-left owl-prev"></i>
+                  </div>
+                  <div className="slider_content col-md-10 col-sm-10 col-xs-8">
+                    <div className="owl-carousel owl-theme" style={{ display: 'flex', overflowX: 'auto', gap: '5px' }}>  
+                      {post.image.map((img: string, idx: number) => (
+                        <div key={idx} className="item" onClick={() => setActiveImage(idx)} style={{ cursor: 'pointer', border: activeImage === idx ? '2px solid #0097a6' : 'none' }}>
+                          <img src={img} alt="" style={{ height: '60px', width: 'auto' }} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="btn-redirect2 text-center no-padding btn-next col-md-1 col-sm-1 col-xs-2 owl-controls" onClick={nextImage}>
+                    <i className="fa fa-chevron-right owl-next"></i>
+                  </div>
+                  <div className="clearfix"></div>
                 </div>
               )}
             </div>
-          </div>
+            <div id="posted_action">
+              <div className="list-action">
+                <span className="fb_share_action"><i className="fa fa-facebook-official"></i></span>
+                <span className="report_action"><i className="fa fa-warning"></i></span>
+                <span className="favorite_action pull-right"><i className="fa fa-heart-o"></i></span>
+                <div className="clearfix"></div>  
+              </div>
+            </div>
+            <div id="posted_content">
+              <header>
+                <div className="price col-md-6 col-sm-6 col-xs-12 no-padding">
+                  <span>{post.price?.toLocaleString('vi-VN')} VND</span>
+                </div>
+                <div className="time col-md-6 col-sm-6 col-xs-12 no-padding text-right">
+                  <span><i className="fa fa-clock-o"></i> {new Date(post.createdAt).toLocaleDateString('vi-VN')}</span>
+                </div>
+                <div className="clearfix"></div>
+              </header>
+              <section>
+                <p style={{ whiteSpace: 'pre-wrap' }}>{post.content}</p>
+                <div style={{ marginTop: '20px' }}>
+                  {post.maker && <p><strong>Hãng xe:</strong> {post.maker}</p>}
+                  {post.year && <p><strong>Năm sản xuất:</strong> {post.year}</p>}
+                  {post.acreage && <p><strong>Diện tích:</strong> {post.acreage} m²</p>}
+                </div>
+              </section>
+            </div>
+            <div id="posted_user">
+              <div className="user_name col-md-6 col-sm-6 col-xs-6">
+                <h3>{post.name || 'Người dùng'}</h3>
+                <p>Tham gia từ: 2023</p>
+              </div>
+              <div className="user_contact col-md-3 col-sm-3 col-xs-3">
+                <button><i className="fa fa-envelope-o"></i> Liên hệ</button>
+              </div>
+              <div className="user_posted_online col-md-3 col-sm-3 col-xs-3">
+                <div>
+                  <h3>1</h3>
+                  <p>Đang đăng</p>  
+                </div>
+              </div>
+              <div className="user_contact_info col-md-12 col-sm-12 col-xs-12">
+                <div className="uc_info_list">
+                  <div className="uc_info_item">
+                    <div className="item-label col-md-4 col-sm-4 col-xs-6">
+                      <i className="fa fa-phone"></i> <span>Điện thoại</span>
+                    </div>
+                    <div className="item-content col-md-8 col-sm-8 col-xs-6">
+                      <span>{post.phone || '0123 456 789'}</span>
+                    </div>
+                    <div className="clearfix"></div>
+                  </div>
+                  <div className="uc_info_item">
+                    <div className="item-label col-md-4 col-sm-4 col-xs-6">
+                      <i className="fa fa-envelope-o"></i> <span>Địa chỉ</span>
+                    </div>
+                    <div className="item-content col-md-8 col-sm-8 col-xs-6">
+                      <span>{post.address}, {post.city}</span>
+                    </div>
+                    <div className="clearfix"></div>
+                  </div>
+                </div>
+              </div>
+              <div className="clearfix"></div>
+            </div>
+          </section>
         </div>
 
-        {/* Right: Seller Sidebar */}
-        <aside className="space-y-6">
-          <div className="bg-card p-6 rounded-3xl border border-border sticky top-32 shadow-lg">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-2xl">
-                {post.name?.[0]?.toUpperCase() || 'U'}
-              </div>
-              <div>
-                <h4 className="font-bold text-lg">{post.name || 'Người dùng'}</h4>
-                <p className="text-sm text-muted-foreground">Hoạt động 5 phút trước</p>
-              </div>
-            </div>
-
-            <div className="grid gap-4">
-              <button className="btn btn-primary w-full py-4 text-lg flex items-center justify-center gap-3">
-                <Phone className="w-6 h-6" /> Gọi điện: {post.phone}
-              </button>
-              <button className="btn btn-outline w-full py-4 text-lg flex items-center justify-center gap-3">
-                <MessageSquare className="w-6 h-6" /> Chat với người bán
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between mt-8 pt-8 border-t border-border">
-              <button className="flex items-center gap-2 hover:text-primary transition-colors">
-                <Heart className="w-6 h-6" /> Lưu tin
-              </button>
-              <button className="flex items-center gap-2 hover:text-primary transition-colors">
-                <Share2 className="w-6 h-6" /> Chia sẻ
-              </button>
-            </div>
-          </div>
-
-          <div className="bg-accent/30 p-6 rounded-3xl border border-dashed border-primary/20">
-            <h5 className="font-bold mb-3 flex items-center gap-2">
-              <User className="w-5 h-5 text-primary" /> Mẹo cho người mua
-            </h5>
-            <ul className="text-sm text-muted-foreground space-y-3 list-disc pl-5">
-              <li>KHÔNG chuyển khoản trước cho người bán.</li>
-              <li>Hẹn gặp ở nơi công cộng để xem hàng.</li>
-              <li>Kiểm tra kỹ tình trạng sản phẩm trước khi thanh toán.</li>
-            </ul>
-          </div>
-        </aside>
+        <div id="post-list-hot" className="col-md-4 col-sm-4 hidden-xs">
+          <ul>
+            <li>
+              <a href="#">
+                <img src="/images/post/post_hot01.jpg" alt="" />
+                <div className="post-num-pic"><span>5</span></div>
+                <div className="post-hot-desc">
+                  <h3>Camera singola</h3>
+                  <span>300 €</span>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+        
+        <div className="clearfix"></div>
       </div>
     </div>
   );

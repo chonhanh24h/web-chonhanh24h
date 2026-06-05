@@ -1,41 +1,35 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { 
-  ShoppingBag, Car, Home, Laptop, Smartphone, Briefcase, Zap, ArrowRight, Star, 
-  Bike, Tv, Shirt, Trophy, GraduationCap, Search, MapPin
-} from 'lucide-react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 const categories = [
-  { id: 1, name: "Ô tô", icon: Car, color: "#3B82F6", count: "12,450" },
-  { id: 2, name: "Xe máy", icon: Bike, color: "#10B981", count: "8,230" },
-  { id: 3, name: "Bất động sản", icon: Home, color: "#6366F1", count: "15,100" },
-  { id: 4, name: "Đồ gia dụng", icon: Tv, color: "#F59E0B", count: "3,400" },
-  { id: 5, name: "Thời trang", icon: Shirt, color: "#EC4899", count: "22,000" },
-  { id: 6, name: "Dịch vụ", icon: Briefcase, color: "#8B5CF6", count: "1,200" },
-  { id: 7, name: "Đồ điện tử", icon: Laptop, color: "#EF4444", count: "6,700" },
-  { id: 8, name: "Thể thao", icon: Trophy, color: "#F97316", count: "5,000" },
-  { id: 9, name: "Việc làm", icon: GraduationCap, color: "#06B6D4", count: "3,100" },
-  { id: 10, name: "Khác", icon: Star, color: "#6B7280", count: "4,200" },
+  { name: "Ô tô", iconClass: "fa fa-car", alias: "o-to" },
+  { name: "Xe máy", iconClass: "fa fa-motorcycle", alias: "xe-may" },
+  { name: "Bất động sản", iconClass: "fa fa-home", alias: "bat-dong-san" },
+  { name: "Đồ gia dụng", iconClass: "fa fa-television", alias: "do-gia-dung" },
+  { name: "Thời trang", iconClass: "fa fa-female", alias: "thoi-trang" },
+  { name: "Dịch vụ", iconClass: "fa fa-suitcase", alias: "dich-vu" },
+  { name: "Đồ điện tử", iconClass: "fa fa-desktop", alias: "do-dien-tu" },
+  { name: "Tuyển dụng & việc làm", iconClass: "fa fa-graduation-cap", alias: "viec-lam-tuyen-dung" }
 ];
 
 const areas = [
-  { name: "Toàn quốc", alias: "toan-quoc" },
   { name: "Hà Nội", alias: "ha-noi" },
   { name: "TP. Hồ Chí Minh", alias: "ho-chi-minh" },
-  { name: "Đà Nẵng", alias: "da-nẵng" },
+  { name: "Đà Nẵng", alias: "da-nang" },
   { name: "Cần Thơ", alias: "can-tho" },
   { name: "Hải Phòng", alias: "hai-phong" },
   { name: "Bình Dương", alias: "binh-duong" },
-  { name: "Đồng Nai", alias: "dong-nai" },
+  { name: "Đồng Nai", alias: "dong-nai" }
 ];
 
 const featuredPosts = [
   { 
     id: 1, 
     title: "Honda Civic 2022 - Đẹp xuất sắc, giá hời", 
-    price: "750,000,000 VNĐ", 
+    price: "750,000,000 VND", 
     location: "TP. Hồ Chí Minh", 
     image: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&q=80&w=400",
     date: "10 phút trước"
@@ -43,15 +37,15 @@ const featuredPosts = [
   { 
     id: 2, 
     title: "Căn hộ 2PN Vinhomes Grand Park view hồ", 
-    price: "3,200,000,000 VNĐ", 
-    location: "TP. Thủ Đức", 
+    price: "3,200,000,000 VND", 
+    location: "TP. Hồ Chí Minh", 
     image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&q=80&w=400",
     date: "25 phút trước"
   },
   { 
     id: 3, 
     title: "iPhone 15 Pro Max 256GB VN/A", 
-    price: "24,500,000 VNĐ", 
+    price: "24,500,000 VND", 
     location: "Hà Nội", 
     image: "https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&q=80&w=400",
     date: "1 giờ trước"
@@ -59,7 +53,7 @@ const featuredPosts = [
   { 
     id: 4, 
     title: "MacBook Air M2 Silver 8G/256", 
-    price: "18,900,000 VNĐ", 
+    price: "18,900,000 VND", 
     location: "Đà Nẵng", 
     image: "https://images.unsplash.com/photo-1611186871348-b1ec696e52c9?auto=format&fit=crop&q=80&w=400",
     date: "3 giờ trước"
@@ -67,231 +61,291 @@ const featuredPosts = [
 ];
 
 export default function HomePage() {
+  const router = useRouter();
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('');
+  const [area, setArea] = useState('toan-quoc');
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    let url = `/search?area=${area}`;
+    if (category) url += `&category=${category}`;
+    if (query) url += `&q=${query}`;
+    router.push(url);
+  };
+
   return (
-    <div className="pb-20 overflow-x-hidden">
-      {/* Hero Section */}
-      <section className="relative min-h-[500px] md:min-h-[600px] flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-background to-accent/10 -z-10" />
-        <div className="absolute top-0 left-0 w-full h-full opacity-[0.03] -z-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, black 1px, transparent 0)', backgroundSize: '40px 40px' }} />
+    <div>
+      <style>{`
+        .btn-1 {
+          width: 100%;
+          height: 48px;
+          display: block;
+          border: 2px solid rgba(247, 245, 241, 1);
+          padding: 13px 0 0;
+          position: relative;
+          margin-bottom: 10px;
+          text-decoration: none;
+        }
+        .btn-2 {
+          float: left;
+          width: 49%;
+          height: 48px;
+          display: block;
+          border: 2px solid rgba(247, 245, 241, 1);
+          padding: 13px 0 0;
+          position: relative;
+          margin-bottom: 10px;
+          text-decoration: none;
+        }
+        .btn-1:hover, .btn-2:hover {
+          text-decoration: none;
+        }
+        .btn-2:nth-child(odd) {
+          margin-left: 1%;
+        }
+        .btn-2:nth-child(even) {
+          margin-right: 1%;
+        }
+        .btn-1 p, .btn-2 p {
+          color: #0097A6;
+          text-align: center;
+          text-transform: uppercase;  
+          font-weight: bold;
+          font-size: 14px;
+        }
+        .line_1 {
+          position: absolute;
+          top: -2px;
+          left: 0px;
+          width: 0px;
+          height: 2px;
+          background: #0097A6;
+          transition: .4s width ease-out .5s;
+        }
+        .line_2 {
+          position: absolute;
+          top: -2px;
+          right: -2px;
+          background: #0097A6;
+          width: 2px;
+          height: 0px;
+          transition: .4s height ease-out .1s;
+        }
+        .line_3 {
+          position: absolute;
+          bottom: -2px;
+          right: 0px;
+          width: 0px;
+          height: 2px;
+          background: #0097A6;
+          transition: .4s width ease-out .5s;
+        }
+        .line_4 {
+          position: absolute;
+          bottom: -2px;
+          left: -2px;
+          background: #0097A6;
+          width: 2px;
+          height: 0px;
+          transition: .4s height ease-out .1s;
+        }
+        .btn-1:hover .line_1, .btn-2:hover .line_1 {
+          width: 100%;
+          transition: .4s width ease-out .1s;
+        }
+        .btn-1:hover .line_2, .btn-2:hover .line_2 {
+          height: 48px;
+          transition: .4s height ease-out .5s;
+        }
+        .btn-1:hover .line_3, .btn-2:hover .line_3 {
+          width: 100%;
+          transition: .4s width ease-out .1s;
+        }
+        .btn-1:hover .line_4, .btn-2:hover .line_4 {
+          height: 48px;
+          transition: .4s height ease-out .5s;
+        }
         
-        <div className="container text-center pt-20">
-          <motion.h1 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-4xl md:text-7xl font-bold mb-10 tracking-tight leading-[1.1]"
-          >
-            Bạn cần tìm gì hôm nay?
-          </motion.h1>
-          
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.1 }}
-            className="max-w-4xl mx-auto w-full mb-12"
-          >
-            <div className="search-container">
-              <div className="search-input-group">
-                <Search className="w-5 h-5 text-muted-foreground mr-2" />
-                <input type="text" placeholder="Bạn muốn mua gì?" className="search-input" />
-              </div>
-              <div className="search-select-group">
-                <ShoppingBag className="w-5 h-5 text-muted-foreground mr-2" />
-                <select className="search-select">
-                  <option value="">Danh mục</option>
-                  {categories.map(c => <option key={c.id} value={c.name}>{c.name}</option>)}
-                </select>
-              </div>
-              <div className="search-select-group">
-                 <MapPin className="w-5 h-5 text-muted-foreground mr-2" />
-                 <select className="search-select">
-                   <option value="toan-quoc">Khu vực</option>
-                   {areas.map(a => <option key={a.alias} value={a.alias}>{a.name}</option>)}
-                 </select>
-              </div>
-              <button className="search-btn">
-                <Search className="w-6 h-6" />
-              </button>
-            </div>
-          </motion.div>
+        /* Product Cards styling matching detail page sidebar list */
+        .post-card-grid {
+          margin-top: 40px;
+          margin-bottom: 40px;
+        }
+        .post-card-grid h2 {
+          font-size: 24px;
+          font-weight: bold;
+          margin-bottom: 20px;
+          color: #5A5A5A;
+        }
+        .post-card-item {
+          border: 1px solid #ccc;
+          border-radius: 5px;
+          background: #fff;
+          margin-bottom: 20px;
+          overflow: hidden;
+          transition: all 0.3s ease;
+        }
+        .post-card-item:hover {
+          box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .post-card-item img {
+          width: 100%;
+          height: 180px;
+          object-cover: cover;
+        }
+        .post-card-body {
+          padding: 15px;
+        }
+        .post-card-body h3 {
+          font-size: 16px;
+          font-weight: 600;
+          margin: 0 0 10px 0;
+          height: 40px;
+          overflow: hidden;
+          color: #5A5A5A;
+        }
+        .post-card-body .price {
+          font-size: 18px;
+          font-weight: bold;
+          color: #F9423A;
+        }
+        .post-card-body .location {
+          font-size: 12px;
+          color: #969696;
+          margin-top: 5px;
+        }
+      `}</style>
 
-          <motion.p 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="text-muted-foreground text-sm md:text-base max-w-2xl mx-auto font-medium"
-          >
-            Hàng nghìn tin đăng mới mỗi ngày giúp bạn tìm thấy món đồ ưng ý nhất.
-          </motion.p>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="container mt-20">
-        <div className="flex items-center justify-between mb-12">
-          <div>
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Danh mục mua bán hàng đầu</h2>
-            <p className="text-muted-foreground">Khám phá xu hướng tìm kiếm hôm nay</p>
+      <div id="search">
+        <form className="form-inline" onSubmit={handleSearch}>
+          <h3 className="col-md-2 col-sm-12 col-xs-12 text-center" style={{ margin: 0, padding: '10px 5px 10px 0px', fontWeight: 'bold' }}>Bạn cần tìm?</h3>
+          <div className="form-group col-md-3 col-sm-4 col-xs-12" style={{ paddingRight: 0 }}>
+            <input 
+              type="text" 
+              className="form-control" 
+              placeholder="Samsung galaxy S7, Exciter 2015"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              style={{ width: '100%', height: '50px' }}
+            />
           </div>
-          <Link href="/search" className="btn btn-outline py-2 px-4 rounded-xl text-sm font-bold group">
-            Tất cả danh mục <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-        </div>
-        
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5 gap-4 md:gap-6">
-          {categories.map((cat, idx) => (
-            <motion.div
-              key={cat.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.05 }}
-              viewport={{ once: true }}
-              className="group cursor-pointer flex flex-col items-center"
+          <div className="form-group col-md-3 col-sm-4 col-xs-6" style={{ paddingRight: 0 }}>
+            <select 
+              className="form-control"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              style={{ width: '100%', height: '50px' }}
             >
-              <div 
-                className="w-full aspect-square rounded-[2rem] mb-4 flex items-center justify-center transition-all duration-500 group-hover:shadow-xl group-hover:shadow-primary/10 group-hover:-translate-y-2 relative overflow-hidden"
-                style={{ backgroundColor: `${cat.color}10` }}
-              >
-                <div 
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br"
-                  style={{ backgroundImage: `linear-gradient(to bottom right, ${cat.color}20, ${cat.color}05)` }}
-                />
-                <cat.icon className="w-10 h-10 transition-transform duration-500 group-hover:scale-110 relative z-10" style={{ color: cat.color }} />
-              </div>
-              <p className="text-center font-bold text-sm md:text-base group-hover:text-primary transition-colors">{cat.name}</p>
-              <p className="text-center text-xs font-medium text-muted-foreground mt-1 opacity-60">{cat.count} tin đăng</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Areas Section */}
-      <section className="container mt-32">
-        <div className="text-center mb-16">
-           <h2 className="text-3xl md:text-4xl font-bold mb-4 tracking-tight leading-tight">Mạng lưới mua bán rộng khắp</h2>
-           <p className="text-muted-foreground max-w-xl mx-auto">Chọn khu vực bạn muốn tìm kiếm sản phẩm và dịch vụ tốt nhất gần bạn</p>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {areas.map((area, idx) => (
-             <motion.div
-                key={area.alias}
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ delay: idx * 0.05 }}
-                viewport={{ once: true }}
-                className="area-card"
-             >
-                <div className="area-line line-top" />
-                <div className="area-line line-right" />
-                <div className="area-line line-bottom" />
-                <div className="area-line line-left" />
-                <p>{area.name}</p>
-             </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* Featured Posts */}
-      <section className="container mt-32">
-        <div className="flex items-center justify-between mb-12">
-           <div>
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Tin đăng nổi bật</h2>
-            <p className="text-muted-foreground">Lựa chọn tốt nhất dành riêng cho bạn</p>
+              <option value="">Danh mục</option>
+              {categories.map(cat => (
+                <option key={cat.alias} value={cat.alias}>{cat.name}</option>
+              ))}
+            </select>
           </div>
-          <Link href="/search" className="btn btn-outline py-2 px-4 rounded-xl text-sm font-bold group">
-            Xem thêm <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </Link>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-          {featuredPosts.map((post, idx) => (
-            <motion.div
-              key={post.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.1 }}
-              viewport={{ once: true }}
-              className="group bg-card rounded-[2rem] overflow-hidden border border-border/50 hover:shadow-2xl hover:shadow-primary/10 hover:border-primary/20 transition-all duration-500"
+          <div className="form-group col-md-3 col-sm-4 col-xs-6" style={{ paddingRight: 0 }}>
+            <select 
+              className="form-control"
+              value={area}
+              onChange={(e) => setArea(e.target.value)}
+              style={{ width: '100%', height: '50px' }}
             >
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <img 
-                  src={post.image} 
-                  alt={post.title} 
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
-                <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-md text-primary px-3 py-1.5 rounded-xl text-xs font-bold shadow-sm">
-                  {post.date}
-                </div>
-              </div>
-              <div className="p-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2 py-0.5 rounded-md bg-accent text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Cá nhân</span>
-                  <span className="text-[10px] text-muted-foreground">• {post.location}</span>
-                </div>
-                <Link href={`/posts/${post.id}`} className="font-bold text-lg mb-3 block line-clamp-2 hover:text-primary transition-colors leading-snug">
-                  {post.title}
-                </Link>
-                <div className="flex items-end justify-between mt-6">
-                  <div>
-                    <p className="text-primary text-xl font-black">{post.price}</p>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-accent group-hover:bg-primary group-hover:text-white transition-all duration-300 flex items-center justify-center">
-                    <ArrowRight className="w-5 h-5" />
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+              <option value="toan-quoc">Khu vực</option>
+              {areas.map(a => (
+                <option key={a.alias} value={a.alias}>{a.name}</option>
+              ))}
+            </select>
+          </div>
+          <div className="form-group col-md-1 col-sm-12 col-xs-12" style={{ paddingRight: 0 }}>
+            <button type="submit" className="btn btn-default search-submit" style={{ width: '100%', height: '50px', background: '#0097A6', color: '#fff', fontSize: '20px', fontWeight: 'bold', border: 'none' }}>
+              <i className="glyphicon glyphicon-search"></i>
+            </button>
+          </div>
+          <div className="clearfix"></div>
+        </form>
+      </div>
 
-      {/* App CTA */}
-      <section className="container mt-40">
-        <div className="bg-gradient-to-br from-primary to-primary/80 rounded-[3rem] p-10 md:p-20 relative overflow-hidden flex flex-col lg:flex-row items-center gap-16 shadow-2xl shadow-primary/20">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl p-10" />
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-accent/20 rounded-full translate-y-1/2 -translate-x-1/2 blur-2xl" />
-          
-          <div className="flex-1 text-white z-10 text-center lg:text-left">
-            <h2 className="text-4xl md:text-6xl font-black mb-8 leading-tight tracking-tight">Trải nghiệm ứng dụng <br /> trên di động</h2>
-            <p className="text-white/80 text-lg md:text-xl mb-12 max-w-xl mx-auto lg:mx-0 leading-relaxed font-medium">
-              Mua bán dễ dàng mọi lúc mọi nơi với ứng dụng Chợ Nhanh 24h.
+      <div id="content">
+        <div id="category-hot" className="col-md-6 col-sm-6 col-xs-12" style={{ margin: '40px 0px' }}>
+          <h2 style={{ margin: '0px 0px 15px', fontWeight: 'bold' }}>Những danh mục hàng đầu</h2>
+          <div id="category-hot-top" style={{ background: '#e4f2f2', padding: '10px 0px', borderRadius: '5px', marginBottom: '15px' }}>
+            <p style={{ fontSize: '16px', lineHeight: '34px', textAlign: 'center', margin: 0, color: '#0097A6' }}>
+              Các mục được tìm kiếm hàng đầu!
             </p>
-            <div className="flex flex-wrap justify-center lg:justify-start gap-6">
-              <button className="bg-white text-black px-8 py-4 rounded-2xl flex items-center gap-4 hover:scale-105 hover:shadow-xl transition-all duration-300 group">
-                <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center group-hover:bg-primary transition-colors">
-                   <Zap className="w-6 h-6 text-white" />
+            {categories.slice(0, 4).map(cat => (
+              <Link key={cat.alias} href={`/search?category=${cat.alias}`} className="cat-hot-item col-md-3 col-sm-6 col-xs-6">
+                <div>
+                  <div className="cat-icon" style={{ height: '80px', textAlign: 'center', fontSize: '60px', paddingTop: '5px' }}><i className={cat.iconClass}></i></div>
+                  <div className="cat-name" style={{ padding: '5px', fontSize: '16px', textAlign: 'center', fontWeight: 'bold' }}>{cat.name}</div>
                 </div>
-                <div className="text-left">
-                  <p className="text-[10px] opacity-60 uppercase font-black">Get it on</p>
-                  <p className="text-xl font-black">Google Play</p>
-                </div>
-              </button>
-              <button className="bg-black text-white px-8 py-4 rounded-2xl border border-white/20 flex items-center gap-4 hover:scale-105 hover:shadow-xl transition-all duration-300 group">
-                <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center group-hover:bg-primary transition-colors">
-                   <Smartphone className="w-6 h-6 text-black group-hover:text-white" />
-                </div>
-                <div className="text-left">
-                  <p className="text-[10px] opacity-60 uppercase font-black">Download on the</p>
-                  <p className="text-xl font-black">App Store</p>
-                </div>
-              </button>
-            </div>
+              </Link>
+            ))}
+            <div className="clearfix"></div>
           </div>
-          
-          <div className="flex-1 relative z-10 w-full max-w-md hidden lg:block">
-            <div className="aspect-[3/4] rounded-[2.5rem] bg-white/10 p-6 backdrop-blur-xl border border-white/20 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-700">
-               <div className="w-full h-full rounded-[1.5rem] bg-white overflow-hidden shadow-inner flex flex-col items-center justify-center gap-6">
-                  <div className="w-20 h-20 bg-primary/10 rounded-[1.5rem] flex items-center justify-center shadow-lg shadow-primary/5">
-                     <div className="text-primary font-black text-3xl">CH</div>
-                  </div>
-                  <div className="text-center px-6">
-                     <p className="text-primary font-black text-2xl mb-2">Chợ Nhanh</p>
-                     <p className="text-muted-foreground text-xs font-bold uppercase tracking-widest">Sẵn sàng ngay</p>
-                  </div>
-                  <div className="w-48 h-10 rounded-full bg-primary/5 mt-4" />
-               </div>
-            </div>
+
+          <div id="category-hot-list">
+            {categories.slice(4).map(cat => (
+              <Link key={cat.alias} href={`/search?category=${cat.alias}`} className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
+                <div>
+                  <div className="cat-icon" style={{ height: '80px', textAlign: 'center', fontSize: '60px', paddingTop: '5px' }}><i className={cat.iconClass}></i></div>
+                  <div className="cat-name" style={{ padding: '5px', fontSize: '16px', textAlign: 'center', fontWeight: 'bold' }}>{cat.name}</div>
+                </div>
+              </Link>
+            ))}
+            <div className="clearfix"></div>
           </div>
         </div>
-      </section>
+
+        <div id="area" className="col-md-6 col-sm-6 col-xs-12" style={{ margin: '40px 0px' }}>
+          <h2 style={{ margin: '0px 0px 15px', fontWeight: 'bold' }}>Mạng lưới mua bán rộng khắp</h2>
+          <div style={{ marginTop: '20px' }}>
+            <Link className="btn-1" href="/search?area=toan-quoc">
+              <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
+              <p>Toàn quốc</p>
+            </Link>
+            {areas.map(a => (
+              <Link key={a.alias} className="btn-2" href={`/search?area=${a.alias}`}>
+                <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
+                <p>{a.name}</p>
+              </Link>
+            ))}
+            <div className="clearfix"></div>
+          </div>
+        </div>
+
+        <div className="clearfix"></div>
+
+        <div id="banner" className="col-md-12 col-sm-12 col-xs-12 text-center" style={{ marginBottom: '30px' }}>
+          <Link href="/register"><img src="/images/banner_homepage.gif" alt="Đăng ký ngay" style={{ width: '100%' }} /></Link>
+        </div>
+
+        <div className="clearfix"></div>
+
+        {/* Featured Posts Grid matching traditional timmuaraoban layout */}
+        <div className="post-card-grid col-md-12">
+          <h2>Tin đăng mới nổi bật</h2>
+          <div className="row">
+            {featuredPosts.map(post => (
+              <div key={post.id} className="col-md-3 col-sm-6 col-xs-12">
+                <div className="post-card-item">
+                  <Link href={`/posts/${post.id}`}>
+                    <img src={post.image} alt={post.title} />
+                  </Link>
+                  <div className="post-card-body">
+                    <Link href={`/posts/${post.id}`} style={{ textDecoration: 'none' }}>
+                      <h3>{post.title}</h3>
+                    </Link>
+                    <p className="price">{post.price}</p>
+                    <p className="location"><i className="fa fa-map-marker"></i> {post.location} • {post.date}</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="clearfix"></div>
+      </div>
     </div>
   );
 }

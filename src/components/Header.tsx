@@ -1,63 +1,61 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { Search, User, LogOut, PlusSquare, Menu } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 const Header = () => {
   const { user, logout } = useAuth();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
   return (
-    <header className="glass sticky top-0 z-50 w-full py-3">
-      <div className="container flex items-center justify-between gap-4">
-        <Link href="/" className="text-xl md:text-2xl font-bold text-primary flex items-center gap-2 shrink-0">
-          <div className="bg-primary text-white w-8 h-8 md:w-10 md:h-10 flex items-center justify-center rounded-xl shadow-lg shadow-primary/20">
-            CH
-          </div>
-          <span className="hidden sm:inline tracking-tight">ChợNhanh24h</span>
-        </Link>
-
-        <div className="hidden md:flex flex-1 max-w-2xl mx-4">
-          <div className="relative w-full group">
-            <input 
-              type="text" 
-              placeholder="Tìm kiếm sản phẩm, tin đăng..." 
-              className="w-full pl-11 pr-4 py-2.5 rounded-2xl bg-secondary/50 border border-transparent focus:bg-background focus:border-primary/30 focus:ring-4 focus:ring-primary/10 outline-none transition-all duration-300"
-            />
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5 group-focus-within:text-primary transition-colors" />
-          </div>
-        </div>
-
-        <nav className="flex items-center gap-2 md:gap-4 shrink-0">
-          <Link href="/post" className="btn btn-primary px-4 md:px-6 py-2 h-10 md:h-11 hidden sm:flex">
-            <PlusSquare className="w-4 h-4 md:w-5 md:h-5" />
-            <span>Đăng tin</span>
+    <header className="container">
+      <div id="menu">
+        <ul className="pull-right">
+          <li><Link href="/meo-ban-hang">Mẹo bán hàng</Link></li>
+          <li><Link href="/lien-he">Liên hệ</Link></li>
+        </ul>
+      </div>
+      <div className="clearfix"></div>
+      <div id="quan-bar">
+        <div id="logo" className="pull-left" style={{ padding: '15px 0px' }}>
+          <Link href="/">
+            <img src="/images/logo.png" alt="Logo" style={{ width: '200px' }} />
           </Link>
-
+        </div>
+        <div id="login" className="pull-right" style={{ padding: '15px 0px' }}>
           {user ? (
-            <div className="flex items-center gap-2 md:gap-4">
-              <Link href="/profile" className="flex items-center gap-2 p-1 md:p-1.5 rounded-2xl hover:bg-accent transition-all">
-                <div className="w-8 h-8 md:w-9 md:h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
-                  <User className="w-4 h-4 md:w-5 md:h-5" />
-                </div>
-                <span className="hidden lg:inline font-medium text-sm">{user.email.split('@')[0]}</span>
-              </Link>
-              <button onClick={logout} className="w-8 h-8 md:w-9 md:h-9 flex items-center justify-center rounded-xl hover:bg-destructive/10 hover:text-destructive transition-all" title="Đăng xuất">
-                <LogOut className="w-4 h-4 md:w-5 md:h-5" />
+            <div className="dropdown pull-left" id="logged" style={{ position: 'relative' }}>
+              <button 
+                className="btn btn-default dropdown-toggle" 
+                type="button" 
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                style={{ color: '#fff', background: 'none', border: '1px solid #fff', borderRadius: '4px', fontWeight: 'bold' }}
+              >
+                <i className="glyphicon glyphicon-user"></i> {user.email ? user.email.split('@')[0] : 'Tài khoản'}
+                <span className="caret" style={{ marginLeft: '5px' }}></span>
               </button>
+              {dropdownOpen && (
+                <ul className="dropdown-menu" style={{ display: 'block', background: '#F9423A', minWidth: '200px', position: 'absolute', top: '100%', left: 0, zIndex: 1000 }}>
+                  <li><Link href="/my-ads" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-camera"></i> Tin đăng của tôi</Link></li>
+                  <li><Link href="/favorites" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-heart"></i> Yêu thích</Link></li>
+                  <li><Link href="/profile" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-user"></i> Tài khoản</Link></li>
+                  <li role="separator" className="divider" style={{ height: '1px', margin: '9px 0', overflow: 'hidden', backgroundColor: '#bf312c' }}></li>
+                  <li><a href="#" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={(e) => { e.preventDefault(); logout(); setDropdownOpen(false); }}><i className="glyphicon glyphicon-log-out"></i> Đăng xuất</a></li>
+                </ul>
+              )}
             </div>
           ) : (
-            <Link href="/login" className="flex items-center gap-2 px-3 py-2 rounded-2xl hover:bg-accent transition-all font-medium text-sm md:text-base">
-              <User className="w-4 h-4 md:w-5 md:h-5" />
-              <span>Đăng nhập</span>
-            </Link>
+            <>
+              <Link href="/login" id="btn-login" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', fontWeight: 'bold', height: '50px', fontSize: '20px' }}>Đăng nhập</button></Link>
+              <Link href="/register" id="btn-register" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', height: '50px', fontSize: '20px' }}>Đăng ký</button></Link>
+            </>
           )}
-
-          <button className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl hover:bg-accent transition-all">
-            <Menu className="w-6 h-6" />
-          </button>
-        </nav>
+          <Link href="/post" className="pull-left">
+            <button className="btn btn-default btn-post" id="btn-post" style={{ height: '50px', color: '#fff', fontSize: '20px', border: 'none', fontWeight: 'bold', width: '250px', background: '#bf312c' }}>Đăng tin <i className="glyphicon glyphicon-camera"></i></button>
+          </Link>
+        </div>
+        <div className="clearfix"></div>
       </div>
     </header>
   );

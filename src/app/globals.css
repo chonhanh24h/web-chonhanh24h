@@ -1,63 +1,63 @@
 :root {
-  --background: 0 0% 100%;
-  --foreground: 222.2 84% 4.9%;
+  --background: 0 0% 98.4%; /* #FBFBFB */
+  --foreground: 0 0% 35.3%; /* #5A5A5A */
 
   --card: 0 0% 100%;
-  --card-foreground: 222.2 84% 4.9%;
+  --card-foreground: 0 0% 35.3%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222.2 84% 4.9%;
+  --popover-foreground: 0 0% 35.3%;
 
-  --primary: 221.2 83.2% 53.3%;
-  --primary-foreground: 210 40% 98%;
+  --primary: 2 95% 60%; /* #F9423A - Brand Red-orange */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 210 40% 96.1%;
-  --secondary-foreground: 222.2 47.4% 11.2%;
+  --secondary: 0 0% 96.1%; /* Keep inputs light gray */
+  --secondary-foreground: 0 0% 35.3%;
 
-  --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 58.8%; /* #969696 */
 
-  --accent: 210 40% 96.1%;
-  --accent-foreground: 222.2 47.4% 11.2%;
+  --accent: 185 100% 95%; /* Very light teal */
+  --accent-foreground: 185 100% 33%;
 
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.2% 53.3%;
+  --border: 0 0% 86%; /* #D2D2D2 */
+  --input: 0 0% 86%;
+  --ring: 185 100% 33%; /* Brand Teal #0097A6 for focus ring */
 
-  --radius: 0.75rem;
+  --radius: 0.5rem;
 }
 
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
+  --background: 0 0% 98.4%;
+  --foreground: 0 0% 35.3%;
 
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
+  --card: 0 0% 100%;
+  --card-foreground: 0 0% 35.3%;
 
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 0 0% 35.3%;
 
-  --primary: 217.2 91.2% 59.8%;
-  --primary-foreground: 222.2 47.4% 11.2%;
+  --primary: 2 95% 60%;
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 0 0% 96.1%;
+  --secondary-foreground: 0 0% 35.3%;
 
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
+  --muted: 0 0% 94%;
+  --muted-foreground: 0 0% 58.8%;
 
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 185 100% 95%;
+  --accent-foreground: 185 100% 33%;
 
-  --destructive: 0 62.8% 30.6%;
+  --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+  --border: 0 0% 86%;
+  --input: 0 0% 86%;
+  --ring: 185 100% 33%;
 }
 
 * {
@@ -217,28 +217,30 @@ a {
   align-items: center;
   justify-content: center;
   height: 60px;
-  background: hsl(var(--secondary)/30);
-  border: 1px solid hsl(var(--border));
-  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid #F7F5F1;
+  border-radius: 6px;
   overflow: hidden;
   transition: all 0.3s ease;
   cursor: pointer;
 }
 
 .area-card p {
-  font-weight: 700;
-  color: hsl(var(--foreground));
+  font-weight: 600;
+  color: #0097A6;
   z-index: 10;
   transition: color 0.3s ease;
+  text-transform: uppercase;
+  font-size: 0.875rem;
 }
 
 .area-card:hover p {
-  color: hsl(var(--primary));
+  color: #0097A6;
 }
 
 .area-line {
   position: absolute;
-  background: hsl(var(--primary));
+  background: #0097A6; /* Teal border animation */
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -254,12 +256,11 @@ a {
 
 /* Search Form Refinements */
 .search-container {
-  background: hsla(var(--background), 0.8);
-  backdrop-filter: blur(20px);
+  background: #F7F5F1; /* #F7F5F1 - Brand search background */
   padding: 0.5rem;
-  border-radius: 1.5rem;
-  border: 1px solid hsla(var(--border), 0.5);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  border-radius: 0.5rem;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
   display: flex;
   align-items: center;
 }
@@ -278,6 +279,7 @@ a {
   width: 100%;
   outline: none;
   font-size: 0.9375rem;
+  color: #5A5A5A;
 }
 
 .search-select-group {
@@ -295,14 +297,15 @@ a {
   outline: none;
   font-size: 0.9375rem;
   cursor: pointer;
+  color: #5A5A5A;
 }
 
 .search-btn {
-  background: hsl(var(--primary));
+  background: #0097A6; /* Brand Teal submit */
   color: white;
   width: 48px;
   height: 48px;
-  border-radius: 1rem;
+  border-radius: 0.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -310,15 +313,15 @@ a {
 }
 
 .search-btn:hover {
-  transform: scale(1.05);
-  box-shadow: 0 4px 15px hsla(var(--primary), 0.4);
+  background: #3CB8BA;
+  transform: scale(1.02);
 }
 
 @media (max-width: 768px) {
   .search-container {
     flex-direction: column;
     padding: 1rem;
-    border-radius: 1.5rem;
+    border-radius: 0.5rem;
   }
   .search-input-group, .search-select-group {
     width: 100%;
@@ -335,5 +338,74 @@ a {
   .search-btn {
     width: 100%;
     margin-top: 0.5rem;
+    border-radius: 0.25rem;
   }
+}
+
+/* Category Modernized Style matching the old Chợ Nhanh 24h EJS */
+.cat-item-style {
+  background-color: #ffffff;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  padding: 1.5rem 1rem;
+  color: #0097A6;
+  transition: all 0.3s ease;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 110px;
+}
+
+.cat-item-style:hover {
+  background-color: #3CB8BA; /* Lighter teal */
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(60, 184, 186, 0.25);
+  border-color: #3CB8BA;
+}
+
+.cat-item-style .cat-icon-container {
+  font-size: 2.75rem;
+  margin-bottom: 0.5rem;
+  color: #0097A6;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cat-item-style:hover .cat-icon-container {
+  color: #ffffff !important;
+  transform: scale(1.05);
+}
+
+.cat-item-style .cat-name-style {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  transition: color 0.3s ease;
+}
+
+.cat-item-style:hover .cat-name-style {
+  color: #ffffff !important;
+}
+
+/* Brand Helpers */
+.bg-teal {
+  background-color: #0097A6;
+}
+.bg-teal-hover:hover {
+  background-color: #3CB8BA;
+}
+.text-teal {
+  color: #0097A6;
+}
+.text-teal-hover:hover {
+  color: #3CB8BA;
+}
+.border-teal {
+  border-color: #0097A6;
 }

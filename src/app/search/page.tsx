@@ -2,9 +2,8 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Search, MapPin, Tag, SlidersHorizontal, ArrowRight, Loader2 } from 'lucide-react';
 import api from '@/services/api';
-import { motion, AnimatePresence } from 'framer-motion';
+import Link from 'next/link';
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
@@ -12,7 +11,6 @@ function SearchPageContent() {
   const [categories, setCategories] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -35,125 +33,127 @@ function SearchPageContent() {
   }, [searchParams]);
 
   return (
-    <div className="container py-10">
-      <div className="flex flex-col lg:flex-row gap-8">
-        {/* Filters Sidebar - Mobile Drawer / Desktop Sidebar */}
-        <aside className={`lg:w-1/4 space-y-8 ${isFilterOpen ? 'fixed inset-0 z-50 bg-background p-6 overflow-y-auto' : 'hidden lg:block'}`}>
-          <div className="flex items-center justify-between mb-6 lg:hidden">
-            <h2 className="text-2xl font-bold">Bộ lọc</h2>
-            <button onClick={() => setIsFilterOpen(false)} className="text-primary font-bold">Xong</button>
+    <div>
+      <link href="/css/category.css" rel="stylesheet" />
+      <div id="search2">
+        <div id="breadcrumbs">
+          <ol className="breadcrumb">
+            <li><Link href="/">Trang chủ</Link></li>
+            <li className="active">Tìm kiếm</li>
+          </ol>
+        </div>
+        <form className="form-inline" action="/search" method="GET">
+          <h3 className="col-md-2 col-sm-2 col-xs-12">Bạn cần tìm?</h3>
+          <div className="form-group col-md-3 col-sm-3 col-xs-4">
+            <input type="text" name="search" defaultValue={searchParams.get('search') || ''} className="form-control" placeholder="Tên sản phẩm..." />
           </div>
-
-          <div>
-            <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-              <Tag className="w-5 h-5 text-primary" /> Danh mục
-            </h3>
-            <div className="flex flex-col gap-2 max-h-60 overflow-y-auto pr-2">
+          <div className="form-group col-md-3 col-sm-3 col-xs-3">
+            <select name="categoryID" defaultValue={searchParams.get('categoryID') || ''} className="form-control">
+              <option value="">Danh mục</option>
               {categories.map(cat => (
-                <label key={cat._id} className="flex items-center gap-3 p-2 rounded-xl hover:bg-accent cursor-pointer transition-colors">
-                  <input type="checkbox" className="w-4 h-4 rounded border-border text-primary focus:ring-primary" />
-                  <span className="text-sm">{cat.name}</span>
-                </label>
+                <option key={cat._id} value={cat._id}>{cat.name}</option>
               ))}
-            </div>
+            </select>
           </div>
-
-          <div className="pt-8 border-t border-border">
-            <h3 className="font-bold text-lg mb-4 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-primary" /> Khu vực
-            </h3>
-            <select className="w-full p-3 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary">
-              <option value="">Tất cả khu vực</option>
+          <div className="form-group col-md-3 col-sm-3 col-xs-3">
+            <select name="cityID" defaultValue={searchParams.get('cityID') || ''} className="form-control">
+              <option value="">Khu vực</option>
               {cities.map(city => (
                 <option key={city._id} value={city._id}>{city.name}</option>
               ))}
             </select>
           </div>
+          <div className="form-group col-md-1 col-sm-1 col-xs-2">
+            <button type="submit" className="btn btn-default search-submit"><i className="glyphicon glyphicon-search"></i> </button>
+          </div>
+          <div className="clearfix"></div>
+        </form>
+      </div>
 
-          <div className="pt-8 border-t border-border">
-            <h3 className="font-bold text-lg mb-4">Khoảng giá</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <input type="number" placeholder="Từ" className="p-3 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary w-full" />
-              <input type="number" placeholder="Đến" className="p-3 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary w-full" />
+      <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
+
+      <div id="content">
+        <div id="post-list" className="col-md-9 col-sm-9 col-xs-12 no-padding">
+          <div id="sort-bar">
+            <div className="dropdown">
+              <button className="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                Sắp xếp: <strong>Thời gian</strong>
+                <span className="fa fa-sort" style={{ marginLeft: '5px' }}></span>
+              </button>
+              <ul className="dropdown-menu" aria-labelledby="dropdownMenu1">
+                <li><a href="#">Thời gian</a></li>
+                <li><a href="#">Giá tăng dần</a></li>
+                <li><a href="#">Giá giảm dần</a></li>
+              </ul>
             </div>
           </div>
-          
-          <button className="w-full btn btn-primary py-3 rounded-xl lg:mt-8">Áp dụng bộ lọc</button>
-        </aside>
 
-        {/* Results Content */}
-        <main className="flex-1">
-          <div className="flex items-center justify-between mb-8">
-            <h1 className="text-2xl font-bold">
-              {isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}
-            </h1>
-            <button 
-              onClick={() => setIsFilterOpen(true)}
-              className="lg:hidden flex items-center gap-2 btn btn-outline"
-            >
-              <SlidersHorizontal className="w-5 h-5" /> Bộ lọc
-            </button>
-          </div>
+          <h1>{isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}</h1>
 
-          {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-12 h-12 text-primary animate-spin" />
-              <p className="text-muted-foreground">Đang tải danh sách tin đăng...</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatePresence mode="popLayout">
-                {posts.map((post, idx) => (
-                  <motion.div
-                    key={post._id}
-                    layout
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.2, delay: idx * 0.05 }}
-                    className="group bg-card rounded-2xl overflow-hidden border border-border hover:shadow-xl transition-all"
-                  >
-                    <div className="relative aspect-[4/3] overflow-hidden">
-                       <img 
-                        src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=ChợNhanh24h'} 
-                        alt={post.title} 
-                        className="w-full h-full object-cover transition-transform group-hover:scale-110"
-                      />
-                      <div className="absolute top-3 right-3 bg-black/50 backdrop-blur-md text-white px-2 py-1 rounded text-xs">
-                        {new Date(post.createdAt).toLocaleDateString('vi-VN')}
-                      </div>
+          <div id="posts">
+            {isLoading ? (
+              <p className="text-center" style={{ padding: '20px' }}>Đang tải danh sách tin đăng...</p>
+            ) : posts.length === 0 ? (
+              <div className="text-center" style={{ padding: '40px' }}>
+                <h3>Không tìm thấy kết quả nào</h3>
+                <p>Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
+              </div>
+            ) : (
+              posts.map((post) => (
+                <article key={post._id} className="post-item col-sm-12">
+                  <div className="post-img">
+                    <img 
+                      src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'} 
+                      alt={post.title} 
+                    />
+                    <div className="post-num-pic">
+                      <span>{post.image?.length || 0}</span>
                     </div>
-                    <div className="p-4">
-                      <h4 className="font-bold text-base mb-2 line-clamp-2 min-h-[3rem] group-hover:text-primary transition-colors">
-                        {post.title}
-                      </h4>
-                      <p className="text-primary font-bold text-lg mb-3">
-                        {post.price.toLocaleString('vi-VN')} VNĐ
-                      </p>
-                      <div className="flex items-center justify-between text-xs text-muted-foreground border-t border-border pt-3">
-                        <span className="flex items-center gap-1">
-                          <MapPin className="w-3 h-3" /> {post.city || 'Việt Nam'}
-                        </span>
-                        <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-
-              {posts.length === 0 && (
-                <div className="col-span-full py-20 text-center">
-                  <div className="bg-accent w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
-                    <Search className="w-10 h-10 text-muted-foreground" />
                   </div>
-                  <h3 className="text-2xl font-bold mb-2">Không tìm thấy kết quả nào</h3>
-                  <p className="text-muted-foreground">Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
-                  <button onClick={() => window.location.href = '/search'} className="btn btn-primary mt-8">Xóa tất cả bộ lọc</button>
+                  <div className="post-content">
+                    <h3><Link href={`/posts/${post._id}`}>{post.title}</Link></h3>
+                    <p className="item-price">{post.price?.toLocaleString('vi-VN')} đ</p>
+                    <p>{post.address}</p>
+                    <p>{new Date(post.createdAt).toLocaleDateString('vi-VN')} - {post.city}</p>
+                    <div className="favorite"><i className="fa fa-heart-o"></i></div>
+                  </div>
+                  <div className="clearfix"></div>
+                </article>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div id="post-list-hot" className="col-md-3 col-sm-3 hidden-xs">
+          <ul>
+            <li>
+              <a href="#">
+                <img src="/images/post/post_hot01.jpg" alt="" />
+                <div className="post-num-pic"><span>5</span></div>
+                <div className="post-hot-desc">
+                  <h3>Camera singola</h3>
+                  <span>300 €</span>
                 </div>
-              )}
-            </div>
-          )}
-        </main>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div id="category" className="col-md-12 col-sm-12 col-xs-12" style={{ marginTop: '30px' }}>
+          <h4>Tất cả danh mục</h4>
+          <ul>
+            {categories.map((cat, idx) => (
+              <li key={cat._id} className="col-md-2 col-sm-2 col-xs-6" style={{ marginBottom: '20px' }}>
+                <h4>{cat.name}</h4>
+                <ul>
+                  <li><Link href={`/search?categoryID=${cat._id}`}>Xem tất cả</Link></li>
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="clearfix"></div>
       </div>
     </div>
   );
@@ -162,9 +162,8 @@ function SearchPageContent() {
 export default function SearchPage() {
   return (
     <Suspense fallback={
-      <div className="container min-h-[60vh] flex flex-col items-center justify-center gap-4">
-        <Loader2 className="w-12 h-12 text-primary animate-spin" />
-        <p className="text-muted-foreground">Đang tải trang tìm kiếm...</p>
+      <div className="container" style={{ minHeight: '60vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <p>Đang tải trang tìm kiếm...</p>
       </div>
     }>
       <SearchPageContent />

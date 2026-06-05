@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ImagePlus, MapPin, Tag, Landmark, Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import Link from 'next/link';
 
 const postSchema = z.object({
   title: z.string().min(10, 'Tiêu đề phải có ít nhất 10 ký tự'),
@@ -75,146 +76,292 @@ export default function CreatePostPage() {
     if (url) setImages([...images, url]);
   };
 
+  if (!user) return null;
+
   return (
-    <div className="container py-12 max-w-4xl">
-      <div className="mb-10 flex items-center justify-between">
+    <>
+      <style dangerouslySetInnerHTML={{__html: `
+        main {
+          background-color: #F7F5F1; 
+        }
+        aside h1 {
+          font-size: 30px;
+          margin: 30px 0 50px 0;
+          font-weight: 600;
+          line-height: 36px;
+        }
+        aside h2 {
+          color: #F9423A;
+          font-size: 16px;
+          font-weight: 600;
+          margin-bottom: 20px;
+        }
+        aside ul {
+          padding-left: 10px;
+          margin-bottom: 20px;
+          list-style-type: disc;
+        }
+        aside ul li {
+          padding: 10px 0px;
+          color: #7d7d7d;
+        }
+        #rules {
+          background-color: #fff;
+          color: #0097A6;
+          border: 1px solid #BEBEBE;
+          padding: 5px 10px;
+          text-align: center;
+          border-radius: 4px;
+          text-decoration: none;
+          font-weight: bold;
+        }
+        #rules:hover {
+          border: 1px solid #0097A6;
+        }
+        main > aside, main > section {
+          padding-right: 0px !important;
+        }
+        section nav {
+          padding: 30px 0px;
+        }
+        section nav li {
+          display: inline-block;
+          color: #D2D2D2;
+        }
+        select, textarea {
+          width: 100%;
+          padding: 8px 12px;
+          border: 1px solid #ccc;
+          border-radius: 4px;
+          box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
+        }
+        select option.cat-parent {
+          font-weight: bold;
+          font-size: 16px;
+        }
+        .step-order {
+          padding: 0px;
+          margin: 0;
+          width: 40px;
+          height: 40px;
+          text-align: center;
+          border-radius: 50%;
+          border: 2px solid #D2D2D2;
+        }
+        .step-order span {
+          font-size: 20px;
+          line-height: 35px;
+        }
+        .step-desc {
+          font-size: 16px;
+          line-height: 39px;
+          margin: 0 10px;
+        }
+        .step-line {
+          width: 60px;
+          height: 2px;
+          background-color: #D2D2D2;
+          margin: 19px 0px;
+        }
+        .step-content {
+          background-color: #fff;
+          padding: 50px 15px;
+        }
+        section nav li.active {
+          color: #5A5A5A;
+        }
+        section nav li.active .step-order {
+          border: 2px solid #BEBEBE;
+          background-color: #fff;
+        }
+        .step-content1 h3 {
+          font-size: 16px;
+          margin: 10px 0px 40px;
+        }
+        .step-content1 h3 span {
+          font-weight: bold;
+        }
+        .btn-next {
+          font-size: 20px;
+          height: 60px;
+          width: 240px;
+          border-radius: 5px;
+          background-color: #0097A6;
+          border: none;
+          color: #fff;
+          font-weight: bold;
+        }
+        .picture {
+          text-align: center;
+          border: 2px dashed #ccc;
+          border-radius: 8px;
+          padding: 30px 15px;
+        }
+        .picture label {
+          font-size: 50px;
+          cursor: pointer;
+          color: #ccc;
+        }
+        .picture:hover {
+          border: 2px solid #3cb8ba;
+        }
+        .picture:hover label {
+          color: #3cb8ba;
+        }
+        .img-preview {
+          width: 100px;
+          height: 100px;
+          object-fit: cover;
+          margin-right: 10px;
+          margin-bottom: 10px;
+          border-radius: 4px;
+        }
+      `}} />
+      <main>
         <div>
-          <h1 className="text-3xl font-bold mb-2">Đăng tin mới</h1>
-          <p className="text-muted-foreground">Điền thông tin chi tiết để tin đăng của bạn thu hút hơn</p>
+          <aside className="col-md-3 col-sm-4 hidden-xs">
+            <h1>Đăng tin</h1>
+            <h2>mua hàng an toàn</h2>
+            <ul>
+              <li>KHÔNG trả tiền trước khi nhận hàng.</li>
+              <li>Kiểm tra hàng cẩn thận, đặc biệt với hàng đắt tiền.</li>
+              <li>Hẹn gặp ở nơi công cộng.</li>
+              <li>Nếu bạn mua hàng hiệu, hãy gặp mặt tại cửa hàng để nhờ xác minh, tránh mua phải hàng giả.</li>
+              <li>Tìm hiểu thêm về an toàn mua bán.</li>
+            </ul>
+            <a href="#" id="rules">Quy định tin đăng</a>
+          </aside>
+
+          <section className="col-md-9 col-sm-8 col-xs-12">
+            <nav>
+              <ul>
+                <li className="active">
+                  <div className="step">
+                    <div className="step-order pull-left"><span>1</span></div>
+                    <div className="step-desc pull-left">Mô tả</div>
+                  </div>
+                </li>
+                <li>
+                  <div className="step">
+                    <div className="step-line pull-left"></div>
+                    <div className="step-order pull-left"><span>2</span></div>
+                    <div className="step-desc pull-left">Xác nhận</div>
+                  </div>
+                </li>
+                <li>
+                  <div className="step">
+                    <div className="step-line pull-left"></div>
+                    <div className="step-order pull-left"><span>3</span></div>
+                    <div className="step-desc pull-left">Đăng tin</div>
+                  </div>
+                </li>
+              </ul>
+            </nav>
+
+            <article className="step-content step-content1">
+              <h3 className="text-center">Xin chào <span>{user.email}</span>, vui lòng điền thông tin tin đăng.</h3>
+              <form className="form-horizontal" onSubmit={handleSubmit(onSubmit)}>
+                
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Danh mục *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <select className="form-control" {...register('categoryID')}>
+                      <option value="">Chọn danh mục</option>
+                      {categories.map(cat => (
+                        <option key={cat._id} value={cat._id}>{cat.name}</option>
+                      ))}
+                    </select>
+                    {errors.categoryID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.categoryID.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Ảnh</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <div style={{ marginBottom: '10px' }}>
+                      {images.map((img, idx) => (
+                        <img key={idx} src={img} className="img-preview" alt="preview" />
+                      ))}
+                    </div>
+                    <div className="picture" onClick={handleAddImage} style={{ cursor: 'pointer' }}>
+                      <label className="fa fa-camera"></label>
+                      <p>Nhấp để thêm URL ảnh</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Tiêu đề *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <input type="text" className="form-control" {...register('title')} />
+                    {errors.title && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.title.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Giá (VNĐ) *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <input type="text" className="form-control" {...register('price')} placeholder="0" />
+                    {errors.price && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.price.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Khu vực *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <select className="form-control" {...register('cityID')}>
+                      <option value="">Chọn khu vực</option>
+                      {cities.map(city => (
+                        <option key={city._id} value={city._id}>{city.name}</option>
+                      ))}
+                    </select>
+                    {errors.cityID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.cityID.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Địa chỉ *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <input type="text" className="form-control" {...register('address')} placeholder="Địa chỉ cụ thể" />
+                    {errors.address && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.address.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Nội dung *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <textarea rows={6} className="form-control" {...register('content')} />
+                    {errors.content && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.content.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label"></label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <div className="checkbox">
+                      <label>
+                        <input type="checkbox" required />
+                        Tôi chấp nhận các quy định đăng tin.
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label"></label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <button type="submit" className="btn-next" disabled={isLoading}>
+                      {isLoading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" style={{ display: 'inline' }} /> : 'Tiếp tục'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </article>
+            <div className="clearfix"></div>
+          </section>
+          <div className="clearfix"></div>
         </div>
-        <button onClick={() => router.back()} className="btn btn-outline">
-           Quay lại
-        </button>
-      </div>
-
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-10">
-        <section className="bg-card p-8 rounded-3xl border border-border shadow-md space-y-6">
-          <h3 className="text-xl font-bold flex items-center gap-2 mb-6">
-            <ImagePlus className="w-6 h-6 text-primary" /> Hình ảnh sản phẩm
-          </h3>
-          <div className="flex flex-wrap gap-4">
-            {images.map((img, idx) => (
-              <div key={idx} className="relative w-32 h-32 rounded-2xl overflow-hidden border border-border">
-                <img src={img} className="w-full h-full object-cover" alt="" />
-                <button 
-                  type="button" 
-                  onClick={() => setImages(images.filter((_, i) => i !== idx))}
-                  className="absolute top-1 right-1 bg-black/50 text-white p-1 rounded-full hover:bg-black"
-                >
-                  &times;
-                </button>
-              </div>
-            ))}
-            <button 
-              type="button" 
-              onClick={handleAddImage}
-              className="w-32 h-32 rounded-2xl border-2 border-dashed border-border flex flex-col items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-all"
-            >
-              <ImagePlus className="w-8 h-8 mb-2" />
-              <span className="text-xs">Thêm ảnh</span>
-            </button>
-          </div>
-          <p className="text-xs text-muted-foreground mt-2">Hình ảnh đầu tiên sẽ là ảnh bìa. Gợi ý ít nhất 3 ảnh.</p>
-        </section>
-
-        <section className="bg-card p-8 rounded-3xl border border-border shadow-md space-y-8">
-          <h3 className="text-xl font-bold flex items-center gap-2 mb-2">
-            <Tag className="w-6 h-6 text-primary" /> Thông tin cơ bản
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="col-span-full">
-              <label className="block text-sm font-medium mb-2">Tiêu đề tin đăng *</label>
-              <input 
-                {...register('title')}
-                className={`w-full p-4 rounded-xl bg-secondary border ${errors.title ? 'border-destructive' : 'border-transparent'} focus:ring-2 focus:ring-primary outline-none transition-all`}
-                placeholder="VD: iPhone 15 Pro Max full box bảo hành dài..."
-              />
-              {errors.title && <p className="text-xs text-destructive mt-1">{errors.title.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Danh mục *</label>
-              <select 
-                {...register('categoryID')}
-                className="w-full p-4 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary h-[56px]"
-              >
-                <option value="">Chọn danh mục</option>
-                {categories.map(cat => (
-                  <option key={cat._id} value={cat._id}>{cat.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Giá bán (VNĐ) *</label>
-              <input 
-                {...register('price')}
-                className="w-full p-4 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary"
-                placeholder="0"
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-card p-8 rounded-3xl border border-border shadow-md space-y-8">
-          <h3 className="text-xl font-bold flex items-center gap-2 mb-2">
-            <MapPin className="w-6 h-6 text-primary" /> Địa điểm & Nội dung
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div>
-              <label className="block text-sm font-medium mb-2">Khu vực *</label>
-              <select 
-                {...register('cityID')}
-                className="w-full p-4 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary h-[56px]"
-              >
-                <option value="">Chọn tỉnh/thành phố</option>
-                {cities.map(city => (
-                  <option key={city._id} value={city._id}>{city.name}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2">Địa chỉ cụ thể *</label>
-              <input 
-                {...register('address')}
-                className="w-full p-4 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary"
-                placeholder="Số nhà, tên đường, phường/xã..."
-              />
-            </div>
-
-            <div className="col-span-full">
-              <label className="block text-sm font-medium mb-2">Nội dung mô tả *</label>
-              <textarea 
-                {...register('content')}
-                rows={6}
-                className="w-full p-4 rounded-xl bg-secondary border-none outline-none focus:ring-2 focus:ring-primary resize-none"
-                placeholder="Mô tả kỹ tình trạng sản phẩm, chính sách bảo hành, lý do bán..."
-              />
-              {errors.content && <p className="text-xs text-destructive mt-1">{errors.content.message}</p>}
-            </div>
-          </div>
-        </section>
-
-        <div className="flex items-center justify-end gap-6 pt-6">
-          <button type="button" onClick={() => router.back()} className="text-muted-foreground font-medium hover:text-foreground">
-            Hủy bỏ
-          </button>
-          <button 
-            type="submit" 
-            disabled={isLoading}
-            className="btn btn-primary px-12 py-4 rounded-2xl text-lg flex items-center gap-2 shadow-2xl shadow-primary/30"
-          >
-            {isLoading ? <Loader2 className="w-6 h-6 animate-spin" /> : (
-              <>
-                Đăng tin ngay <ArrowRight className="w-5 h-5" />
-              </>
-            )}
-          </button>
-        </div>
-      </form>
-    </div>
+      </main>
+    </>
   );
 }

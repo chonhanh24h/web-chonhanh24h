@@ -1,17 +1,37 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { User, Mail, Calendar, Edit3, Shield, Package, Heart, History, Loader2 } from 'lucide-react';
 import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
-import { motion } from 'framer-motion';
 
 export default function ProfilePage() {
   const { user, isLoading: isAuthLoading } = useAuth();
   const router = useRouter();
   const [profile, setProfile] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // Profile form
+  const [yourname, setYourname] = useState('');
+  const [phone, setPhone] = useState('');
+  const [profileFieldErrors, setProfileFieldErrors] = useState<{ yourname?: string; phone?: string }>({});
+  const [profileAlert, setProfileAlert] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+
+  // Password form
+  const [oldPassword, setOldPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [rePassword, setRePassword] = useState('');
+  const [passwordFieldErrors, setPasswordFieldErrors] = useState<{ oldpassword?: string; newpassword?: string; repassword?: string }>({});
+  const [passwordAlert, setPasswordAlert] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
+
+  // Validation message refs
+  const yournameErrorRef = useRef<HTMLLabelElement>(null);
+  const phoneErrorRef = useRef<HTMLLabelElement>(null);
+  const oldPasswordErrorRef = useRef<HTMLLabelElement>(null);
+  const newPasswordErrorRef = useRef<HTMLLabelElement>(null);
+  const rePasswordErrorRef = useRef<HTMLLabelElement>(null);
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
@@ -24,6 +44,8 @@ export default function ProfilePage() {
       try {
         const res = await api.get('/auth/profile');
         setProfile(res.data);
+        setYourname(res.data?.name || '');
+        setPhone(res.data?.phone || '');
       } catch (err) {
         console.error('Failed to fetch profile', err);
       } finally {
@@ -33,109 +55,498 @@ export default function ProfilePage() {
     fetchProfile();
   }, [user, isAuthLoading, router]);
 
+  const showProfileFieldError = (field: string, msg: string) => {
+    setProfileFieldErrors(prev => ({ ...prev, [field]: msg }));
+  };
+
+  const hideProfileFieldError = (field: string) => {
+    setProfileFieldErrors(prev => {
+      const next = { ...prev };
+      delete next[field as keyof typeof next];
+      return next;
+    });
+  };
+
+  const showPasswordFieldError = (field: string, msg: string) => {
+    setPasswordFieldErrors(prev => ({ ...prev, [field]: msg }));
+  };
+
+  const hidePasswordFieldError = (field: string) => {
+    setPasswordFieldErrors(prev => {
+      const next = { ...prev };
+      delete next[field as keyof typeof next];
+      return next;
+    });
+  };
+
+  const validateProfile = (): boolean => {
+    const errors: { yourname?: string; phone?: string } = {};
+    if (!yourname.trim()) {
+      errors.yourname = 'Thông tin này là bắt buộc';
+    } else if (yourname.trim().length < 3 || yourname.trim().length > 30) {
+      errors.yourname = 'Tên bao gồm từ 3-30 ký tự';
+    }
+    if (!phone.trim()) {
+      errors.phone = 'Thông tin này là bắt buộc';
+    } else if (phone.trim().length < 9 || phone.trim().length > 11) {
+      errors.phone = 'Số điện thoại không hợp lệ';
+    }
+    setProfileFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const validatePassword = (): boolean => {
+    const errors: { oldpassword?: string; newpassword?: string; repassword?: string } = {};
+    if (!oldPassword.trim()) {
+      errors.oldpassword = 'Thông tin này là bắt buộc';
+    } else if (oldPassword.length < 6 || oldPassword.length > 20) {
+      errors.oldpassword = 'Mật khẩu bao gồm từ 6-20 ký tự';
+    }
+    if (!newPassword.trim()) {
+      errors.newpassword = 'Thông tin này là bắt buộc';
+    } else if (newPassword.length < 6 || newPassword.length > 20) {
+      errors.newpassword = 'Mật khẩu bao gồm từ 6-20 ký tự';
+    }
+    if (!rePassword.trim()) {
+      errors.repassword = 'Thông tin này là bắt buộc';
+    } else if (rePassword !== newPassword) {
+      errors.repassword = 'Mật khẩu không khớp';
+    }
+    setPasswordFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
+
+  const handleProfileSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileAlert(null);
+    if (!validateProfile()) return;
+
+    setIsSavingProfile(true);
+    try {
+      const res = await api.put('/users/profile/update', {
+        yourname: yourname.trim(),
+        phone: phone.trim(),
+      });
+      if (res.data?.status) {
+        setProfileAlert({ type: 'success', msg: res.data.msg || 'Cập nhật thành công!' });
+        setProfile((prev: any) => ({ ...prev, name: yourname.trim(), phone: phone.trim() }));
+      } else {
+        if (res.data?.type === 1) {
+          if (res.data.yourname) showProfileFieldError('yourname', res.data.yourname);
+          if (res.data.phone) showProfileFieldError('phone', res.data.phone);
+        } else if (res.data?.type === 2) {
+          setProfileAlert({ type: 'error', msg: res.data.msg || 'Lỗi tạo người dùng' });
+        } else {
+          setProfileAlert({ type: 'error', msg: res.data?.msg || 'Có lỗi xảy ra' });
+        }
+      }
+    } catch (err: any) {
+      setProfileAlert({ type: 'error', msg: err?.response?.data?.message || 'Có lỗi xảy ra khi cập nhật thông tin' });
+    } finally {
+      setIsSavingProfile(false);
+    }
+  };
+
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPasswordAlert(null);
+    if (!validatePassword()) return;
+
+    setIsSavingPassword(true);
+    try {
+      const res = await api.put('/users/profile/update', {
+        oldpassword: oldPassword,
+        newpassword: newPassword,
+        repassword: rePassword,
+      });
+      if (res.data?.status) {
+        setPasswordAlert({ type: 'success', msg: res.data.msg || 'Đổi mật khẩu thành công!' });
+        setOldPassword('');
+        setNewPassword('');
+        setRePassword('');
+      } else {
+        if (res.data?.type === 1) {
+          if (res.data.oldpassword) showPasswordFieldError('oldpassword', res.data.oldpassword);
+          if (res.data.newpassword) showPasswordFieldError('newpassword', res.data.newpassword);
+          if (res.data.repassword) showPasswordFieldError('repassword', res.data.repassword);
+        } else if (res.data?.type === 2) {
+          setPasswordAlert({ type: 'error', msg: res.data.msg || 'Lỗi tạo người dùng' });
+        } else {
+          setPasswordAlert({ type: 'error', msg: res.data?.msg || 'Có lỗi xảy ra' });
+        }
+      }
+    } catch (err: any) {
+      setPasswordAlert({ type: 'error', msg: err?.response?.data?.message || 'Có lỗi xảy ra khi đổi mật khẩu' });
+    } finally {
+      setIsSavingPassword(false);
+    }
+  };
+
   if (isAuthLoading || isLoading) {
     return (
-      <div className="container min-h-[60vh] flex flex-col items-center justify-center gap-4">
-        <Loader2 className="w-12 h-12 text-primary animate-spin" />
-        <p className="text-muted-foreground">Đang tải thông tin tài khoản...</p>
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="text-center">
+          <div className="w-10 h-10 border-4 border-[#0097A6] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-gray-500 text-sm">Đang tải thông tin tài khoản...</p>
+        </div>
       </div>
     );
   }
 
-  const menuItems = [
-    { icon: Package, label: 'Tin đang đăng', href: '/my-ads', count: '5' },
-    { icon: Heart, label: 'Tin đã lưu', href: '/favorites', count: '12' },
-    { icon: History, label: 'Lịch sử nạp tiền', href: '/payment-history', count: null },
-    { icon: Shield, label: 'Bảo mật tài khoản', href: '/settings/security', count: null },
-  ];
-
   return (
-    <div className="container py-12">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
-        {/* Sidebar Nav */}
-        <aside className="lg:col-span-1 space-y-6">
-          <div className="bg-card p-8 rounded-3xl border border-border shadow-md">
-            <div className="flex flex-col items-center text-center mb-8">
-              <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-4xl mb-4 border-4 border-background shadow-xl">
-                {user?.email?.[0]?.toUpperCase()}
-              </div>
-              <h3 className="font-bold text-xl mb-1">{user?.email?.split('@')[0]}</h3>
-              <p className="text-sm text-muted-foreground">Thành viên từ 2024</p>
+    <>
+      {/* HEADER: title-t1 */}
+      <header style={{ backgroundColor: '#F7F5F1' }}>
+        <h1 style={{ margin: 0, padding: '20px', fontSize: 16, fontWeight: 'normal' }}>
+          Thông tin tài khoản
+        </h1>
+      </header>
+
+      {/* CONTENT: content-t1 */}
+      <section style={{ padding: '20px 15px' }}>
+        <div className="row" style={{ display: 'flex', flexWrap: 'wrap', margin: '0 -15px' }}>
+          {/* LEFT COLUMN */}
+          <div style={{
+            flex: '0 0 66.666667%',
+            maxWidth: '66.666667%',
+            padding: '0 15px',
+            boxSizing: 'border-box',
+          }} className="content-left">
+            {/* DESCRIPTION BLOCK */}
+            <div style={{
+              padding: '15px 0 30px 0',
+              borderBottom: '2px dashed #ccc',
+              marginBottom: 0,
+            }} className="block description">
+              <p>
+                Ở đây bạn có thể nhập dữ liệu cá nhân, thanh toán và chỉnh sửa sự đồng ý của bạn đối với việc xử lý dữ liệu của bạn. Dữ liệu sẽ không hiển thị cho người dùng khác.
+              </p>
+              <p>
+                Nếu bạn có đăng ký với Ngay lập tức, đăng ký sẽ được kích hoạt trên địa chỉ email mà khu vực dành riêng này được liên kết.
+              </p>
+              <p>
+                Sau khi đăng ký được kích hoạt, bạn sẽ không thể chỉnh sửa email.
+              </p>
+              <p>
+                <strong>Dữ liệu chính trong khu vực dành riêng tại thời điểm mua sẽ là những hoá đơn. Bất kỳ cập nhật nào đối với thông tin thanh toán của bạn sẽ có hiệu lực từ lần mua tiếp theo.</strong>
+              </p>
             </div>
-            
-            <nav className="space-y-2">
-              {menuItems.map((item, idx) => (
-                <button 
-                  key={idx} 
-                  onClick={() => router.push(item.href)}
-                  className="w-full flex items-center justify-between p-3 rounded-xl hover:bg-accent transition-all group"
+
+            {/* PERSONAL INFO FORM */}
+            <div style={{
+              padding: '15px 0 30px 0',
+              borderBottom: '2px dashed #ccc',
+            }} className="block form_block">
+              <h3 style={{ margin: '15px 0' }}><strong>Thông tin cá nhân</strong></h3>
+
+              {profileAlert && (
+                <div style={{
+                  padding: '10px 15px',
+                  marginBottom: 15,
+                  borderRadius: 5,
+                  fontSize: 14,
+                  backgroundColor: profileAlert.type === 'success' ? '#d4edda' : '#f8d7da',
+                  color: profileAlert.type === 'success' ? '#155724' : '#721c24',
+                  border: `1px solid ${profileAlert.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`,
+                }}>
+                  {profileAlert.msg}
+                </div>
+              )}
+
+              <form id="formProfile" onSubmit={handleProfileSubmit}>
+                <div style={{ marginBottom: 15 }}>
+                  <label htmlFor="yourname" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Tên của bạn</label>
+                  <input
+                    type="text"
+                    id="yourname"
+                    name="yourname"
+                    value={yourname}
+                    onChange={(e) => { setYourname(e.target.value); hideProfileFieldError('yourname'); }}
+                    style={{
+                      width: 300,
+                      padding: '6px 12px',
+                      fontSize: 14,
+                      lineHeight: 1.42857143,
+                      color: '#555',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
+                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                    title="Nhập tên của bạn:  - Sử dụng để đăng tin"
+                  />
+                  <label
+                    ref={yournameErrorRef}
+                    id="yourname-error2"
+                    style={{
+                      display: profileFieldErrors.yourname ? 'block' : 'none',
+                      color: '#a94442',
+                      fontSize: 12,
+                      marginTop: 5,
+                    }}
+                  >
+                    {profileFieldErrors.yourname}
+                  </label>
+                </div>
+
+                <div style={{ marginBottom: 15 }}>
+                  <label htmlFor="phone" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Số điện thoại</label>
+                  <input
+                    type="text"
+                    id="phone"
+                    name="phone"
+                    value={phone}
+                    onChange={(e) => { setPhone(e.target.value); hideProfileFieldError('phone'); }}
+                    style={{
+                      width: 300,
+                      padding: '6px 12px',
+                      fontSize: 14,
+                      lineHeight: 1.42857143,
+                      color: '#555',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
+                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                    title="Nhập số điện thoại của bạn:  - Sử dụng để đăng tin"
+                  />
+                  <label
+                    ref={phoneErrorRef}
+                    id="phone-error2"
+                    style={{
+                      display: profileFieldErrors.phone ? 'block' : 'none',
+                      color: '#a94442',
+                      fontSize: 12,
+                      marginTop: 5,
+                    }}
+                  >
+                    {profileFieldErrors.phone}
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSavingProfile}
+                  style={{
+                    fontWeight: 600,
+                    outline: 'none',
+                    color: '#fff',
+                    textAlign: 'center',
+                    borderRadius: 5,
+                    border: '1px solid #0097A6',
+                    backgroundColor: isSavingProfile ? '#80c8d0' : '#0097A6',
+                    height: 40,
+                    width: 180,
+                    fontSize: 16,
+                    cursor: isSavingProfile ? 'not-allowed' : 'pointer',
+                    display: 'table-cell',
+                    verticalAlign: 'middle',
+                    padding: '0 5px',
+                  }}
                 >
-                  <div className="flex items-center gap-3">
-                    <item.icon className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                    <span className="font-medium">{item.label}</span>
-                  </div>
-                  {item.count && (
-                    <span className="bg-primary/10 text-primary text-xs font-bold px-2 py-1 rounded-full">{item.count}</span>
-                  )}
+                  {isSavingProfile ? 'Đang lưu...' : 'Lưu'}
                 </button>
-              ))}
-            </nav>
+              </form>
+            </div>
+
+            {/* CHANGE PASSWORD FORM */}
+            <div style={{
+              padding: '15px 0 30px 0',
+              borderBottom: 0,
+            }} className="block form_block">
+              <h3 style={{ margin: '15px 0' }}><strong>Thay đổi mật khẩu</strong></h3>
+
+              {passwordAlert && (
+                <div style={{
+                  padding: '10px 15px',
+                  marginBottom: 15,
+                  borderRadius: 5,
+                  fontSize: 14,
+                  backgroundColor: passwordAlert.type === 'success' ? '#d4edda' : '#f8d7da',
+                  color: passwordAlert.type === 'success' ? '#155724' : '#721c24',
+                  border: `1px solid ${passwordAlert.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`,
+                }}>
+                  {passwordAlert.msg}
+                </div>
+              )}
+
+              <form id="formPassword" onSubmit={handlePasswordSubmit}>
+                <div style={{ marginBottom: 15 }}>
+                  <label htmlFor="oldpassword" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Mật khẩu hiện tại</label>
+                  <input
+                    type="password"
+                    id="oldpassword"
+                    name="oldpassword"
+                    value={oldPassword}
+                    onChange={(e) => { setOldPassword(e.target.value); hidePasswordFieldError('oldpassword'); }}
+                    placeholder="Mật khẩu"
+                    style={{
+                      width: 300,
+                      padding: '6px 12px',
+                      fontSize: 14,
+                      lineHeight: 1.42857143,
+                      color: '#555',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
+                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                    title="Mật khẩu của bạn:  - Mật khẩu gồm 6-20 ký tự - Không nên đặt mật khẩu dễ đoán( abcdef hay 123456... )"
+                  />
+                  <label
+                    ref={oldPasswordErrorRef}
+                    id="oldpassword-error2"
+                    style={{
+                      display: passwordFieldErrors.oldpassword ? 'block' : 'none',
+                      color: '#a94442',
+                      fontSize: 12,
+                      marginTop: 5,
+                    }}
+                  >
+                    {passwordFieldErrors.oldpassword}
+                  </label>
+                </div>
+
+                <div style={{ marginBottom: 15 }}>
+                  <label htmlFor="newpassword" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Mật khẩu mới</label>
+                  <input
+                    type="password"
+                    id="newpassword"
+                    name="newpassword"
+                    value={newPassword}
+                    onChange={(e) => { setNewPassword(e.target.value); hidePasswordFieldError('newpassword'); }}
+                    placeholder="Mật khẩu"
+                    style={{
+                      width: 300,
+                      padding: '6px 12px',
+                      fontSize: 14,
+                      lineHeight: 1.42857143,
+                      color: '#555',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
+                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                    title="Mật khẩu của bạn:  - Mật khẩu gồm 6-20 ký tự - Không nên đặt mật khẩu dễ đoán( abcdef hay 123456... )"
+                  />
+                  <label
+                    ref={newPasswordErrorRef}
+                    id="newpassword-error2"
+                    style={{
+                      display: passwordFieldErrors.newpassword ? 'block' : 'none',
+                      color: '#a94442',
+                      fontSize: 12,
+                      marginTop: 5,
+                    }}
+                  >
+                    {passwordFieldErrors.newpassword}
+                  </label>
+                </div>
+
+                <div style={{ marginBottom: 15 }}>
+                  <label htmlFor="re-password" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Mật khẩu mới (nhập lại)</label>
+                  <input
+                    type="password"
+                    id="re-password"
+                    name="repassword"
+                    value={rePassword}
+                    onChange={(e) => { setRePassword(e.target.value); hidePasswordFieldError('repassword'); }}
+                    placeholder="Mật khẩu"
+                    style={{
+                      width: 300,
+                      padding: '6px 12px',
+                      fontSize: 14,
+                      lineHeight: 1.42857143,
+                      color: '#555',
+                      backgroundColor: '#fff',
+                      border: '1px solid #ccc',
+                      borderRadius: 4,
+                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
+                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                    }}
+                    title="Nhắc lại mật khẩu:  - Nhập lại mật khẩu của bạn"
+                  />
+                  <label
+                    ref={rePasswordErrorRef}
+                    id="repassword-error2"
+                    style={{
+                      display: passwordFieldErrors.repassword ? 'block' : 'none',
+                      color: '#a94442',
+                      fontSize: 12,
+                      marginTop: 5,
+                    }}
+                  >
+                    {passwordFieldErrors.repassword}
+                  </label>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSavingPassword}
+                  style={{
+                    fontWeight: 600,
+                    outline: 'none',
+                    color: '#fff',
+                    textAlign: 'center',
+                    borderRadius: 5,
+                    border: '1px solid #0097A6',
+                    backgroundColor: isSavingPassword ? '#80c8d0' : '#0097A6',
+                    height: 40,
+                    width: 180,
+                    fontSize: 16,
+                    cursor: isSavingPassword ? 'not-allowed' : 'pointer',
+                    display: 'table-cell',
+                    verticalAlign: 'middle',
+                    padding: '0 5px',
+                  }}
+                >
+                  {isSavingPassword ? 'Đang lưu...' : 'Lưu'}
+                </button>
+              </form>
+            </div>
           </div>
-        </aside>
 
-        {/* Main Content */}
-        <main className="lg:col-span-3 space-y-10">
-          <section className="bg-card p-8 rounded-3xl border border-border shadow-md">
-            <div className="flex items-center justify-between mb-8">
-              <h2 className="text-2xl font-bold">Thông tin cá nhân</h2>
-              <button className="btn btn-outline flex items-center gap-2">
-                <Edit3 className="w-4 h-4" /> Chỉnh sửa
-              </button>
-            </div>
+          {/* RIGHT COLUMN */}
+          <div style={{
+            flex: '0 0 33.333333%',
+            maxWidth: '33.333333%',
+            padding: '0 15px',
+            boxSizing: 'border-box',
+          }} className="content-right">
+          </div>
+        </div>
+      </section>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-1">
-                <p className="text-sm text-muted-foreground flex items-center gap-2">
-                  <User className="w-4 h-4" /> Họ và tên
-                </p>
-                <p className="font-bold text-lg">{profile?.name || 'Chưa cập nhật'}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm text-muted-foreground flex items-center gap-2">
-                  <Mail className="w-4 h-4" /> Email
-                </p>
-                <p className="font-bold text-lg">{profile?.email}</p>
-              </div>
-              <div className="space-y-1">
-                <p className="text-sm text-muted-foreground flex items-center gap-2">
-                  <Calendar className="w-4 h-4" /> Ngày sinh
-                </p>
-                <p className="font-bold text-lg">Chưa cập nhật</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-gradient-to-br from-primary to-accent p-6 rounded-3xl text-white shadow-lg">
-              <p className="opacity-80 mb-2">Số dư tài khoản</p>
-              <h4 className="text-3xl font-bold">500,000 đ</h4>
-              <button className="mt-4 bg-white/20 hover:bg-white/30 backdrop-blur-md px-4 py-2 rounded-xl text-sm font-bold transition-all w-full">
-                Nạp tiền ngay
-              </button>
-            </div>
-            <div className="bg-card p-6 rounded-3xl border border-border shadow-md">
-              <p className="text-muted-foreground mb-2">Tin đang đăng</p>
-              <h4 className="text-3xl font-bold">05</h4>
-              <p className="text-xs text-green-500 mt-2 font-medium">+2 tin mới tuần này</p>
-            </div>
-            <div className="bg-card p-6 rounded-3xl border border-border shadow-md">
-              <p className="text-muted-foreground mb-2">Lượt xem tin</p>
-              <h4 className="text-3xl font-bold">1,240</h4>
-              <p className="text-xs text-primary mt-2 font-medium">Tăng 15% so với tháng trước</p>
-            </div>
-          </section>
-        </main>
-      </div>
-    </div>
+      {/* Responsive styles */}
+      <style jsx>{`
+        @media screen and (max-width: 480px) {
+          .content-left,
+          .content-right {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+          }
+          .form_block input {
+            width: 100% !important;
+          }
+          .block.description p {
+            font-size: 14px;
+          }
+        }
+      `}</style>
+    </>
   );
 }

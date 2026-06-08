@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import api from '@/services/api';
 import Link from 'next/link';
+import SearchBar from '@/components/SearchBar';
 
 function SearchPageContent() {
   const searchParams = useSearchParams();
@@ -42,32 +43,21 @@ function SearchPageContent() {
             <li className="active">Tìm kiếm</li>
           </ol>
         </div>
-        <form className="form-inline" action="/search" method="GET">
-          <h3 className="col-md-2 col-sm-2 col-xs-12">Bạn cần tìm?</h3>
-          <div className="form-group col-md-3 col-sm-3 col-xs-4">
-            <input type="text" name="search" defaultValue={searchParams.get('search') || ''} className="form-control" placeholder="Tên sản phẩm..." />
-          </div>
-          <div className="form-group col-md-3 col-sm-3 col-xs-3">
-            <select name="categoryID" defaultValue={searchParams.get('categoryID') || ''} className="form-control">
-              <option value="">Danh mục</option>
-              {categories.map(cat => (
-                <option key={cat._id} value={cat._id}>{cat.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group col-md-3 col-sm-3 col-xs-3">
-            <select name="cityID" defaultValue={searchParams.get('cityID') || ''} className="form-control">
-              <option value="">Khu vực</option>
-              {cities.map(city => (
-                <option key={city._id} value={city._id}>{city.name}</option>
-              ))}
-            </select>
-          </div>
-          <div className="form-group col-md-1 col-sm-1 col-xs-2">
-            <button type="submit" className="btn btn-default search-submit"><i className="glyphicon glyphicon-search"></i> </button>
-          </div>
-          <div className="clearfix"></div>
-        </form>
+        <SearchBar
+          categories={categories.map(cat => ({ value: cat._id, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
+          locations={cities.map(city => ({ value: city._id, label: city.name }))}
+          action="/search"
+          method="GET"
+          queryName="search"
+          categoryName="categoryID"
+          locationName="cityID"
+          defaultQuery={searchParams.get('search') || ''}
+          defaultCategory={searchParams.get('categoryID') || ''}
+          defaultLocation={searchParams.get('cityID') || ''}
+          queryPlaceholder="Tên sản phẩm..."
+          locationDefaultValue=""
+          categoryDefaultValue=""
+        />
       </div>
 
       <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
@@ -136,20 +126,6 @@ function SearchPageContent() {
                 </div>
               </a>
             </li>
-          </ul>
-        </div>
-
-        <div id="category" className="col-md-12 col-sm-12 col-xs-12" style={{ marginTop: '30px' }}>
-          <h4>Tất cả danh mục</h4>
-          <ul>
-            {categories.map((cat, idx) => (
-              <li key={cat._id} className="col-md-2 col-sm-2 col-xs-6" style={{ marginBottom: '20px' }}>
-                <h4>{cat.name}</h4>
-                <ul>
-                  <li><Link href={`/search?categoryID=${cat._id}`}>Xem tất cả</Link></li>
-                </ul>
-              </li>
-            ))}
           </ul>
         </div>
 

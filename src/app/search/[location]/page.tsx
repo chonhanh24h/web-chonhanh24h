@@ -6,11 +6,9 @@ import api from '@/services/api';
 import Link from 'next/link';
 import SearchBar from '@/components/SearchBar';
 
-function SearchPageContent({ params }: { params: Promise<{ location: string, category: string }> | { location: string, category: string } }) {
-  // In Next.js 15+, params is a Promise. In older versions it's an object. 
-  // We can use React.use() to unwrap if it's a promise, or just use it directly.
+function SearchPageContent({ params }: { params: Promise<{ location: string }> | { location: string } }) {
   const resolvedParams = params instanceof Promise ? React.use(params) : params;
-  const { location, category } = resolvedParams;
+  const { location } = resolvedParams;
   const searchParams = useSearchParams();
   const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const [posts, setPosts] = useState<any[]>([]);
@@ -26,7 +24,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
         queryParams.delete(key);
       }
     });
-    return `/mua-ban/${location}/${category}?${queryParams.toString()}`;
+    return `/mua-ban/${location}?${queryParams.toString()}`;
   };
 
   useEffect(() => {
@@ -38,11 +36,9 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
 
       const apiParams: any = { ...cleanedParams };
       if (location !== 'toan-quoc') {
-        apiParams.city_alias = location;
+        apiParams.area_alias = location;
       }
-      if (category !== 'tat-ca-danh-muc') {
-        apiParams.category_alias = category;
-      }
+      // No category filter - showing all categories
 
       console.log({ params: apiParams });
       try {
@@ -61,7 +57,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
       }
     };
     fetchData();
-  }, [searchParams, location, category]);
+  }, [searchParams, location]);
 
   return (
     <div>
@@ -77,7 +73,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
           categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
           locations={cities.map(city => ({ value: city.alias, label: city.name }))}
           defaultQuery={searchParams.get('q') || searchParams.get('search') || ''}
-          defaultCategory={category}
+          defaultCategory="tat-ca-danh-muc"
           defaultLocation={location}
           queryPlaceholder="Nội dung tìm kiếm"
           locationDefaultValue="toan-quoc"
@@ -186,7 +182,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
   );
 }
 
-export default function SearchPage({ params }: { params: Promise<{ location: string, category: string }> | { location: string, category: string } }) {
+export default function SearchPage({ params }: { params: Promise<{ location: string }> | { location: string } }) {
   return (
     <Suspense fallback={
       <div className="container" style={{ minHeight: '60vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>

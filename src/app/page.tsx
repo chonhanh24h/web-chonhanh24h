@@ -270,12 +270,12 @@ export default function HomePage() {
 
         <div id="area" className="col-md-6 col-sm-6 col-xs-12" style={{ margin: '40px 0px' }}>
           <div>
-            <Link className="btn-1" href="/mua-ban/toan-quoc/tat-ca-danh-muc">
+            <Link className="btn-1" href="/mua-ban/toan-quoc">
               <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
               <p>Toàn quốc</p>
             </Link>
             {areas.map((a: any) => (
-              <Link key={a.alias} className="btn-2" href={`/mua-ban/${a.alias}/tat-ca-danh-muc`}>
+              <Link key={a.alias} className="btn-2" href={`/mua-ban/${a.alias}`}>
                 <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
                 <p>{a.name}</p>
               </Link>

@@ -11,6 +11,7 @@ export default function PostDetailPage() {
   const [post, setPost] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
+  const [showContactInfo, setShowContactInfo] = useState(false);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -94,15 +95,6 @@ export default function PostDetailPage() {
 
       <div id="content">
         <div id="post-article" className="col-md-8 col-sm-8 col-xs-12">
-          <div id="sort-bar">
-            <div className="col-md-6 col-sm-6 col-xs-6">
-              <button className="btn btn-default"><i className="fa fa-chevron-left" aria-hidden="true"></i> <span className="hidden-xs2">tin trước</span></button>
-            </div>
-            <div className="col-md-6 col-sm-6 col-xs-6">
-              <button className="btn btn-default"> <span className="hidden-xs2">tin sau</span> <i className="fa fa-chevron-right" aria-hidden="true"></i></button>
-            </div>
-          </div>
-
           <header>
             <h1>{post.title}</h1>
             <p className="price">{post.price?.toLocaleString('vi-VN')} VND</p>
@@ -129,7 +121,7 @@ export default function PostDetailPage() {
                     <i className="fa fa-chevron-left owl-prev"></i>
                   </div>
                   <div className="slider_content col-md-10 col-sm-10 col-xs-8">
-                    <div className="owl-carousel owl-theme" style={{ display: 'flex', overflowX: 'auto', gap: '5px' }}>  
+                    <div className="owl-carousel owl-theme" style={{ display: 'flex', overflowX: 'auto', gap: '5px' }}>
                       {post.image.map((img: string, idx: number) => (
                         <div key={idx} className="item" onClick={() => setActiveImage(idx)} style={{ cursor: 'pointer', border: activeImage === idx ? '2px solid #0097a6' : 'none' }}>
                           <img src={img} alt="" style={{ height: '60px', width: 'auto' }} />
@@ -146,11 +138,11 @@ export default function PostDetailPage() {
             </div>
             <div id="posted_action">
               <div className="list-action">
-                <span className="fb_share_action"><i className="fa fa-facebook-official"></i></span>
                 <span className="report_action"><i className="fa fa-warning"></i></span>
                 <span className="favorite_action pull-right"><i className="fa fa-heart-o"></i></span>
-                <div className="clearfix"></div>  
+                <div className="clearfix"></div>
               </div>
+
             </div>
             <div id="posted_content">
               <header>
@@ -172,20 +164,25 @@ export default function PostDetailPage() {
               </section>
             </div>
             <div id="posted_user">
-              <div className="user_name col-md-6 col-sm-6 col-xs-6">
+              <div className="user_name col-md-9 col-sm-9 col-xs-9">
                 <h3>{post.name || 'Người dùng'}</h3>
                 <p>Tham gia từ: 2023</p>
               </div>
               <div className="user_contact col-md-3 col-sm-3 col-xs-3">
-                <button><i className="fa fa-envelope-o"></i> Liên hệ</button>
+                <button onClick={() => setShowContactInfo(!showContactInfo)}>
+                  <i className={`fa ${showContactInfo ? 'fa-chevron-up' : 'fa-envelope-o'}`}></i> {showContactInfo ? 'Ẩn' : 'Liên hệ'}
+                </button>
               </div>
-              <div className="user_posted_online col-md-3 col-sm-3 col-xs-3">
-                <div>
-                  <h3>1</h3>
-                  <p>Đang đăng</p>  
-                </div>
-              </div>
-              <div className="user_contact_info col-md-12 col-sm-12 col-xs-12">
+              <div
+                className="user_contact_info col-md-12 col-sm-12 col-xs-12"
+                style={{
+                  maxHeight: showContactInfo ? '500px' : '0',
+                  overflow: 'hidden',
+                  transition: 'max-height 0.4s ease, opacity 0.3s ease, padding 0.3s ease',
+                  opacity: showContactInfo ? 1 : 0,
+                  padding: showContactInfo ? undefined : '0',
+                }}
+              >
                 <div className="uc_info_list">
                   <div className="uc_info_item">
                     <div className="item-label col-md-4 col-sm-4 col-xs-6">
@@ -226,7 +223,7 @@ export default function PostDetailPage() {
             </li>
           </ul>
         </div>
-        
+
         <div className="clearfix"></div>
       </div>
     </div>

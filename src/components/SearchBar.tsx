@@ -69,7 +69,8 @@ export default function SearchBar({
     } else {
       const loc = location || locationDefaultValue;
       const cat = category || categoryDefaultValue;
-      const url = `/mua-ban/${loc}/${cat}${query ? `?q=${encodeURIComponent(query)}` : ''}`;
+      const catPath = cat === categoryDefaultValue ? '' : `/${cat}`;
+      const url = `/mua-ban/${loc}${catPath}${query ? `?q=${encodeURIComponent(query)}` : ''}`;
       router.push(url);
     }
   };

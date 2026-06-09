@@ -17,41 +17,6 @@ const categoryIcons: Record<string, string> = {
   'viec-lam-tuyen-dung': 'fa fa-graduation-cap',
 };
 
-const featuredPosts = [
-  {
-    id: 1,
-    title: "Honda Civic 2022 - Đẹp xuất sắc, giá hời",
-    price: "750,000,000 VND",
-    location: "TP. Hồ Chí Minh",
-    image: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&q=80&w=400",
-    date: "10 phút trước"
-  },
-  {
-    id: 2,
-    title: "Căn hộ 2PN Vinhomes Grand Park view hồ",
-    price: "3,200,000,000 VND",
-    location: "TP. Hồ Chí Minh",
-    image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&q=80&w=400",
-    date: "25 phút trước"
-  },
-  {
-    id: 3,
-    title: "iPhone 15 Pro Max 256GB VN/A",
-    price: "24,500,000 VND",
-    location: "Hà Nội",
-    image: "https://images.unsplash.com/photo-1696446701796-da61225697cc?auto=format&fit=crop&q=80&w=400",
-    date: "1 giờ trước"
-  },
-  {
-    id: 4,
-    title: "MacBook Air M2 Silver 8G/256",
-    price: "18,900,000 VND",
-    location: "Đà Nẵng",
-    image: "https://images.unsplash.com/photo-1611186871348-b1ec696e52c9?auto=format&fit=crop&q=80&w=400",
-    date: "3 giờ trước"
-  },
-];
-
 export default function HomePage() {
   const router = useRouter();
   const [categories, setCategories] = useState<any[]>([]);
@@ -225,12 +190,7 @@ export default function HomePage() {
             categories={categories.map((cat: any) => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
             locations={areas.map((a: any) => ({ value: a.alias, label: a.name }))}
             defaultLocation="toan-quoc"
-            onSearch={(q: string, cat: string, loc: string) => {
-              let url = `/search?area=${loc}`;
-              if (cat) url += `&category=${cat}`;
-              if (q) url += `&q=${q}`;
-              router.push(url);
-            }}
+            defaultCategory="tat-ca-danh-muc"
           />
         )}
       </div>
@@ -310,12 +270,12 @@ export default function HomePage() {
 
         <div id="area" className="col-md-6 col-sm-6 col-xs-12" style={{ margin: '40px 0px' }}>
           <div>
-            <Link className="btn-1" href="/search?area=toan-quoc">
+            <Link className="btn-1" href="/mua-ban/toan-quoc/tat-ca-danh-muc">
               <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
               <p>Toàn quốc</p>
             </Link>
             {areas.map((a: any) => (
-              <Link key={a.alias} className="btn-2" href={`/search?area=${a.alias}`}>
+              <Link key={a.alias} className="btn-2" href={`/mua-ban/${a.alias}/tat-ca-danh-muc`}>
                 <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
                 <p>{a.name}</p>
               </Link>

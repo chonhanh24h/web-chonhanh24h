@@ -6,18 +6,48 @@ import api from '@/services/api';
 import Link from 'next/link';
 import SearchBar from '@/components/SearchBar';
 
-function SearchPageContent() {
+function SearchPageContent({ params }: { params: Promise<{ location: string, category: string }> | { location: string, category: string } }) {
+  // In Next.js 15+, params is a Promise. In older versions it's an object. 
+  // We can use React.use() to unwrap if it's a promise, or just use it directly.
+  const resolvedParams = params instanceof Promise ? React.use(params) : params;
+  const { location, category } = resolvedParams;
   const searchParams = useSearchParams();
+  const currentPage = parseInt(searchParams.get('page') || '1', 10);
   const [posts, setPosts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  const createPageUrl = (pageNumber: number) => {
+    const queryParams = new URLSearchParams(searchParams.toString());
+    queryParams.set('page', pageNumber.toString());
+    Array.from(queryParams.keys()).forEach(key => {
+      if (!queryParams.get(key)) {
+        queryParams.delete(key);
+      }
+    });
+    return `/mua-ban/${location}/${category}?${queryParams.toString()}`;
+  };
+
   useEffect(() => {
     const fetchData = async () => {
+      const paramsObj = Object.fromEntries(searchParams.entries());
+      const cleanedParams = Object.fromEntries(
+        Object.entries(paramsObj).filter(([_, v]) => v !== '')
+      );
+
+      const apiParams: any = { ...cleanedParams };
+      if (location !== 'toan-quoc') {
+        apiParams.city_alias = location;
+      }
+      if (category !== 'tat-ca-danh-muc') {
+        apiParams.category_alias = category;
+      }
+
+      console.log({ params: apiParams });
       try {
         const [postsRes, catsRes, citiesRes] = await Promise.all([
-          api.get('/posts', { params: Object.fromEntries(searchParams.entries()) }),
+          api.get('/posts', { params: apiParams }),
           api.get('/categories'),
           api.get('/cities'),
         ]);
@@ -31,7 +61,7 @@ function SearchPageContent() {
       }
     };
     fetchData();
-  }, [searchParams]);
+  }, [searchParams, location, category]);
 
   return (
     <div>
@@ -44,19 +74,14 @@ function SearchPageContent() {
           </ol>
         </div>
         <SearchBar
-          categories={categories.map(cat => ({ value: cat._id, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
-          locations={cities.map(city => ({ value: city._id, label: city.name }))}
-          action="/search"
-          method="GET"
-          queryName="search"
-          categoryName="categoryID"
-          locationName="cityID"
-          defaultQuery={searchParams.get('search') || ''}
-          defaultCategory={searchParams.get('categoryID') || ''}
-          defaultLocation={searchParams.get('cityID') || ''}
-          queryPlaceholder="Tên sản phẩm..."
-          locationDefaultValue=""
-          categoryDefaultValue=""
+          categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
+          locations={cities.map(city => ({ value: city.alias, label: city.name }))}
+          defaultQuery={searchParams.get('q') || searchParams.get('search') || ''}
+          defaultCategory={category}
+          defaultLocation={location}
+          queryPlaceholder="Nội dung tìm kiếm"
+          locationDefaultValue="toan-quoc"
+          categoryDefaultValue="tat-ca-danh-muc"
         />
       </div>
 
@@ -92,9 +117,9 @@ function SearchPageContent() {
               posts.map((post) => (
                 <article key={post._id} className="post-item col-sm-12">
                   <div className="post-img">
-                    <img 
-                      src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'} 
-                      alt={post.title} 
+                    <img
+                      src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'}
+                      alt={post.title}
                     />
                     <div className="post-num-pic">
                       <span>{post.image?.length || 0}</span>
@@ -110,6 +135,32 @@ function SearchPageContent() {
                   <div className="clearfix"></div>
                 </article>
               ))
+            )}
+
+            {!isLoading && posts.length > 0 && (
+              <div className="pagination-container" style={{ marginTop: '20px', textAlign: 'center' }}>
+                <ul className="pagination">
+                  <li className={currentPage <= 1 ? 'disabled' : ''}>
+                    <Link
+                      href={currentPage <= 1 ? '#' : createPageUrl(currentPage - 1)}
+                      style={{ pointerEvents: currentPage <= 1 ? 'none' : 'auto' }}
+                    >
+                      &laquo; Previous
+                    </Link>
+                  </li>
+                  <li className="active">
+                    <span>{currentPage}</span>
+                  </li>
+                  <li className={posts.length < 20 ? 'disabled' : ''}>
+                    <Link
+                      href={posts.length < 20 ? '#' : createPageUrl(currentPage + 1)}
+                      style={{ pointerEvents: posts.length < 20 ? 'none' : 'auto' }}
+                    >
+                      Next &raquo;
+                    </Link>
+                  </li>
+                </ul>
+              </div>
             )}
           </div>
         </div>
@@ -135,14 +186,14 @@ function SearchPageContent() {
   );
 }
 
-export default function SearchPage() {
+export default function SearchPage({ params }: { params: Promise<{ location: string, category: string }> | { location: string, category: string } }) {
   return (
     <Suspense fallback={
       <div className="container" style={{ minHeight: '60vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
         <p>Đang tải trang tìm kiếm...</p>
       </div>
     }>
-      <SearchPageContent />
+      <SearchPageContent params={params} />
     </Suspense>
   );
 }

@@ -35,7 +35,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      router.push('/login?redirect=/profile');
+      router.push('/dang-nhap?redirect=/tai-khoan/thong-tin-ca-nhan');
       return;
     }
 

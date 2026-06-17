@@ -84,7 +84,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
       <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
 
       <div id="content">
-        <div id="post-list" className="col-md-9 col-sm-9 col-xs-12 no-padding">
+        <div id="post-list">
           <div id="sort-bar">
             <div className="dropdown">
               <button className="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
@@ -160,22 +160,6 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
             )}
           </div>
         </div>
-
-        <div id="post-list-hot" className="col-md-3 col-sm-3 hidden-xs">
-          <ul>
-            <li>
-              <a href="#">
-                <img src="/images/post/post_hot01.jpg" alt="" />
-                <div className="post-num-pic"><span>5</span></div>
-                <div className="post-hot-desc">
-                  <h3>Camera singola</h3>
-                  <span>300 €</span>
-                </div>
-              </a>
-            </li>
-          </ul>
-        </div>
-
         <div className="clearfix"></div>
       </div>
     </div>

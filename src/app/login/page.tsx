@@ -177,7 +177,7 @@ export default function LoginPage() {
             </div>
             <div className="form-foot">
               <strong>Mới tham gia?</strong>
-              <Link href="/register">
+              <Link href="/dang-ky">
                 <button type="button" className="btn btn-register pull-right">Đăng ký</button>
               </Link>
               <div className="clearfix"></div>

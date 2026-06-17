@@ -287,7 +287,7 @@ export default function HomePage() {
         <div className="clearfix"></div>
 
         <div id="banner" className="col-md-12 col-sm-12 col-xs-12 text-center" style={{ marginBottom: '30px' }}>
-          <Link href="/register"><img src="/images/banner_homepage.gif" alt="Đăng ký ngay" style={{ width: '100%' }} /></Link>
+          <Link href="/dang-ky"><img src="/images/banner_homepage.gif" alt="Đăng ký ngay" style={{ width: '100%' }} /></Link>
         </div>
 
         <div className="clearfix"></div>

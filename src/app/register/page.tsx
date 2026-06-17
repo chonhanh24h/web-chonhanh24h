@@ -43,7 +43,7 @@ export default function RegisterPage() {
 
       if (response.data) {
         setSuccess(true);
-        setTimeout(() => router.push('/login'), 2000);
+        setTimeout(() => router.push('/dang-nhap'), 2000);
       }
     } catch (err: any) {
       setError(err.response?.data?.message || 'Đăng ký thất bại. Vui lòng thử lại.');
@@ -211,7 +211,7 @@ export default function RegisterPage() {
                   <button type="submit" className="btn-register" disabled={isLoading}>
                     {isLoading ? <Loader2 className="w-5 h-5 animate-spin" style={{ display: 'inline' }} /> : 'Đăng ký'}
                   </button>
-                  <p style={{ marginTop: '15px' }}>Đã có tài khoản? <Link href="/login" style={{ color: '#0097a6', fontWeight: 'bold' }}>Đăng nhập ngay</Link></p>
+                  <p style={{ marginTop: '15px' }}>Đã có tài khoản? <Link href="/dang-nhap" style={{ color: '#0097a6', fontWeight: 'bold' }}>Đăng nhập ngay</Link></p>
                 </form>
               </div>
             </div>

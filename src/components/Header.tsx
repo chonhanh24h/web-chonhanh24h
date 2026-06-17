@@ -1,19 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 
 const Header = () => {
   const { user, logout } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+
+    if (dropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [dropdownOpen]);
 
   return (
     <header className="container">
       <div id="menu">
         <ul className="pull-right">
           <li><Link href="/meo-ban-hang">Mẹo bán hàng</Link></li>
-          <li><Link href="/lien-he">Liên hệ</Link></li>
+          <li><Link href="/contact">Liên hệ</Link></li>
         </ul>
       </div>
       <div className="clearfix"></div>
@@ -25,10 +41,10 @@ const Header = () => {
         </div>
         <div id="login" className="pull-right" style={{ padding: '15px 0px' }}>
           {user ? (
-            <div className="dropdown pull-left" id="logged" style={{ position: 'relative' }}>
-              <button 
-                className="btn btn-default dropdown-toggle" 
-                type="button" 
+            <div ref={dropdownRef} className="dropdown pull-left" id="logged" style={{ position: 'relative' }}>
+              <button
+                className="btn btn-default dropdown-toggle"
+                type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 style={{ color: '#fff', background: 'none', border: '1px solid #fff', borderRadius: '4px', fontWeight: 'bold' }}
               >
@@ -37,9 +53,9 @@ const Header = () => {
               </button>
               {dropdownOpen && (
                 <ul className="dropdown-menu" style={{ display: 'block', background: '#F9423A', minWidth: '200px', position: 'absolute', top: '100%', left: 0, zIndex: 1000 }}>
-                  <li><Link href="/my-ads" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-camera"></i> Tin đăng của tôi</Link></li>
-                  <li><Link href="/favorites" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-heart"></i> Yêu thích</Link></li>
-                  <li><Link href="/profile" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-user"></i> Tài khoản</Link></li>
+                  <li><Link href="/tai-khoan/tin-dang-cua-toi" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-camera"></i> Tin đăng của tôi</Link></li>
+                  <li><Link href="/tai-khoan/tin-yeu-thich" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-heart"></i> Yêu thích</Link></li>
+                  <li><Link href="/tai-khoan/thong-tin-ca-nhan" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-user"></i> Tài khoản</Link></li>
                   <li role="separator" className="divider" style={{ height: '1px', margin: '9px 0', overflow: 'hidden', backgroundColor: '#bf312c' }}></li>
                   <li><a href="#" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={(e) => { e.preventDefault(); logout(); setDropdownOpen(false); }}><i className="glyphicon glyphicon-log-out"></i> Đăng xuất</a></li>
                 </ul>
@@ -47,8 +63,8 @@ const Header = () => {
             </div>
           ) : (
             <>
-              <Link href="/login" id="btn-login" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', fontWeight: 'bold', height: '50px', fontSize: '20px' }}>Đăng nhập</button></Link>
-              <Link href="/register" id="btn-register" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', height: '50px', fontSize: '20px' }}>Đăng ký</button></Link>
+              <Link href="/dang-nhap" id="btn-login" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', fontWeight: 'bold', height: '50px', fontSize: '20px' }}>Đăng nhập</button></Link>
+              <Link href="/dang-ky" id="btn-register" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', height: '50px', fontSize: '20px' }}>Đăng ký</button></Link>
             </>
           )}
           <Link href="/post" className="pull-left">

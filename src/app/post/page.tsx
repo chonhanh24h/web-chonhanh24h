@@ -31,7 +31,7 @@ export default function CreatePostPage() {
 
   useEffect(() => {
     if (!user) {
-      router.push('/login?redirect=/post');
+      router.push('/dang-nhap?redirect=/post');
       return;
     }
     const fetchData = async () => {
@@ -80,7 +80,8 @@ export default function CreatePostPage() {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{__html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         main {
           background-color: #F7F5F1; 
         }
@@ -229,7 +230,7 @@ export default function CreatePostPage() {
               <li>Nếu bạn mua hàng hiệu, hãy gặp mặt tại cửa hàng để nhờ xác minh, tránh mua phải hàng giả.</li>
               <li>Tìm hiểu thêm về an toàn mua bán.</li>
             </ul>
-            <a href="#" id="rules">Quy định tin đăng</a>
+            <a href="/quy-dinh" id="rules">Quy định tin đăng</a>
           </aside>
 
           <section className="col-md-9 col-sm-8 col-xs-12">
@@ -261,7 +262,7 @@ export default function CreatePostPage() {
             <article className="step-content step-content1">
               <h3 className="text-center">Xin chào <span>{user.email}</span>, vui lòng điền thông tin tin đăng.</h3>
               <form className="form-horizontal" onSubmit={handleSubmit(onSubmit)}>
-                
+
                 <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-3 control-label">Danh mục *</label>
                   <div className="col-md-6 col-sm-7 col-xs-6">

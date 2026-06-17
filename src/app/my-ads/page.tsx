@@ -133,7 +133,7 @@ export default function MyAdsPage() {
   // Initial load
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      router.push('/login?redirect=/my-ads');
+      router.push('/dang-nhap?redirect=/tai-khoan/tin-dang-cua-toi');
       return;
     }
 
@@ -281,18 +281,6 @@ export default function MyAdsPage() {
         <h1>Quảng cáo của tôi</h1>
       </header>
 
-      {/* SUGGEST ADS BANNER */}
-      <section id="suggest-ads">
-        <div className="banner row">
-          <div className="col-lg-6 col-md-6 col-sm-6 col-xs-12 text-center">
-            <a href=""><img src="/images/myads_banner_1.gif" alt="" /></a>
-          </div>
-          <div className="col-lg-6 col-md-6 col-sm-6 col-xs-12 text-center">
-            <a href=""><img src="/images/myads_banner_2.gif" alt="" /></a>
-          </div>
-        </div>
-      </section>
-
       {/* TAB MENU */}
       <nav id="menu-ads">
         <ul>
@@ -337,7 +325,7 @@ export default function MyAdsPage() {
       {/* LIST ADS */}
       <section id="list-ads">
         <div className="row">
-          <div className="col-lg-8 col-md-8 col-sm-8 col-xs-12 no-padding content-left">
+          <div>
             {isLoading ? (
               <div className="text-center py-20">
                 <i className="fa fa-spinner fa-spin fa-3x text-teal"></i>
@@ -352,8 +340,8 @@ export default function MyAdsPage() {
                     const countImg = post.image ? post.image.length : 0;
                     const thumbUrl = post.image?.[0]
                       ? (post.has_thumb
-                          ? '/upload/post/thumb/thumb_' + post.image[0]
-                          : '/upload/post/fullsize/' + post.image[0])
+                        ? '/upload/post/thumb/thumb_' + post.image[0]
+                        : '/upload/post/fullsize/' + post.image[0])
                       : '/images/post/no-image.gif';
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
@@ -426,55 +414,6 @@ export default function MyAdsPage() {
                 <strong>Danh sách rỗng</strong>
               </div>
             )}
-          </div>
-          <div className="col-lg-4 col-md-4 col-sm-4 col-xs-12 content-right">
-            <div className="non-ads">
-              <h4>Khám phá các gói hỗ trợ</h4>
-              <div className="box-ads">
-                <div className="boxItem-ads">
-                  <h4 className="title" onClick={(e) => {
-                    const content = (e.currentTarget as HTMLElement).nextElementSibling;
-                    if (content) {
-                      content.classList.toggle('hide');
-                      const chevron = (e.currentTarget as HTMLElement).querySelector('.chevron');
-                      if (chevron) chevron.classList.toggle('fa-chevron-left');
-                      if (chevron) chevron.classList.toggle('fa-chevron-down');
-                    }
-                  }}>
-                    Gói miễn phí <i className="chevron fa fa-chevron-left pull-right" aria-hidden="true"></i>
-                  </h4>
-                  <div className="content hide">
-                    <ul>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;Bài đăng nổi bật</li>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;5 tính năng quảng cáo</li>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;Dùng trong 5 ngày</li>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;An toàn 100%</li>
-                    </ul>
-                  </div>
-                </div>
-                <div className="boxItem-ads">
-                  <h4 className="title" onClick={(e) => {
-                    const content = (e.currentTarget as HTMLElement).nextElementSibling;
-                    if (content) {
-                      content.classList.toggle('hide');
-                      const chevron = (e.currentTarget as HTMLElement).querySelector('.chevron');
-                      if (chevron) chevron.classList.toggle('fa-chevron-left');
-                      if (chevron) chevron.classList.toggle('fa-chevron-down');
-                    }
-                  }}>
-                    Gói miễn phí <i className="chevron fa fa-chevron-left pull-right" aria-hidden="true"></i>
-                  </h4>
-                  <div className="content hide">
-                    <ul>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;Bài đăng nổi bật</li>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;5 tính quảng cáo</li>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;Dùng trong 5 ngày</li>
-                      <li><i className="fa fa-paper-plane" aria-hidden="true"></i> &nbsp;&nbsp;An toàn 100%</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>
@@ -582,7 +521,6 @@ export default function MyAdsPage() {
         }
 
         #menu-ads {
-          margin-top: 50px;
           border-bottom: 1px solid #D2D2D2;
         }
 

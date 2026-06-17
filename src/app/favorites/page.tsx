@@ -95,7 +95,7 @@ export default function FavoritesPage() {
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      router.push('/login?redirect=/favorites');
+      router.push('/dang-nhap?redirect=/tai-khoan/tin-yeu-thich');
       return;
     }
 
@@ -161,18 +161,6 @@ export default function FavoritesPage() {
         <h1>Quảng cáo yêu thích</h1>
       </header>
 
-      {/* SUGGEST ADS BANNER */}
-      <section id="suggest-ads">
-        <div className="banner row">
-          <div className="col-lg-6 col-md-6 col-sm-6 col-xs-12 text-center">
-            <a href=""><img src="/images/myads_banner_1.gif" alt="" /></a>
-          </div>
-          <div className="col-lg-6 col-md-6 col-sm-6 col-xs-12 text-center">
-            <a href=""><img src="/images/myads_banner_2.gif" alt="" /></a>
-          </div>
-        </div>
-      </section>
-
       {/* TAB MENU */}
       <nav id="menu-ads">
         <ul>
@@ -207,8 +195,8 @@ export default function FavoritesPage() {
                     const countImg = post.image ? post.image.length : 0;
                     const thumbUrl = post.image?.[0]
                       ? (post.has_thumb
-                          ? '/upload/post/thumb/thumb_' + post.image[0]
-                          : '/upload/post/fullsize/' + post.image[0])
+                        ? '/upload/post/thumb/thumb_' + post.image[0]
+                        : '/upload/post/fullsize/' + post.image[0])
                       : '/images/post/no-image.gif';
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 

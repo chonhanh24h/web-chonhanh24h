@@ -94,7 +94,7 @@ export default function PostDetailPage() {
       <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
 
       <div id="content">
-        <div id="post-article" className="col-md-8 col-sm-8 col-xs-12">
+        <div id="post-article">
           <header>
             <h1>{post.title}</h1>
             <p className="price">{post.price?.toLocaleString('vi-VN')} VND</p>
@@ -208,22 +208,6 @@ export default function PostDetailPage() {
             </div>
           </section>
         </div>
-
-        <div id="post-list-hot" className="col-md-4 col-sm-4 hidden-xs">
-          <ul>
-            <li>
-              <a href="#">
-                <img src="/images/post/post_hot01.jpg" alt="" />
-                <div className="post-num-pic"><span>5</span></div>
-                <div className="post-hot-desc">
-                  <h3>Camera singola</h3>
-                  <span>300 €</span>
-                </div>
-              </a>
-            </li>
-          </ul>
-        </div>
-
         <div className="clearfix"></div>
       </div>
     </div>

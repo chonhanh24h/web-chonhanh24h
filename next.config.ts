@@ -35,6 +35,14 @@ const nextConfig: NextConfig = {
         source: '/meo-ban-hang',
         destination: '/sell-tips',
       },
+      {
+        source: '/lien-he',
+        destination: '/contact',
+      },
+      {
+        source: '/dang-tin',
+        destination: '/post',
+      },
     ];
   },
 };

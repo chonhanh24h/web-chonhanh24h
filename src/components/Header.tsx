@@ -29,7 +29,7 @@ const Header = () => {
       <div id="menu">
         <ul className="pull-right">
           <li><Link href="/meo-ban-hang">Mẹo bán hàng</Link></li>
-          <li><Link href="/contact">Liên hệ</Link></li>
+          <li><Link href="/lien-he">Liên hệ</Link></li>
         </ul>
       </div>
       <div className="clearfix"></div>
@@ -67,7 +67,7 @@ const Header = () => {
               <Link href="/dang-ky" id="btn-register" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', height: '50px', fontSize: '20px' }}>Đăng ký</button></Link>
             </>
           )}
-          <Link href="/post" className="pull-left">
+          <Link href="/dang-tin" className="pull-left">
             <button className="btn btn-default btn-post" id="btn-post" style={{ height: '50px', color: '#fff', fontSize: '20px', border: 'none', fontWeight: 'bold', width: '250px', background: '#bf312c' }}>Đăng tin <i className="glyphicon glyphicon-camera"></i></button>
           </Link>
         </div>

@@ -22,7 +22,14 @@ const postSchema = z.object({
   user_phone: z.string().optional(),
 });
 
-type PostFormValues = z.infer<typeof postSchema>;
+// Extends postSchema with a mandatory terms-acceptance checkbox
+const postSchemaWithTerms = postSchema.extend({
+  terms: z.boolean().refine((v) => v === true, {
+    message: 'Bạn phải đồng ý quy định đăng tin',
+  }),
+});
+
+type PostFormWithTerms = z.infer<typeof postSchemaWithTerms>;
 
 export default function CreatePostPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -44,7 +51,7 @@ export default function CreatePostPage() {
   }, [categories]);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
 
   // Image upload state
   const [imageFiles, setImageFiles] = useState<File[]>([]); // raw File objects
@@ -58,10 +65,10 @@ export default function CreatePostPage() {
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
   useEffect(() => {
-    // if (!user) {
-    //   router.push('/dang-nhap?redirect=/post');
-    //   return;
-    // }
+    if (!user) {
+      router.push('/dang-nhap?redirect=/post');
+      return;
+    }
     const fetchData = async () => {
       const [catsRes, citiesRes] = await Promise.all([
         api.get('/categories'),
@@ -73,14 +80,15 @@ export default function CreatePostPage() {
     fetchData();
   }, [user, router]);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<PostFormValues>({
-    resolver: zodResolver(postSchema),
+  const { register, handleSubmit, formState: { errors } } = useForm<PostFormWithTerms>({
+    resolver: zodResolver(postSchemaWithTerms),
     defaultValues: {
       post_type: '1',
       user_type: '1',
       user_name: user?.name ?? '',
       user_email: user?.email ?? '',
       user_phone: user?.phone ?? '',
+      terms: undefined,
     },
   });
 
@@ -148,7 +156,7 @@ export default function CreatePostPage() {
   };
 
   // Step 4: Submit — upload images first, then send post data with S3 URLs
-  const onSubmit = async (data: PostFormValues) => {
+  const onSubmit = async (data: PostFormWithTerms) => {
     setIsLoading(true);
     setUploadError(null);
     try {
@@ -176,7 +184,14 @@ export default function CreatePostPage() {
     }
   };
 
-  if (!user) return null;
+  // Show spinner while AuthContext is loading from localStorage
+  if (authLoading) {
+    return (
+      <div style={{ textAlign: 'center', padding: '80px 0', color: '#888', fontSize: '16px' }}>
+        Đang tải...
+      </div>
+    );
+  }
 
   return (
     <>
@@ -548,6 +563,14 @@ export default function CreatePostPage() {
                 </div>
 
                 <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Địa chỉ *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <input type="text" className="form-control" placeholder="Số nhà, đường, phường/xã..." {...register('address')} />
+                    {errors.address && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.address.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-2 control-label">Bạn là?</label>
                   <div className="col-md-6 col-sm-7 col-xs-10">
                     <label className="radio-inline">
@@ -606,9 +629,19 @@ export default function CreatePostPage() {
                   <div className="col-md-6 col-sm-7 col-xs-6">
                     <div className="checkbox">
                       <label>
-                        <input type="checkbox" required />
-                        Tôi chấp nhận các quy định đăng tin.
+                        <input
+                          type="checkbox"
+                          id="terms-checkbox"
+                          {...register('terms')}
+                        />
+                        {' '}Tôi chấp nhận các{' '}
+                        <a href="/quy-dinh" target="_blank" style={{ color: '#0097A6' }}>quy định đăng tin</a>.
                       </label>
+                      {errors.terms && (
+                        <p style={{ color: '#e53935', fontSize: '12px', marginTop: '4px' }}>
+                          {errors.terms.message as string}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -616,7 +649,9 @@ export default function CreatePostPage() {
                 <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-3 control-label"></label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
-                    <button type="submit" className="btn-next">Đăng tin</button>
+                    <button type="submit" className="btn-next" disabled={isLoading}>
+                      {isLoading ? 'Đang xử lý...' : 'Đăng tin'}
+                    </button>
                   </div>
                 </div>
               </form>

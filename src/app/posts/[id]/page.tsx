@@ -93,7 +93,7 @@ export default function PostDetailPage() {
 
       <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
 
-      <div id="content">
+      <div id="content" className="col-md-12 col-sm-12 col-xs-12">
         <div id="post-article">
           <header>
             <h1>{post.title}</h1>
@@ -138,7 +138,6 @@ export default function PostDetailPage() {
             </div>
             <div id="posted_action">
               <div className="list-action">
-                <span className="report_action"><i className="fa fa-warning"></i></span>
                 <span className="favorite_action pull-right"><i className="fa fa-heart-o"></i></span>
                 <div className="clearfix"></div>
               </div>

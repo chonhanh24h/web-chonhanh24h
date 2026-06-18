@@ -1,22 +1,25 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Loader2 } from 'lucide-react';
 import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
-import Link from 'next/link';
 
 const postSchema = z.object({
   title: z.string().min(10, 'Tiêu đề phải có ít nhất 10 ký tự'),
   categoryID: z.string().min(1, 'Vui lòng chọn danh mục'),
   cityID: z.string().min(1, 'Vui lòng chọn khu vực'),
+  post_type: z.string().min(1, 'Vui lòng chọn loại tin'),
   price: z.string().min(1, 'Vui lòng nhập giá'),
   content: z.string().min(20, 'Nội dung phải có ít nhất 20 ký tự'),
   address: z.string().min(5, 'Vui lòng nhập địa chỉ cụ thể'),
+  user_type: z.string().min(1, 'Vui lòng chọn loại người dùng'),
+  user_name: z.string().optional(),
+  user_email: z.string().optional(),
+  user_phone: z.string().optional(),
 });
 
 type PostFormValues = z.infer<typeof postSchema>;
@@ -24,16 +27,41 @@ type PostFormValues = z.infer<typeof postSchema>;
 export default function CreatePostPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
+
+  // Sort categories hierarchically (level 1 parents, then level 2 children indented)
+  const displayCategories = React.useMemo(() => {
+    if (categories.length > 0 && categories[0].level !== undefined) {
+      const level1 = categories.filter((c) => c.level === 1);
+      const level2 = categories.filter((c) => c.level === 2);
+      const sorted: any[] = [];
+      level1.forEach((p) => {
+        sorted.push(p);
+        level2.filter((c) => c.parent_id === p._id).forEach((c) => sorted.push(c));
+      });
+      return sorted;
+    }
+    return categories;
+  }, [categories]);
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const { user } = useAuth();
-  const [images, setImages] = useState<string[]>([]);
+
+  // Image upload state
+  const [imageFiles, setImageFiles] = useState<File[]>([]); // raw File objects
+  const [imagePreviews, setImagePreviews] = useState<string[]>([]); // local object URLs for preview
+  const [uploadProgress, setUploadProgress] = useState<number[]>([]); // 0-100 per file
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const MAX_IMAGES = 5;
+  const MAX_FILE_SIZE_MB = 10;
+  const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
   useEffect(() => {
-    if (!user) {
-      router.push('/dang-nhap?redirect=/post');
-      return;
-    }
+    // if (!user) {
+    //   router.push('/dang-nhap?redirect=/post');
+    //   return;
+    // }
     const fetchData = async () => {
       const [catsRes, citiesRes] = await Promise.all([
         api.get('/categories'),
@@ -47,16 +75,93 @@ export default function CreatePostPage() {
 
   const { register, handleSubmit, formState: { errors } } = useForm<PostFormValues>({
     resolver: zodResolver(postSchema),
+    defaultValues: {
+      post_type: '1',
+      user_type: '1',
+      user_name: user?.name ?? '',
+      user_email: user?.email ?? '',
+      user_phone: user?.phone ?? '',
+    },
   });
 
+  // Step 1: Select & preview images locally
+  const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setUploadError(null);
+    const selected = Array.from(e.target.files ?? []);
+    const remaining = MAX_IMAGES - imageFiles.length;
+    if (remaining <= 0) {
+      setUploadError(`Tối đa ${MAX_IMAGES} ảnh.`);
+      return;
+    }
+    const toAdd: File[] = [];
+    for (const file of selected.slice(0, remaining)) {
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        setUploadError('Chỉ chấp nhận JPG, JPEG, PNG, WEBP, GIF.');
+        continue;
+      }
+      if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+        setUploadError(`Mỗi ảnh tối đa ${MAX_FILE_SIZE_MB}MB.`);
+        continue;
+      }
+      toAdd.push(file);
+    }
+    if (toAdd.length === 0) return;
+    setImageFiles((prev) => [...prev, ...toAdd]);
+    setImagePreviews((prev) => [...prev, ...toAdd.map((f) => URL.createObjectURL(f))]);
+    setUploadProgress((prev) => [...prev, ...toAdd.map(() => 0)]);
+    // Reset input so same file can be re-selected if removed
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }, [imageFiles.length]);
+
+  const removeImage = (idx: number) => {
+    URL.revokeObjectURL(imagePreviews[idx]);
+    setImageFiles((prev) => prev.filter((_, i) => i !== idx));
+    setImagePreviews((prev) => prev.filter((_, i) => i !== idx));
+    setUploadProgress((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  // Step 2 & 3: Request presigned URL then upload directly to S3
+  const uploadImagesToS3 = async (): Promise<string[]> => {
+    if (imageFiles.length === 0) return [];
+    const s3Urls: string[] = [];
+    for (let i = 0; i < imageFiles.length; i++) {
+      const file = imageFiles[i];
+      // Step 2: Request presigned URL from post-service
+      // POST /posts/upload-url — backend returns { presignedUrl, imageUrl }
+      const { data } = await api.post('/posts/upload-url', {
+        fileName: file.name,
+        fileType: file.type,
+      });
+      const { presignedUrl, imageUrl } = data as { presignedUrl: string; imageUrl: string };
+
+      // Step 3: PUT file directly to AWS S3 using the presigned URL
+      await fetch(presignedUrl, {
+        method: 'PUT',
+        headers: { 'Content-Type': file.type },
+        body: file,
+      });
+
+      setUploadProgress((prev) => prev.map((p, idx) => (idx === i ? 100 : p)));
+      s3Urls.push(imageUrl);
+    }
+    return s3Urls;
+  };
+
+  // Step 4: Submit — upload images first, then send post data with S3 URLs
   const onSubmit = async (data: PostFormValues) => {
     setIsLoading(true);
+    setUploadError(null);
     try {
+      // Upload images to S3 and get back the permanent URLs
+      const uploadedImageUrls = await uploadImagesToS3();
+
       const postData = {
         ...data,
         price: parseInt(data.price.replace(/\D/g, '')),
-        image: images.length > 0 ? images : ['https://via.placeholder.com/400x300?text=ChợNhanh24h'],
-        name: user?.email.split('@')[0], // Use fallback name
+        image: uploadedImageUrls.length > 0
+          ? uploadedImageUrls
+          : ['https://via.placeholder.com/400x300?text=ChợNhanh24h'],
+        name: user?.email.split('@')[0],
         email: user?.email,
       };
       const response = await api.post('/posts', postData);
@@ -65,15 +170,10 @@ export default function CreatePostPage() {
       }
     } catch (err) {
       console.error('Failed to create post', err);
-      alert('Có lỗi xảy ra khi đăng tin. Vui lòng thử lại.');
+      setUploadError('Có lỗi xảy ra khi đăng tin. Vui lòng thử lại.');
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleAddImage = () => {
-    const url = prompt('Nhập URL hình ảnh (tạm thời sử dụng URL vì chưa có upload service):');
-    if (url) setImages([...images, url]);
   };
 
   if (!user) return null;
@@ -192,30 +292,95 @@ export default function CreatePostPage() {
           color: #fff;
           font-weight: bold;
         }
-        .picture {
-          text-align: center;
+        /* ── Image upload area ── */
+        .upload-area {
           border: 2px dashed #ccc;
-          border-radius: 8px;
-          padding: 30px 15px;
-        }
-        .picture label {
-          font-size: 50px;
+          border-radius: 10px;
+          padding: 28px 16px;
+          text-align: center;
           cursor: pointer;
-          color: #ccc;
+          transition: border-color 0.2s, background 0.2s;
+          background: #fafafa;
         }
-        .picture:hover {
-          border: 2px solid #3cb8ba;
+        .upload-area:hover, .upload-area.drag-over {
+          border-color: #0097A6;
+          background: #f0fbfc;
         }
-        .picture:hover label {
-          color: #3cb8ba;
+        .upload-area i {
+          font-size: 40px;
+          color: #b0b0b0;
+          display: block;
+          margin-bottom: 8px;
+          transition: color 0.2s;
         }
-        .img-preview {
-          width: 100px;
-          height: 100px;
+        .upload-area:hover i, .upload-area.drag-over i {
+          color: #0097A6;
+        }
+        .upload-area p {
+          margin: 0;
+          color: #888;
+          font-size: 14px;
+          line-height: 1.5;
+        }
+        .upload-area p strong {
+          color: #0097A6;
+        }
+        /* ── Preview grid ── */
+        .img-preview-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          margin-bottom: 12px;
+        }
+        .img-preview-wrap {
+          position: relative;
+          width: 90px;
+          height: 90px;
+          border-radius: 6px;
+          overflow: hidden;
+          box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+        }
+        .img-preview-wrap img {
+          width: 100%;
+          height: 100%;
           object-fit: cover;
-          margin-right: 10px;
-          margin-bottom: 10px;
-          border-radius: 4px;
+          display: block;
+        }
+        .img-remove-btn {
+          position: absolute;
+          top: 3px;
+          right: 3px;
+          width: 20px;
+          height: 20px;
+          border-radius: 50%;
+          background: rgba(0,0,0,0.55);
+          color: #fff;
+          border: none;
+          cursor: pointer;
+          font-size: 11px;
+          line-height: 20px;
+          text-align: center;
+          padding: 0;
+          transition: background 0.15s;
+        }
+        .img-remove-btn:hover { background: #e53935; }
+        .img-progress-bar {
+          position: absolute;
+          bottom: 0;
+          left: 0;
+          height: 4px;
+          background: #0097A6;
+          transition: width 0.3s;
+        }
+        .upload-error {
+          color: #e53935;
+          font-size: 12px;
+          margin-top: 6px;
+        }
+        .upload-hint {
+          font-size: 11px;
+          color: #aaa;
+          margin-top: 6px;
         }
       `}} />
       <main>
@@ -233,43 +398,22 @@ export default function CreatePostPage() {
             <a href="/quy-dinh" id="rules">Quy định tin đăng</a>
           </aside>
 
-          <section className="col-md-9 col-sm-8 col-xs-12">
-            <nav>
-              <ul>
-                <li className="active">
-                  <div className="step">
-                    <div className="step-order pull-left"><span>1</span></div>
-                    <div className="step-desc pull-left">Mô tả</div>
-                  </div>
-                </li>
-                <li>
-                  <div className="step">
-                    <div className="step-line pull-left"></div>
-                    <div className="step-order pull-left"><span>2</span></div>
-                    <div className="step-desc pull-left">Xác nhận</div>
-                  </div>
-                </li>
-                <li>
-                  <div className="step">
-                    <div className="step-line pull-left"></div>
-                    <div className="step-order pull-left"><span>3</span></div>
-                    <div className="step-desc pull-left">Đăng tin</div>
-                  </div>
-                </li>
-              </ul>
-            </nav>
-
+          <section className="col-md-9 col-sm-8 col-xs-12" style={{ paddingRight: '0px' }}>
             <article className="step-content step-content1">
-              <h3 className="text-center">Xin chào <span>{user.email}</span>, vui lòng điền thông tin tin đăng.</h3>
               <form className="form-horizontal" onSubmit={handleSubmit(onSubmit)}>
-
                 <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-3 control-label">Danh mục *</label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
                     <select className="form-control" {...register('categoryID')}>
                       <option value="">Chọn danh mục</option>
-                      {categories.map(cat => (
-                        <option key={cat._id} value={cat._id}>{cat.name}</option>
+                      {displayCategories.map(cat => (
+                        <option
+                          key={cat._id}
+                          value={cat._id}
+                          style={{ fontWeight: cat.level === 1 ? 'bold' : 'normal' }}
+                        >
+                          {cat.level === 2 ? `\u00A0\u00A0\u00A0\u00A0${cat.name}` : cat.name}
+                        </option>
                       ))}
                     </select>
                     {errors.categoryID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.categoryID.message}</p>}
@@ -277,33 +421,92 @@ export default function CreatePostPage() {
                 </div>
 
                 <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Loại tin</label>
+                  <div className="col-md-6 col-sm-7 col-xs-10">
+                    <label className="radio-inline">
+                      <input type="radio" id="post_type1" value="1" defaultChecked {...register('post_type')} /> Bán
+                    </label>
+                    <label className="radio-inline">
+                      <input type="radio" id="post_type2" value="2" {...register('post_type')} /> Mua
+                    </label>
+                    <label className="radio-inline">
+                      <input type="radio" id="post_type3" value="3" {...register('post_type')} /> Cho thuê
+                    </label>
+                    <label className="radio-inline">
+                      <input type="radio" id="post_type4" value="4" {...register('post_type')} /> Cần thuê
+                    </label>
+                  </div>
+                </div>
+
+                <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-3 control-label">Ảnh</label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
-                    <div style={{ marginBottom: '10px' }}>
-                      {images.map((img, idx) => (
-                        <img key={idx} src={img} className="img-preview" alt="preview" />
-                      ))}
-                    </div>
-                    <div className="picture" onClick={handleAddImage} style={{ cursor: 'pointer' }}>
-                      <label className="fa fa-camera"></label>
-                      <p>Nhấp để thêm URL ảnh</p>
-                    </div>
-                  </div>
-                </div>
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Tiêu đề *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <input type="text" className="form-control" {...register('title')} />
-                    {errors.title && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.title.message}</p>}
-                  </div>
-                </div>
+                    {/* Hidden file input */}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      id="image-upload-input"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      multiple
+                      style={{ display: 'none' }}
+                      onChange={handleFileSelect}
+                    />
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Giá (VNĐ) *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <input type="text" className="form-control" {...register('price')} placeholder="0" />
-                    {errors.price && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.price.message}</p>}
+                    {/* Preview grid */}
+                    {imagePreviews.length > 0 && (
+                      <div className="img-preview-grid">
+                        {imagePreviews.map((src, idx) => (
+                          <div key={idx} className="img-preview-wrap">
+                            <img src={src} alt={`preview-${idx}`} />
+                            {/* Upload progress bar */}
+                            <div
+                              className="img-progress-bar"
+                              style={{ width: `${uploadProgress[idx] ?? 0}%` }}
+                            />
+                            {/* Remove button */}
+                            <button
+                              type="button"
+                              className="img-remove-btn"
+                              onClick={() => removeImage(idx)}
+                              title="Xoá ảnh"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Upload area — only show if under limit */}
+                    {imagePreviews.length < MAX_IMAGES && (
+                      <div
+                        className="upload-area"
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }}
+                        onDragLeave={(e) => e.currentTarget.classList.remove('drag-over')}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          e.currentTarget.classList.remove('drag-over');
+                          if (fileInputRef.current) {
+                            // Trigger synthetic change with dropped files
+                            const dt = new DataTransfer();
+                            Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+                            fileInputRef.current.files = dt.files;
+                            fileInputRef.current.dispatchEvent(new Event('change', { bubbles: true }));
+                          }
+                        }}
+                      >
+                        <i className="fa fa-cloud-upload" />
+                        <p>
+                          <strong>Nhấp để chọn ảnh</strong> hoặc kéo thả vào đây
+                        </p>
+                        <p>{imagePreviews.length}/{MAX_IMAGES} ảnh đã chọn</p>
+                      </div>
+                    )}
+
+                    {uploadError && <p className="upload-error">{uploadError}</p>}
+                    <p className="upload-hint">Chấp nhận JPG, PNG, WEBP, GIF · Tối đa {MAX_FILE_SIZE_MB}MB/ảnh · Tối đa {MAX_IMAGES} ảnh</p>
                   </div>
                 </div>
 
@@ -321,10 +524,18 @@ export default function CreatePostPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Địa chỉ *</label>
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Tiêu đề *</label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
-                    <input type="text" className="form-control" {...register('address')} placeholder="Địa chỉ cụ thể" />
-                    {errors.address && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.address.message}</p>}
+                    <input type="text" className="form-control" {...register('title')} />
+                    {errors.title && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.title.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Giá *</label>
+                  <div className="col-md-6 col-sm-7 col-xs-6">
+                    <input type="text" className="form-control" {...register('price')} placeholder="0" />
+                    {errors.price && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.price.message}</p>}
                   </div>
                 </div>
 
@@ -333,6 +544,60 @@ export default function CreatePostPage() {
                   <div className="col-md-6 col-sm-7 col-xs-6">
                     <textarea rows={6} className="form-control" {...register('content')} />
                     {errors.content && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.content.message}</p>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Bạn là?</label>
+                  <div className="col-md-6 col-sm-7 col-xs-10">
+                    <label className="radio-inline">
+                      <input type="radio" id="user_type1" value="1" defaultChecked {...register('user_type')} /> Cá nhân
+                    </label>
+                    <label className="radio-inline">
+                      <input type="radio" id="user_type2" value="2" {...register('user_type')} /> Công ty
+                    </label>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Họ tên</label>
+                  <div className="col-md-6 col-sm-7 col-xs-10">
+                    {/* Pre-filled with logged-in user's name; empty if not logged in */}
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="user_name"
+                      placeholder="Họ và tên"
+                      {...register('user_name')}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Email</label>
+                  <div className="col-md-6 col-sm-7 col-xs-10">
+                    {/* Pre-filled with logged-in user's email; empty if not logged in */}
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="user_email"
+                      placeholder="Email"
+                      {...register('user_email')}
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Điện thoại</label>
+                  <div className="col-md-6 col-sm-7 col-xs-10">
+                    {/* Pre-filled with logged-in user's phone; empty if not logged in */}
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="user_phone"
+                      placeholder="Số điện thoại"
+                      {...register('user_phone')}
+                    />
                   </div>
                 </div>
 
@@ -351,9 +616,7 @@ export default function CreatePostPage() {
                 <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-3 control-label"></label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
-                    <button type="submit" className="btn-next" disabled={isLoading}>
-                      {isLoading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" style={{ display: 'inline' }} /> : 'Tiếp tục'}
-                    </button>
+                    <button type="submit" className="btn-next">Đăng tin</button>
                   </div>
                 </div>
               </form>

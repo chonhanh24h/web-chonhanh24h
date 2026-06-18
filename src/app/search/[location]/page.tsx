@@ -101,11 +101,11 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
 
           <h1>{isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}</h1>
 
-          <div id="posts">
+          <div id="posts" style={{ padding: '20px' }}>
             {isLoading ? (
-              <p className="text-center" style={{ padding: '20px' }}>Đang tải danh sách tin đăng...</p>
+              <p className="text-center">Đang tải danh sách tin đăng...</p>
             ) : posts.length === 0 ? (
-              <div className="text-center" style={{ padding: '40px' }}>
+              <div className="text-center">
                 <h3>Không tìm thấy kết quả nào</h3>
                 <p>Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
               </div>

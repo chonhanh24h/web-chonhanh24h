@@ -67,7 +67,7 @@ export default function FavoritesPage() {
     setError('');
 
     try {
-      const res = await api.get('/account/myfavorite', {
+      const res = await api.get('/account/my-favorite', {
         params: { page: page || 1 }
       });
       const results = res.data;
@@ -106,7 +106,7 @@ export default function FavoritesPage() {
 
   const removeFavorite = async (id: string) => {
     try {
-      const res = await api.put('/account/myfavorite/unsave', { id });
+      const res = await api.put('/account/my-favorite/unsave', { id });
       if (res.data.status) {
         setFavorites(prev => prev.filter(p => p._id !== id));
       } else {
@@ -121,7 +121,7 @@ export default function FavoritesPage() {
   const removeAllFavorites = async () => {
     if (!confirm('Bạn có chắc chắn muốn xóa tất cả tin yêu thích?')) return;
     try {
-      const res = await api.put('/account/myfavorite/unsaveall');
+      const res = await api.put('/account/my-favorite/unsave-all');
       if (res.data.status) {
         setFavorites([]);
         setPageNext(undefined);
@@ -265,7 +265,7 @@ export default function FavoritesPage() {
                       {isLoadingMore ? (
                         <><i className="fa fa-spinner fa-spin"></i> Đang tải...</>
                       ) : (
-                        'Xem thêm <i className="fa fa-angle-double-down"></i>'
+                        'Xem thêm'
                       )}
                     </button>
                   </div>

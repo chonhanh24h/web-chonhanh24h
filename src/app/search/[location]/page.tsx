@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import api from '@/services/api';
 import Link from 'next/link';
 import SearchBar from '@/components/SearchBar';
+import SortDropdown from '@/components/SortDropdown';
 
 function SearchPageContent({ params }: { params: Promise<{ location: string }> | { location: string } }) {
   const resolvedParams = params instanceof Promise ? React.use(params) : params;
@@ -59,6 +60,19 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
     fetchData();
   }, [searchParams, location]);
 
+  const handleSaveFavorite = async (id: string) => {
+    try {
+      const res = await api.put('/account/my-favorite/save', { id });
+      alert(res.data?.msg || 'Đã lưu vào danh sách yêu thích');
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        alert('Vui lòng đăng nhập để lưu tin');
+      } else {
+        alert(error.response?.data?.msg || error.response?.data?.message || 'Có lỗi xảy ra');
+      }
+    }
+  };
+
   return (
     <div>
       <link href="/css/category.css" rel="stylesheet" />
@@ -85,19 +99,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
 
       <div id="content">
         <div id="post-list">
-          <div id="sort-bar">
-            <div className="dropdown">
-              <button className="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-                Sắp xếp: <strong>Thời gian</strong>
-                <span className="fa fa-sort" style={{ marginLeft: '5px' }}></span>
-              </button>
-              <ul className="dropdown-menu" aria-labelledby="dropdownMenu1">
-                <li><a href="#">Thời gian</a></li>
-                <li><a href="#">Giá tăng dần</a></li>
-                <li><a href="#">Giá giảm dần</a></li>
-              </ul>
-            </div>
-          </div>
+          <SortDropdown />
 
           <h1>{isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}</h1>
 
@@ -124,9 +126,10 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
                   <div className="post-content">
                     <h3><Link href={`/posts/${post._id}`}>{post.title}</Link></h3>
                     <p className="item-price">{post.price?.toLocaleString('vi-VN')} đ</p>
-                    <p>{post.address}</p>
-                    <p>{new Date(post.createdAt).toLocaleDateString('vi-VN')} - {post.city}</p>
-                    <div className="favorite"><i className="fa fa-heart-o"></i></div>
+                    <p>{new Date(post.createdAt).toLocaleDateString('vi-VN')} - {post.address && post.address + ', '}{post.city && post.city + ', '}{post.area}</p>
+                    <div className="favorite" onClick={(e) => { e.preventDefault(); handleSaveFavorite(post._id); }} style={{ cursor: 'pointer' }}>
+                      <i className="fa fa-heart-o"></i>
+                    </div>
                   </div>
                   <div className="clearfix"></div>
                 </article>

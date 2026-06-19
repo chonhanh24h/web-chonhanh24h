@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/services/api';
@@ -16,6 +16,7 @@ interface PostItem {
   createdAt: string;
   city?: string;
   area?: string;
+  address?: string;
 }
 
 interface AnalyticData {
@@ -81,12 +82,14 @@ export default function MyAdsPage() {
   // Fetch analytics
   const fetchAnalytics = useCallback(async () => {
     try {
-      const res = await api.get('/posts/myads/analytic');
+      const res = await api.get('/account/my-ads/analytic');
+      console.log('res', res);
       const data = res.data;
       if (data) {
         setAnalytic(data);
       }
     } catch (err) {
+      console.error('Failed to fetch analytics', err);
       // Analytics endpoint may not exist yet, silently fail
       console.log('Analytics not available, using defaults');
     }
@@ -102,7 +105,7 @@ export default function MyAdsPage() {
     setError('');
 
     try {
-      const res = await api.get('/posts/myads/details', {
+      const res = await api.get('/account/my-ads', {
         params: { page, type }
       });
       const results: MyAdsResponse = res.data;
@@ -162,7 +165,7 @@ export default function MyAdsPage() {
   // Update post status
   const updateStatus = async (id: string, type: number) => {
     try {
-      const res = await api.put('/posts/myads/updateStatus', { id, type });
+      const res = await api.put('/account/my-ads/update-status', { id, type });
       const data = res.data;
       if (data.status) {
         // Optimistically update counts
@@ -195,70 +198,75 @@ export default function MyAdsPage() {
     }
   };
 
-  // Push/Refresh post time
-  const updateTime = async (id: string) => {
-    try {
-      const res = await api.put('/posts/myads/updateTime', { id });
-      const data = res.data;
-      if (!data.status) {
-        return alert(data.msg || 'Đẩy tin thất bại');
-      }
-      alert(data.msg || 'Đẩy tin thành công');
-      fetchPosts(1, activeTab);
-    } catch (err) {
-      alert('Đẩy tin thất bại. Vui lòng thử lại.');
-    }
-  };
-
-  // Render the action dropdown based on post status
-  const renderActions = (post: PostItem) => {
+  // Dropdown component with React-controlled open/close
+  function ActionDropdown({ post }: { post: PostItem }) {
+    const [open, setOpen] = useState(false);
+    const ref = useRef<HTMLDivElement>(null);
     const status = post.status;
     const editUrl = `/post?edit=${post._id}`;
 
+    useEffect(() => {
+      if (!open) return;
+      function handleClickOutside(e: MouseEvent) {
+        if (ref.current && !ref.current.contains(e.target as Node)) {
+          setOpen(false);
+        }
+      }
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, [open]);
+
     return (
-      <div className="dropdown">
-        <button className="btn btn-default dropdown-toggle" type="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+      <div className={`dropdown${open ? ' open' : ''}`} ref={ref}>
+        <button
+          className="btn btn-default dropdown-toggle"
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={open}
+          onClick={() => setOpen(prev => !prev)}
+        >
           Áp dụng <span className="caret"></span>
         </button>
-        <ul className="dropdown-menu" aria-labelledby="dropdownMenu1">
-          {status === 1 && ( // waiting
-            <>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); }}>Hủy</a></li>
-              <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
-            </>
-          )}
-          {status === 2 && ( // adding
-            <>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateTime(post._id); }}>Đẩy tin</a></li>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 3); }}>Hoàn thành</a></li>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); }}>Hủy</a></li>
-              <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
-            </>
-          )}
-          {status === 3 && ( // done
-            <>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); }}>Xóa</a></li>
-              <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
-            </>
-          )}
-          {status === 4 && ( // cancel
-            <>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 1); }}>Khôi phục</a></li>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); }}>Xóa</a></li>
-              <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
-            </>
-          )}
-          {status === 5 && ( // expired
-            <>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); /* renew logic */ }}>Gia hạn</a></li>
-              <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); }}>Xóa</a></li>
-              <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
-            </>
-          )}
-        </ul>
+        {open && (
+          <ul className="dropdown-menu" style={{ display: 'block', position: 'absolute', zIndex: 1000 }}>
+            {status === 1 && ( // waiting
+              <>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); setOpen(false); }}>Hủy</a></li>
+                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+              </>
+            )}
+            {status === 2 && ( // adding
+              <>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 3); setOpen(false); }}>Hoàn thành</a></li>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); setOpen(false); }}>Hủy</a></li>
+                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+              </>
+            )}
+            {status === 3 && ( // done
+              <>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
+                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+              </>
+            )}
+            {status === 4 && ( // cancel
+              <>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 1); setOpen(false); }}>Khôi phục</a></li>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
+                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+              </>
+            )}
+            {status === 5 && ( // expired
+              <>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); /* renew logic */ }}>Gia hạn</a></li>
+                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
+                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+              </>
+            )}
+          </ul>
+        )}
       </div>
     );
-  };
+  }
 
   // Redirect if not authenticated
   if (isAuthLoading) {
@@ -298,13 +306,13 @@ export default function MyAdsPage() {
           >
             Chờ duyệt (<label className="count">{analytic.wait || 0}</label>)
           </li>
-          <li
+          {/* <li
             id="ads-expired"
             className={activeTab === 5 ? 'active' : ''}
             onClick={() => handleTabChange(5)}
           >
             Hết hạn (<label className="count">0</label>)
-          </li>
+          </li> */}
           <li
             id="ads-done"
             className={activeTab === 3 ? 'active' : ''}
@@ -338,11 +346,7 @@ export default function MyAdsPage() {
                 <div className="articles">
                   {posts.map((post) => {
                     const countImg = post.image ? post.image.length : 0;
-                    const thumbUrl = post.image?.[0]
-                      ? (post.has_thumb
-                        ? '/upload/post/thumb/thumb_' + post.image[0]
-                        : '/upload/post/fullsize/' + post.image[0])
-                      : '/images/post/no-image.gif';
+                    const thumbUrl = post.image?.[0] || '/images/post/no-image.gif';
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
@@ -353,8 +357,8 @@ export default function MyAdsPage() {
                             onError={(e: any) => {
                               if (!e.target.dataset.fallback) {
                                 e.target.dataset.fallback = '1';
-                                if (post.has_thumb && post.image?.[0]) {
-                                  e.target.src = '/upload/post/fullsize/' + post.image[0];
+                                if (post.image?.[0]) {
+                                  e.target.src = post.image[0];
                                 } else {
                                   e.target.src = '/images/post/no-image.gif';
                                 }
@@ -379,12 +383,13 @@ export default function MyAdsPage() {
                             <i className="fa fa-clock-o"></i> {formatTime(post.createdAt)}
                             <span className="hidden-480">
                               {' '}| <i className="fa fa-map-marker"></i>{' '}
+                              {post.address && post.address + ', '}
                               {post.city && post.city + ', '}
                               {post.area}
                             </span>
                           </p>
                           <div className="action-ads">
-                            {renderActions(post)}
+                            <ActionDropdown post={post} />
                           </div>
                         </div>
                         <div className="clearfix"></div>
@@ -410,7 +415,7 @@ export default function MyAdsPage() {
                 )}
               </>
             ) : (
-              <div className="alert alert-success text-center">
+              <div className="alert alert-info text-center">
                 <strong>Danh sách rỗng</strong>
               </div>
             )}

@@ -28,8 +28,8 @@ input[type=email]:active,
 input[type=email]:focus,
 input[type=password]:active,
 input[type=password]:focus,
-select:focus,
-textarea:focus {
+select.form-control:focus,
+textarea.form-control:focus {
 	box-shadow: none;
 	outline: none;
 	border: 2px solid #3cb8ba;

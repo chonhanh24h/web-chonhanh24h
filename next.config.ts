@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
         source: '/dang-tin',
         destination: '/post',
       },
+      {
+        source: '/tin-dang/:category_alias/:title_alias/:id',
+        destination: '/posts/:id',
+      },
+      {
+        source: '/chinh-sua-tin-dang/:id',
+        destination: '/post/:id',
+      },
     ];
   },
 };

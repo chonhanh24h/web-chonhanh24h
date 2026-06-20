@@ -203,7 +203,7 @@ export default function MyAdsPage() {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     const status = post.status;
-    const editUrl = `/post?edit=${post._id}`;
+    const editUrl = `/chinh-sua-tin-dang/${post._id}`;
 
     useEffect(() => {
       if (!open) return;

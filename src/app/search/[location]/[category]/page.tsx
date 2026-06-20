@@ -145,7 +145,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
                     </div>
                   </div>
                   <div className="post-content">
-                    <h3><Link href={`/posts/${post._id}`}>{post.title}</Link></h3>
+                    <h3><Link href={`/tin-dang/${post.category_alias}/${post.title_alias}/${post._id}`}>{post.title}</Link></h3>
                     <p className="item-price">{post.price?.toLocaleString('vi-VN')} đ</p>
                     <p>{new Date(post.createdAt).toLocaleDateString('vi-VN')} - {post.address && post.address + ', '}{post.city && post.city + ', '}{post.area}</p>
                     <div className="favorite" onClick={(e) => { e.preventDefault(); handleSaveFavorite(post._id); }} style={{ cursor: 'pointer' }}>

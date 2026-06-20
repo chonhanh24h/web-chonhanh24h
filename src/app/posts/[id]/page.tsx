@@ -5,6 +5,7 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import api from '@/services/api';
+import SearchBar from '@/components/SearchBar';
 
 export default function PostDetailPage() {
   const { id } = useParams();
@@ -12,6 +13,8 @@ export default function PostDetailPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeImage, setActiveImage] = useState(0);
   const [showContactInfo, setShowContactInfo] = useState(false);
+  const [categories, setCategories] = useState<any[]>([]);
+  const [cities, setCities] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -26,6 +29,22 @@ export default function PostDetailPage() {
     };
     fetchPost();
   }, [id]);
+
+  useEffect(() => {
+    const fetchCategoriesAndCities = async () => {
+      try {
+        const [catsRes, citiesRes] = await Promise.all([
+          api.get('/categories'),
+          api.get('/cities'),
+        ]);
+        setCategories(catsRes.data);
+        setCities(citiesRes.data);
+      } catch (err) {
+        console.error('Failed to fetch categories or cities', err);
+      }
+    };
+    fetchCategoriesAndCities();
+  }, []);
 
   if (isLoading) {
     return (
@@ -58,6 +77,19 @@ export default function PostDetailPage() {
     }
   };
 
+  const handleSaveFavorite = async (postId: string) => {
+    try {
+      const res = await api.put('/account/my-favorite/save', { id: postId });
+      alert(res.data?.msg || 'Đã lưu vào danh sách yêu thích');
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        alert('Vui lòng đăng nhập để lưu tin');
+      } else {
+        alert(error.response?.data?.msg || error.response?.data?.message || 'Có lỗi xảy ra');
+      }
+    }
+  };
+
   return (
     <div>
       <link href="/css/details.css" rel="stylesheet" />
@@ -69,26 +101,16 @@ export default function PostDetailPage() {
             <li className="active">Tin đăng</li>
           </ol>
         </div>
-        <form className="form-inline" action="/search" method="GET">
-          <h3 className="col-md-2 col-sm-2 col-xs-12">Bạn cần tìm?</h3>
-          <div className="form-group col-md-3 col-sm-3 col-xs-4">
-            <input type="text" name="search" className="form-control" placeholder="Tên sản phẩm..." />
-          </div>
-          <div className="form-group col-md-3 col-sm-3 col-xs-3">
-            <select name="categoryID" className="form-control">
-              <option value="">Danh mục</option>
-            </select>
-          </div>
-          <div className="form-group col-md-3 col-sm-3 col-xs-3">
-            <select name="cityID" className="form-control">
-              <option value="">Khu vực</option>
-            </select>
-          </div>
-          <div className="form-group col-md-1 col-sm-1 col-xs-2">
-            <button type="submit" className="btn btn-default search-submit"><i className="glyphicon glyphicon-search"></i> </button>
-          </div>
-          <div className="clearfix"></div>
-        </form>
+        <SearchBar
+          categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
+          locations={cities.map(city => ({ value: city.alias, label: city.name }))}
+          defaultQuery=""
+          defaultCategory=""
+          defaultLocation=""
+          queryPlaceholder="Tên sản phẩm..."
+          locationDefaultValue="toan-quoc"
+          categoryDefaultValue="tat-ca-danh-muc"
+        />
       </div>
 
       <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
@@ -102,7 +124,7 @@ export default function PostDetailPage() {
           <section>
             <div id="posted_photo">
               <div id="selected_photo">
-                <img src={post.image?.[activeImage] || 'https://via.placeholder.com/800x600?text=ChợNhanh24h'} alt={post.title} />
+                <img src={post.image?.[activeImage] || '/images/post/no-image.jpg'} alt={post.title} />
                 {post.image?.length > 1 && (
                   <>
                     <div className="btn-redirect btn-prev" onClick={prevImage}>
@@ -138,7 +160,9 @@ export default function PostDetailPage() {
             </div>
             <div id="posted_action">
               <div className="list-action">
-                <span className="favorite_action pull-right"><i className="fa fa-heart-o"></i></span>
+                <span className="favorite_action pull-right" onClick={() => handleSaveFavorite(post._id)} style={{ cursor: 'pointer' }}>
+                  <i className="fa fa-heart-o"></i>
+                </span>
                 <div className="clearfix"></div>
               </div>
 

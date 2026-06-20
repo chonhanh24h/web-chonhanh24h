@@ -11,11 +11,11 @@ import { useAuth } from '@/context/AuthContext';
 const postSchema = z.object({
   title: z.string().min(10, 'Tiêu đề phải có ít nhất 10 ký tự'),
   categoryID: z.string().min(1, 'Vui lòng chọn danh mục'),
-  cityID: z.string().min(1, 'Vui lòng chọn khu vực'),
+  areaID: z.string().min(1, 'Vui lòng chọn khu vực'),
   post_type: z.string().min(1, 'Vui lòng chọn loại tin'),
   price: z.string().min(1, 'Vui lòng nhập giá'),
   content: z.string().min(20, 'Nội dung phải có ít nhất 20 ký tự'),
-  address: z.string().min(5, 'Vui lòng nhập địa chỉ cụ thể'),
+  address: z.string().optional(),
   user_type: z.string().min(1, 'Vui lòng chọn loại người dùng'),
   user_name: z.string().optional(),
   user_email: z.string().optional(),
@@ -168,7 +168,7 @@ export default function CreatePostPage() {
         price: parseInt(data.price.replace(/\D/g, '')),
         image: uploadedImageUrls.length > 0
           ? uploadedImageUrls
-          : ['https://via.placeholder.com/400x300?text=ChợNhanh24h'],
+          : ['/images/post/no-image.jpg'],
         name: user?.email.split('@')[0],
         email: user?.email,
       };
@@ -528,13 +528,13 @@ export default function CreatePostPage() {
                 <div className="form-group">
                   <label className="col-md-2 col-sm-3 col-xs-3 control-label">Khu vực *</label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
-                    <select className="form-control" {...register('cityID')}>
+                    <select className="form-control" {...register('areaID')}>
                       <option value="">Chọn khu vực</option>
                       {cities.map(city => (
                         <option key={city._id} value={city._id}>{city.name}</option>
                       ))}
                     </select>
-                    {errors.cityID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.cityID.message}</p>}
+                    {errors.areaID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.areaID.message}</p>}
                   </div>
                 </div>
 
@@ -563,7 +563,7 @@ export default function CreatePostPage() {
                 </div>
 
                 <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Địa chỉ *</label>
+                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Địa chỉ</label>
                   <div className="col-md-6 col-sm-7 col-xs-6">
                     <input type="text" className="form-control" placeholder="Số nhà, đường, phường/xã..." {...register('address')} />
                     {errors.address && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.address.message}</p>}

@@ -221,7 +221,7 @@ export default function PostDetailPage() {
                       <i className="fa fa-envelope-o"></i> <span>Địa chỉ</span>
                     </div>
                     <div className="item-content col-md-8 col-sm-8 col-xs-6">
-                      <span>{post.address}, {post.city}</span>
+                      <span>{post.address ? `${post.address}, ` : ''} {post.city ? `${post.city}, ` : ''} {post.area ? `Khu vực ${post.area}  ` : ''}</span>
                     </div>
                     <div className="clearfix"></div>
                   </div>

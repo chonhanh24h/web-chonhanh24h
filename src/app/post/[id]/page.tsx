@@ -203,11 +203,12 @@ export default function EditPostPage() {
           ? finalImageUrls
           : ['/images/post/no-image.jpg'],
       };
+      console.log(postData);
 
-      const response = await api.put(`/posts/${params.id}`, postData);
-      if (response.data) {
-        router.push(`/posts/${response.data._id || params.id}`);
-      }
+      // const response = await api.put(`/posts/${params.id}`, postData);
+      // if (response.data) {
+      //   router.push(`/posts/${response.data._id || params.id}`);
+      // }
     } catch (err) {
       console.error('Failed to update post', err);
       setUploadError('Có lỗi xảy ra khi cập nhật tin. Vui lòng thử lại.');

@@ -168,10 +168,9 @@ export default function CreatePostPage() {
         price: parseInt(data.price.replace(/\D/g, '')),
         image: uploadedImageUrls.length > 0
           ? uploadedImageUrls
-          : ['/images/post/no-image.jpg'],
-        name: user?.email.split('@')[0],
-        email: user?.email,
+          : ['/images/post/no-image.jpg']
       };
+
       const response = await api.post('/posts', postData);
       if (response.data) {
         router.push(`/posts/${response.data._id}`);

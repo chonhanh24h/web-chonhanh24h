@@ -10,10 +10,10 @@ import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
 
 const contactSchema = z.object({
-  your_name: z.string().min(2, 'Họ tên phải có ít nhất 2 ký tự'),
-  email: z.string().email('Email không hợp lệ'),
-  title: z.string().min(5, 'Tiêu đề phải có ít nhất 5 ký tự').max(200, 'Tiêu đề tối đa 200 ký tự'),
-  content: z.string().min(10, 'Nội dung phải có ít nhất 10 ký tự').max(1000, 'Nội dung tối đa 1000 ký tự'),
+  name: z.string().min(2, 'Họ tên phải có ít nhất 2 ký tự').max(100, 'Họ tên tối đa 100 ký tự'),
+  email: z.string().email('Email không hợp lệ').max(100, 'Email tối đa 100 ký tự'),
+  title: z.string().min(10, 'Tiêu đề phải có ít nhất 10 ký tự').max(200, 'Tiêu đề tối đa 200 ký tự'),
+  content: z.string().min(50, 'Nội dung phải có ít nhất 50 ký tự').max(1000, 'Nội dung tối đa 1000 ký tự'),
 });
 
 type ContactFormValues = z.infer<typeof contactSchema>;
@@ -27,7 +27,7 @@ export default function ContactPage() {
   const { register, handleSubmit, formState: { errors }, reset } = useForm<ContactFormValues>({
     resolver: zodResolver(contactSchema),
     defaultValues: {
-      your_name: user?.name || '',
+      name: user?.name || '',
       email: user?.email || '',
     }
   });
@@ -37,11 +37,11 @@ export default function ContactPage() {
     setErrorMsg(null);
     setSuccessMsg(null);
     try {
-      const response = await api.post('/contact/send', data);
+      const response = await api.post('/messages', data);
       if (response.data?.status) {
         setSuccessMsg(response.data.msg || 'Thông tin liên hệ được gửi thành công!');
         reset({
-          your_name: user?.name || '',
+          name: user?.name || '',
           email: user?.email || '',
           title: '',
           content: '',
@@ -155,15 +155,15 @@ export default function ContactPage() {
 
             <form onSubmit={handleSubmit(onSubmit)}>
               <div className="form-group">
-                <label htmlFor="your_name">Họ tên</label>
+                <label htmlFor="name">Họ tên</label>
                 <input
                   type="text"
                   className="form-control"
-                  id="your_name"
+                  id="name"
                   placeholder="Họ tên của bạn"
-                  {...register('your_name')}
+                  {...register('name')}
                 />
-                {errors.your_name && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.your_name.message}</p>}
+                {errors.name && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.name.message}</p>}
               </div>
 
               <div className="form-group">

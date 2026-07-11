@@ -123,7 +123,7 @@ export default function ProfilePage() {
 
     setIsSavingProfile(true);
     try {
-      const res = await api.put('/users/profile/update', {
+      const res = await api.put('/account/profile/update', {
         yourname: yourname.trim(),
         phone: phone.trim(),
       });
@@ -154,7 +154,7 @@ export default function ProfilePage() {
 
     setIsSavingPassword(true);
     try {
-      const res = await api.put('/users/profile/update', {
+      const res = await api.put('/account/profile/update', {
         oldpassword: oldPassword,
         newpassword: newPassword,
         repassword: rePassword,

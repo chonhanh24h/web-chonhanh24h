@@ -65,6 +65,7 @@ export default function CreatePostPage() {
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
   useEffect(() => {
+    if (authLoading) return; // Wait for AuthContext to restore user from localStorage
     if (!user) {
       router.push('/dang-nhap?redirect=/post');
       return;
@@ -78,7 +79,7 @@ export default function CreatePostPage() {
       setCities(citiesRes.data);
     };
     fetchData();
-  }, [user, router]);
+  }, [user, authLoading, router]);
 
   const { register, handleSubmit, formState: { errors } } = useForm<PostFormWithTerms>({
     resolver: zodResolver(postSchemaWithTerms),

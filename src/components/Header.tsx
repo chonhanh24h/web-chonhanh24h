@@ -67,9 +67,11 @@ const Header = () => {
               <Link href="/dang-ky" id="btn-register" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', height: '50px', fontSize: '20px' }}>Đăng ký</button></Link>
             </>
           )}
-          <Link href="/dang-tin" className="pull-left">
-            <button className="btn btn-default btn-post" id="btn-post" style={{ height: '50px', color: '#fff', fontSize: '20px', border: 'none', fontWeight: 'bold', width: '250px', background: '#bf312c' }}>Đăng tin <i className="glyphicon glyphicon-camera"></i></button>
-          </Link>
+          {user && (
+            <Link href="/dang-tin" className="pull-left">
+              <button className="btn btn-default btn-post" id="btn-post" style={{ height: '50px', color: '#fff', fontSize: '20px', border: 'none', fontWeight: 'bold', width: '250px', background: '#bf312c' }}>Đăng tin <i className="glyphicon glyphicon-camera"></i></button>
+            </Link>
+          )}
         </div>
         <div className="clearfix"></div>
       </div>

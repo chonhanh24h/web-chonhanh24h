@@ -81,7 +81,7 @@ export default function CreatePostPage() {
     fetchData();
   }, [user, authLoading, router]);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<PostFormWithTerms>({
+  const { register, handleSubmit, formState: { errors }, reset } = useForm<PostFormWithTerms>({
     resolver: zodResolver(postSchemaWithTerms),
     defaultValues: {
       post_type: '1',
@@ -92,6 +92,18 @@ export default function CreatePostPage() {
       terms: undefined,
     },
   });
+
+  // Re-fill user fields once auth finishes loading and user becomes available
+  useEffect(() => {
+    if (user) {
+      reset((prev) => ({
+        ...prev,
+        user_name: user.name ?? '',
+        user_email: user.email ?? '',
+        user_phone: user.phone ?? '',
+      }));
+    }
+  }, [user, reset]);
 
   // Step 1: Select & preview images locally
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {

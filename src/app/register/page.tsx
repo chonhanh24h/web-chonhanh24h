@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Loader2, CheckCircle2 } from 'lucide-react';
+import { Loader2, CheckCircle2, Send } from 'lucide-react';
 import api from '@/services/api';
+import { useAuth } from '@/context/AuthContext';
 
 const registerSchema = z.object({
   fullName: z.string().min(2, 'Họ tên phải có ít nhất 2 ký tự'),
   email: z.string().email('Email không hợp lệ'),
+  otp: z.string().length(4, 'Mã OTP phải có đúng 4 số').regex(/^\d{4}$/, 'Mã OTP chỉ được chứa số'),
   password: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
   confirmPassword: z.string().min(6, 'Mật khẩu phải có ít nhất 6 ký tự'),
 }).refine((data) => data.password === data.confirmPassword, {
@@ -22,14 +24,89 @@ const registerSchema = z.object({
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export default function RegisterPage() {
+  const { user, isLoading: isAuthLoading } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [otpValues, setOtpValues] = useState<string[]>(['', '', '', '']);
+  const otpRefs = useRef<(HTMLInputElement | null)[]>([null, null, null, null]);
+  const [isSendingOtp, setIsSendingOtp] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpError, setOtpError] = useState<string | null>(null);
   const router = useRouter();
 
-  const { register, handleSubmit, formState: { errors } } = useForm<RegisterFormValues>({
+  useEffect(() => {
+    if (!isAuthLoading && user) {
+      router.push('/');
+    }
+  }, [user, isAuthLoading, router]);
+
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
   });
+
+  // Cooldown timer for OTP button
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldown((prev) => prev - 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpCooldown]);
+
+  const handleSendOtp = useCallback(async () => {
+    const email = watch('email');
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setOtpError('Vui lòng nhập email hợp lệ trước khi gửi OTP.');
+      return;
+    }
+    setIsSendingOtp(true);
+    setOtpError(null);
+    try {
+      await api.post('/auth/register/request-otp', { email });
+      setOtpSent(true);
+      setOtpCooldown(60);
+      otpRefs.current[0]?.focus();
+    } catch (err: any) {
+      console.log(err);
+      setOtpError(err.response?.data?.message || 'Gửi mã OTP thất bại. Vui lòng thử lại.');
+    } finally {
+      setIsSendingOtp(false);
+    }
+  }, [watch]);
+
+  const handleOtpChange = (index: number, value: string) => {
+    if (value && !/^\d$/.test(value)) return;
+    const newOtp = [...otpValues];
+    newOtp[index] = value;
+    setOtpValues(newOtp);
+    setValue('otp', newOtp.join(''));
+    if (value && index < 3) {
+      otpRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace' && !otpValues[index] && index > 0) {
+      otpRefs.current[index - 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasteData = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 4);
+    if (pasteData.length > 0) {
+      const newOtp = [...otpValues];
+      for (let i = 0; i < 4; i++) {
+        newOtp[i] = pasteData[i] || '';
+      }
+      setOtpValues(newOtp);
+      setValue('otp', newOtp.join(''));
+      const focusIndex = Math.min(pasteData.length, 3);
+      otpRefs.current[focusIndex]?.focus();
+    }
+  };
 
   const onSubmit = async (data: RegisterFormValues) => {
     setIsLoading(true);
@@ -37,6 +114,7 @@ export default function RegisterPage() {
     try {
       const response = await api.post('/auth/register', {
         email: data.email,
+        otp: data.otp,
         password: data.password,
         name: data.fullName,
       });
@@ -51,6 +129,21 @@ export default function RegisterPage() {
       setIsLoading(false);
     }
   };
+
+  if (isAuthLoading) {
+    return (
+      <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ textAlign: 'center' }}>
+          <Loader2 size={40} className="animate-spin mx-auto" style={{ margin: '0 auto 10px', color: '#0097a6', display: 'inline-block' }} />
+          <p>Đang tải...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (user) {
+    return null;
+  }
 
   if (success) {
     return (
@@ -76,6 +169,32 @@ export default function RegisterPage() {
         input[type=text] {
           width: 290px;
         }
+        .otp-container {
+          display: flex;
+          gap: 12px;
+          margin-top: 8px;
+        }
+        .otp-input {
+          width: 52px !important;
+          height: 52px;
+          text-align: center;
+          font-size: 22px;
+          font-weight: 700;
+          border: 2px solid #ccc;
+          border-radius: 8px;
+          outline: none;
+          transition: border-color 0.2s ease, box-shadow 0.2s ease;
+          padding: 0;
+          caret-color: #0097a6;
+        }
+        .otp-input:focus {
+          border-color: #0097a6;
+          box-shadow: 0 0 0 3px rgba(0, 151, 166, 0.15);
+        }
+        .otp-input::placeholder {
+          color: #d0d0d0;
+          font-weight: 400;
+        }
         #birthday > label {
           width: 100%;
           float: left;
@@ -90,6 +209,39 @@ export default function RegisterPage() {
         }
         .checkbox {
           margin: 20px 0px !important;
+        }
+        .email-otp-row {
+          display: flex;
+          gap: 8px;
+          align-items: flex-start;
+        }
+        .email-otp-row .email-input {
+          width: 290px !important;
+          flex: none;
+        }
+        .btn-send-otp {
+          white-space: nowrap;
+          background-color: #0097a6;
+          color: #fff;
+          border: none;
+          border-radius: 5px;
+          padding: 8px 14px;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          height: 34px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 90px;
+          transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
+        .btn-send-otp:hover:not(:disabled) {
+          background-color: #00838f;
+        }
+        .btn-send-otp:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
         }
         .btn-register {
           background-color: #0097a6;
@@ -129,7 +281,7 @@ export default function RegisterPage() {
         }
         @media screen and (max-width: 480px) {
           main {
-            height: 900px !important;
+            height: 950px !important;
           }
           input[type=email],
           input[type=password],
@@ -138,6 +290,14 @@ export default function RegisterPage() {
           }
           select {
             width: 80px !important;
+          }
+          .otp-input {
+            width: 46px !important;
+            height: 46px;
+            font-size: 20px;
+          }
+          .otp-container {
+            gap: 8px;
           }
         }
       `}} />
@@ -171,14 +331,55 @@ export default function RegisterPage() {
                   </div>
                   <div className="form-group">
                     <label htmlFor="email">Email</label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      id="email"
-                      placeholder="Email"
-                      {...register('email')}
-                    />
+                    <div className="email-otp-row">
+                      <input
+                        type="email"
+                        className="form-control email-input"
+                        id="email"
+                        placeholder="Email"
+                        {...register('email')}
+                      />
+                      <button
+                        type="button"
+                        className="btn-send-otp"
+                        onClick={handleSendOtp}
+                        disabled={isSendingOtp || otpCooldown > 0}
+                      >
+                        {isSendingOtp ? (
+                          <Loader2 size={16} className="animate-spin" style={{ display: 'inline' }} />
+                        ) : otpCooldown > 0 ? (
+                          `${otpCooldown}s`
+                        ) : (
+                          <><Send size={14} style={{ marginRight: '4px', display: 'inline', verticalAlign: 'middle' }} /> Gửi OTP</>
+                        )}
+                      </button>
+                    </div>
                     {errors.email && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.email.message}</p>}
+                    {otpError && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{otpError}</p>}
+                    {otpSent && !otpError && <p style={{ fontSize: '12px', marginTop: '5px', color: '#3c763d' }}>✓ Mã OTP đã được gửi đến email của bạn.</p>}
+                  </div>
+                  <div className="form-group">
+                    <label htmlFor="otp">Mã OTP</label>
+                    <input type="hidden" {...register('otp')} />
+                    <div className="otp-container">
+                      {otpValues.map((digit, index) => (
+                        <input
+                          key={index}
+                          ref={(el) => { otpRefs.current[index] = el; }}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          className="otp-input"
+                          value={digit}
+                          placeholder="•"
+                          onChange={(e) => handleOtpChange(index, e.target.value)}
+                          onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                          onPaste={index === 0 ? handleOtpPaste : undefined}
+                          autoComplete="off"
+                        />
+                      ))}
+                    </div>
+                    {errors.otp && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.otp.message}</p>}
                   </div>
                   <div className="form-group">
                     <label htmlFor="password">Mật khẩu</label>

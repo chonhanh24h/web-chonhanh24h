@@ -42,7 +42,7 @@ export default function ProfilePage() {
     const fetchProfile = async () => {
       if (!user) return;
       try {
-        const res = await api.get('/auth/profile');
+        const res = await api.get('/account/profile');
         setProfile(res.data);
         setYourname(res.data?.name || '');
         setPhone(res.data?.phone || '');

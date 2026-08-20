@@ -27,6 +27,10 @@ COPY . .
 # Next.js telemetry is disabled for CI/CD builds
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# NEXT_PUBLIC_* variables are baked into the JS bundle at build time.
+# They must be passed as build args -- runtime env vars (e.g. from K8s ConfigMap) are ignored.
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 # Build the application
 RUN npm run build
 

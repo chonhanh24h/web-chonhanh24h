@@ -1,0 +1,63 @@
+# =============================================================================
+# Stage 1: deps -- install production dependencies only
+# =============================================================================
+FROM node:22-alpine AS deps
+
+WORKDIR /app
+
+COPY package*.json ./
+
+# Install only production dependencies
+RUN npm ci --omit=dev
+
+# =============================================================================
+# Stage 2: builder -- build the Next.js application
+# =============================================================================
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+# Copy all dependencies (including devDependencies needed for build)
+COPY package*.json ./
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Next.js telemetry is disabled for CI/CD builds
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Build the application
+RUN npm run build
+
+# =============================================================================
+# Stage 3: runner -- minimal production image
+# =============================================================================
+FROM node:22-alpine AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+
+# Create a non-root user for security
+RUN addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs
+
+# Copy only the necessary artifacts from builder
+COPY --from=builder /app/public ./public
+
+# Leverage Next.js standalone output for minimal image size.
+# Requires: output: 'standalone' in next.config.ts
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+
+EXPOSE 3000
+
+ENV PORT=3000
+ENV HOSTNAME="0.0.0.0"
+
+# Use Next.js standalone server entrypoint
+CMD ["node", "server.js"]

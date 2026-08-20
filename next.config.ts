@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // output: 'standalone', // cần thiết cho production build docker
+  output: 'standalone', // cần thiết cho production build docker
   async rewrites() {
     return [
       {

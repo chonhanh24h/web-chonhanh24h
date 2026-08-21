@@ -1,4 +1,3 @@
-import React from 'react';
 import Link from 'next/link';
 
 const Footer = () => {
@@ -39,7 +38,7 @@ const Footer = () => {
       </div>
       <div id="bottom-footer">
         <div className="logo-footer" style={{ margin: '0 auto 10px', width: '150px', height: '40px', backgroundImage: 'url(/images/logo.png)', backgroundSize: 'contain', backgroundRepeat: 'no-repeat', backgroundPosition: 'center' }}></div>
-        <p>© 2026 Chợ Nhanh 24h. Phát triển bởi 23Sale Team</p>
+        <p>© 2026 Chợ Nhanh 24h</p>
       </div>
     </footer>
   );

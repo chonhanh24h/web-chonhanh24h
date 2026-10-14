@@ -7,7 +7,7 @@ WORKDIR /app
 
 COPY package*.json ./
 
-RUN npm ci
+RUN npm install
 
 # =============================================================================
 # Stage 2: dev — hot-reload development server

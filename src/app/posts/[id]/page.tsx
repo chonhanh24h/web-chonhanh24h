@@ -93,6 +93,41 @@ export default function PostDetailPage() {
   return (
     <div>
       <link href="/css/details.css" rel="stylesheet" />
+      <style>{`
+        #selected_photo {
+          position: relative;
+          width: 100%;
+          height: 450px;
+          background-color: #f5f5f5;
+          border: 1px solid #BEBEBE;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+        }
+        #selected_photo img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+        .btn-redirect {
+          position: absolute;
+          top: 50% !important;
+          transform: translateY(-50%);
+          z-index: 2;
+        }
+        @media (max-width: 768px) {
+          #selected_photo {
+            height: 300px;
+          }
+        }
+        @media (max-width: 480px) {
+          #selected_photo {
+            height: 240px;
+          }
+        }
+      `}</style>
       <div id="search2">
         <div id="breadcrumbs">
           <ol className="breadcrumb">
@@ -124,7 +159,16 @@ export default function PostDetailPage() {
           <section>
             <div id="posted_photo">
               <div id="selected_photo">
-                <img src={post.image?.[activeImage] || '/images/post/no-image.jpg'} alt={post.title} />
+                <img
+                  src={post.image?.[activeImage] || 'https://via.placeholder.com/600x450?text=No+Image'}
+                  alt={post.title}
+                  onError={(e: any) => {
+                    if (!e.target.dataset.fallback) {
+                      e.target.dataset.fallback = '1';
+                      e.target.src = 'https://via.placeholder.com/600x450?text=No+Image';
+                    }
+                  }}
+                />
                 {post.image?.length > 1 && (
                   <>
                     <div className="btn-redirect btn-prev" onClick={prevImage}>
@@ -145,8 +189,34 @@ export default function PostDetailPage() {
                   <div className="slider_content col-md-10 col-sm-10 col-xs-8">
                     <div className="owl-carousel owl-theme" style={{ display: 'flex', overflowX: 'auto', gap: '5px' }}>
                       {post.image.map((img: string, idx: number) => (
-                        <div key={idx} className="item" onClick={() => setActiveImage(idx)} style={{ cursor: 'pointer', border: activeImage === idx ? '2px solid #0097a6' : 'none' }}>
-                          <img src={img} alt="" style={{ height: '60px', width: 'auto' }} />
+                        <div
+                          key={idx}
+                          className="item"
+                          onClick={() => setActiveImage(idx)}
+                          style={{
+                            cursor: 'pointer',
+                            border: activeImage === idx ? '2px solid #0097a6' : '1px solid #ccc',
+                            width: '80px',
+                            height: '60px',
+                            flexShrink: 0,
+                            overflow: 'hidden',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            backgroundColor: '#f5f5f5',
+                          }}
+                        >
+                          <img
+                            src={img}
+                            alt=""
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                            onError={(e: any) => {
+                              if (!e.target.dataset.fallback) {
+                                e.target.dataset.fallback = '1';
+                                e.target.src = 'https://via.placeholder.com/80x60?text=No+Image';
+                              }
+                            }}
+                          />
                         </div>
                       ))}
                     </div>

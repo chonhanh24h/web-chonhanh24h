@@ -114,12 +114,19 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
             ) : (
               posts.map((post) => (
                 <article key={post._id} className="post-item col-sm-12">
-                  <div className="post-img">
+                  <div className="post-img" style={{ position: 'relative', overflow: 'hidden', aspectRatio: '4/3', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f0f0f0' }}>
                     <img
                       src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'}
                       alt={post.title}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                      onError={(e: any) => {
+                        if (!e.target.dataset.fallback) {
+                          e.target.dataset.fallback = '1';
+                          e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                        }
+                      }}
                     />
-                    <div className="post-num-pic">
+                    <div className="post-num-pic" style={{ position: 'absolute', top: '6px', left: '6px' }}>
                       <span>{post.image?.length || 0}</span>
                     </div>
                   </div>

@@ -339,6 +339,7 @@ export default function RegisterPage() {
                         placeholder="Email"
                         {...register('email')}
                       />
+                      
                       <button
                         type="button"
                         className="btn-send-otp"
@@ -353,6 +354,9 @@ export default function RegisterPage() {
                           <><Send size={14} style={{ marginRight: '4px', display: 'inline', verticalAlign: 'middle' }} /> Gửi OTP</>
                         )}
                       </button>
+                    </div>
+                    <div className="email-otp-note">
+                      <label style={{ fontSize: '12px', color: '#000' }}>Liên hệ quản trị viên để đăng ký email test do website đang sử dụng AWS SES sandbox</label>
                     </div>
                     {errors.email && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.email.message}</p>}
                     {otpError && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{otpError}</p>}

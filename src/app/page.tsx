@@ -1,296 +1,148 @@
-'use client';
+/**
+ * Home page — Next.js Server Component (RSC).
+ *
+ * Static markup (hot categories, banner) is server-rendered for SEO.
+ * Dynamic data (categories, areas) is fetched client-side via the shared
+ * axios instance (useHomeData hook) so NEXT_PUBLIC_API_URL and JWT tokens
+ * are resolved correctly in the browser — matching the original behaviour.
+ *
+ * Layout (Bootstrap float grid):
+ *   <div id="search">          ← SearchBar   (above #content)
+ *   <div id="content">
+ *     <div id="category-hot"  col-md-6>  LEFT  — RSC, static
+ *     <div id="area"          col-md-6>  RIGHT — client, dynamic areas
+ *     <div id="banner"        col-md-12> full-width banner
+ */
 
-import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import SearchBar from '@/components/SearchBar';
-import api from '@/services/api';
+import Image from 'next/image';
+import { HomeSearchSection, HomeAreaSection } from './HomeClientSection';
+import styles from './page.module.css';
 
-const categoryIcons: Record<string, string> = {
-  'o-to': 'fa fa-car',
-  'xe-may': 'fa fa-motorcycle',
-  'bat-dong-san': 'fa fa-home',
-  'do-gia-dung': 'fa fa-television',
-  'thoi-trang': 'fa fa-female',
-  'dich-vu': 'fa fa-suitcase',
-  'do-dien-tu': 'fa fa-desktop',
-  'viec-lam-tuyen-dung': 'fa fa-graduation-cap',
-};
+// ─── Static hot-category data ─────────────────────────────────────────────────
+
+interface HotCategory {
+  href: string;
+  icon: string;
+  label: string;
+  secondaryIcon?: string;
+  secondaryIconStyle?: React.CSSProperties;
+  colClass: string;
+}
+
+const HOT_CATEGORIES_TOP: HotCategory[] = [
+  { href: '/mua-ban/toan-quoc/o-to',          icon: 'fa fa-car',        label: 'Ô tô',         colClass: 'col-md-3 col-sm-6 col-xs-6' },
+  { href: '/mua-ban/toan-quoc/xe-may',         icon: 'fa fa-motorcycle', label: 'Xe máy',       colClass: 'col-md-3 col-sm-6 col-xs-6' },
+  { href: '/mua-ban/toan-quoc/bat-dong-san',   icon: 'fa fa-home',       label: 'Bất động sản', colClass: 'col-md-3 col-sm-6 col-xs-6' },
+  { href: '/mua-ban/toan-quoc/do-gia-dung',    icon: 'fa fa-television', label: 'Đồ gia dụng',  colClass: 'col-md-3 col-sm-6 col-xs-6' },
+];
+
+const HOT_CATEGORIES_LIST: HotCategory[] = [
+  {
+    href: '/mua-ban/toan-quoc/xe-co',
+    icon: 'fa fa-car',
+    secondaryIcon: 'fa fa-motorcycle',
+    secondaryIconStyle: { fontSize: '40px', marginLeft: '-5px' },
+    label: 'Xe cộ',
+    colClass: 'col-md-4 col-sm-6 col-xs-12',
+  },
+  { href: '/mua-ban/toan-quoc/thoi-trang',          icon: 'fa fa-female',        label: 'Thời trang',            colClass: 'col-md-4 col-sm-6 col-xs-12' },
+  { href: '/mua-ban/toan-quoc/dich-vu',             icon: 'fa fa-suitcase',      label: 'Dịch vụ',               colClass: 'col-md-4 col-sm-6 col-xs-12' },
+  {
+    href: '/mua-ban/toan-quoc/do-dien-tu',
+    icon: 'fa fa-desktop',
+    secondaryIcon: 'fa fa-mobile',
+    secondaryIconStyle: { fontSize: '40px', marginLeft: '-5px' },
+    label: 'Đồ điện tử',
+    colClass: 'col-md-4 col-sm-6 col-xs-12',
+  },
+  { href: '/mua-ban/toan-quoc/the-thao-giai-tri',   icon: 'fa fa-futbol-o',      label: 'Thể thao & giải trí',   colClass: 'col-md-4 col-sm-6 col-xs-12' },
+  { href: '/mua-ban/toan-quoc/viec-lam-tuyen-dung', icon: 'fa fa-graduation-cap',label: 'Tuyển dụng & việc làm', colClass: 'col-md-4 col-sm-6 col-xs-12' },
+];
+
+// ─── Sub-components ───────────────────────────────────────────────────────────
+
+function HotCategoryItem({ item }: { item: HotCategory }) {
+  return (
+    <Link href={item.href} className={`cat-hot-item ${item.colClass}`}>
+      <div>
+        <div className="cat-icon">
+          <i className={item.icon} />
+          {item.secondaryIcon && (
+            <i className={item.secondaryIcon} style={item.secondaryIconStyle} />
+          )}
+        </div>
+        <div className="cat-name">{item.label}</div>
+      </div>
+    </Link>
+  );
+}
+
+// ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
-  const router = useRouter();
-  const [categories, setCategories] = useState<any[]>([]);
-  const [areas, setAreas] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [catsRes, citiesRes] = await Promise.all([
-          api.get('/categories'),
-          api.get('/cities'),
-        ]);
-        setCategories(catsRes.data);
-        setAreas(citiesRes.data);
-      } catch (err) {
-        console.error('Failed to fetch data', err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
   return (
     <div>
-      <style>{`
-        .btn-1 {
-          width: 100%;
-          height: 48px;
-          display: block;
-          border: 2px solid rgba(247, 245, 241, 1);
-          padding: 13px 0 0;
-          position: relative;
-          margin-bottom: 10px;
-          text-decoration: none;
-        }
-        .btn-2 {
-          float: left;
-          width: 49%;
-          height: 48px;
-          display: block;
-          border: 2px solid rgba(247, 245, 241, 1);
-          padding: 13px 0 0;
-          position: relative;
-          margin-bottom: 10px;
-          text-decoration: none;
-        }
-        .btn-1:hover, .btn-2:hover {
-          text-decoration: none;
-        }
-        .btn-2:nth-child(odd) {
-          margin-left: 1%;
-        }
-        .btn-2:nth-child(even) {
-          margin-right: 1%;
-        }
-        .btn-1 p, .btn-2 p {
-          color: #0097A6;
-          text-align: center;
-          text-transform: uppercase;  
-          font-weight: bold;
-          font-size: 14px;
-        }
-        .line_1 {
-          position: absolute;
-          top: -2px;
-          left: 0px;
-          width: 0px;
-          height: 2px;
-          background: #0097A6;
-          transition: .4s width ease-out .5s;
-        }
-        .line_2 {
-          position: absolute;
-          top: -2px;
-          right: -2px;
-          background: #0097A6;
-          width: 2px;
-          height: 0px;
-          transition: .4s height ease-out .1s;
-        }
-        .line_3 {
-          position: absolute;
-          bottom: -2px;
-          right: 0px;
-          width: 0px;
-          height: 2px;
-          background: #0097A6;
-          transition: .4s width ease-out .5s;
-        }
-        .line_4 {
-          position: absolute;
-          bottom: -2px;
-          left: -2px;
-          background: #0097A6;
-          width: 2px;
-          height: 0px;
-          transition: .4s height ease-out .1s;
-        }
-        .btn-1:hover .line_1, .btn-2:hover .line_1 {
-          width: 100%;
-          transition: .4s width ease-out .1s;
-        }
-        .btn-1:hover .line_2, .btn-2:hover .line_2 {
-          height: 48px;
-          transition: .4s height ease-out .5s;
-        }
-        .btn-1:hover .line_3, .btn-2:hover .line_3 {
-          width: 100%;
-          transition: .4s width ease-out .1s;
-        }
-        .btn-1:hover .line_4, .btn-2:hover .line_4 {
-          height: 48px;
-          transition: .4s height ease-out .5s;
-        }
-        
-        /* Product Cards styling matching detail page sidebar list */
-        .post-card-grid {
-          margin-top: 40px;
-          margin-bottom: 40px;
-        }
-        .post-card-grid h2 {
-          font-size: 24px;
-          font-weight: bold;
-          margin-bottom: 20px;
-          color: #5A5A5A;
-        }
-        .post-card-item {
-          border: 1px solid #ccc;
-          border-radius: 5px;
-          background: #fff;
-          margin-bottom: 20px;
-          overflow: hidden;
-          transition: all 0.3s ease;
-        }
-        .post-card-item:hover {
-          box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-        .post-card-item img {
-          width: 100%;
-          height: 180px;
-          object-cover: cover;
-        }
-        .post-card-body {
-          padding: 15px;
-        }
-        .post-card-body h3 {
-          font-size: 16px;
-          font-weight: 600;
-          margin: 0 0 10px 0;
-          height: 40px;
-          overflow: hidden;
-          color: #5A5A5A;
-        }
-        .post-card-body .price {
-          font-size: 18px;
-          font-weight: bold;
-          color: #F9423A;
-        }
-        .post-card-body .location {
-          font-size: 12px;
-          color: #969696;
-          margin-top: 5px;
-        }
-      `}</style>
-
+      {/* ── Search bar — client component, fetches its own data ──────────── */}
       <div id="search">
-        {!isLoading && (
-          <SearchBar
-            categories={categories.map((cat: any) => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
-            locations={areas.map((a: any) => ({ value: a.alias, label: a.name }))}
-            defaultLocation="toan-quoc"
-            defaultCategory="tat-ca-danh-muc"
-          />
-        )}
+        <HomeSearchSection />
       </div>
 
       <div id="content">
-        <div id="category-hot" className="col-md-6 col-sm-6 col-xs-12" style={{ margin: '40px 0px' }}>
+        {/* ── LEFT col: hot categories (static, server-rendered) ────────────── */}
+        <div
+          id="category-hot"
+          className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}
+        >
           <div id="category-hot-top">
-            <h4 className="text-center" style={{ color: '#0097A6' }}><i className="fa fa-star"></i> Các mục được tìm kiếm hàng đầu!</h4>
-            <a href="/mua-ban/toan-quoc/o-to" className="cat-hot-item col-md-3 col-sm-6 col-xs-6">
-              <div>
-                <div className="cat-icon"><i className="fa fa-car"></i></div>
-                <div className="cat-name">Ô tô</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/xe-may" className="cat-hot-item col-md-3 col-sm-6 col-xs-6">
-              <div>
-                <div className="cat-icon"><i className="fa fa-motorcycle"></i></div>
-                <div className="cat-name">Xe máy</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/bat-dong-san" className="cat-hot-item col-md-3 col-sm-6 col-xs-6">
-              <div>
-                <div className="cat-icon"><i className="fa fa-home"></i></div>
-                <div className="cat-name">Bất động sản</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/do-gia-dung" className="cat-hot-item col-md-3 col-sm-6 col-xs-6">
-              <div>
-                <div className="cat-icon"><i className="fa fa-television"></i></div>
-                <div className="cat-name">Đồ gia dụng</div>
-              </div>
-            </a>
+            <h4 className={`text-center ${styles.sectionTitle}`}>
+              <i className="fa fa-star" /> Các mục được tìm kiếm hàng đầu!
+            </h4>
 
-            <div className="clearfix"></div>
+            {HOT_CATEGORIES_TOP.map((item) => (
+              <HotCategoryItem key={item.href} item={item} />
+            ))}
+
+            <div className="clearfix" />
           </div>
 
           <div id="category-hot-list">
-            <a href="/mua-ban/toan-quoc/xe-co" className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
-              <div>
-                <div className="cat-icon"><i className="fa fa-car"></i><i className="fa fa-motorcycle" style={{ fontSize: '40px', marginLeft: '-5px' }}></i></div>
-                <div className="cat-name">Xe cộ</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/thoi-trang" className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
-              <div>
-                <div className="cat-icon"><i className="fa fa-female"></i></div>
-                <div className="cat-name">Thời trang</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/dich-vu" className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
-              <div>
-                <div className="cat-icon"><i className="fa fa-suitcase"></i></div>
-                <div className="cat-name">Dịch vụ</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/do-dien-tu" className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
-              <div>
-                <div className="cat-icon"><i className="fa fa-desktop"></i><i className="fa fa-mobile" style={{ fontSize: '40px', marginLeft: '-5px' }}></i></div>
-                <div className="cat-name">Đồ điện tử</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/the-thao-giai-tri" className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
-              <div>
-                <div className="cat-icon"><i className="fa fa-futbol-o"></i></div>
-                <div className="cat-name">Thể thao & giải trí</div>
-              </div>
-            </a>
-            <a href="/mua-ban/toan-quoc/viec-lam-tuyen-dung" className="cat-hot-item col-md-4 col-sm-6 col-xs-12">
-              <div>
-                <div className="cat-icon"><i className="fa fa-graduation-cap"></i></div>
-                <div className="cat-name">Tuyển dụng & việc làm</div>
-              </div>
-            </a>
-            <div className="clearfix"></div>
-          </div>
-        </div>
-
-        <div id="area" className="col-md-6 col-sm-6 col-xs-12" style={{ margin: '40px 0px' }}>
-          <div>
-            <Link className="btn-1" href="/mua-ban/toan-quoc">
-              <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
-              <p>Toàn quốc</p>
-            </Link>
-            {areas.map((a: any) => (
-              <Link key={a.alias} className="btn-2" href={`/mua-ban/${a.alias}`}>
-                <div className="line_1"></div><div className="line_2"></div><div className="line_3"></div><div className="line_4"></div>
-                <p>{a.name}</p>
-              </Link>
+            {HOT_CATEGORIES_LIST.map((item) => (
+              <HotCategoryItem key={item.href} item={item} />
             ))}
-            <div className="clearfix"></div>
+            <div className="clearfix" />
           </div>
         </div>
 
-        <div className="clearfix"></div>
-
-        <div id="banner" className="col-md-12 col-sm-12 col-xs-12 text-center" style={{ marginBottom: '30px' }}>
-          <Link href="/dang-ky"><img src="/images/banner_homepage.gif" alt="Đăng ký ngay" style={{ width: '100%' }} /></Link>
+        {/* ── RIGHT col: area buttons — client component, shares the same fetch */}
+        <div
+          id="area"
+          className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}
+        >
+          <HomeAreaSection />
         </div>
 
-        <div className="clearfix"></div>
+        <div className="clearfix" />
+
+        {/* ── Banner ───────────────────────────────────────────────────────── */}
+        <div
+          id="banner"
+          className={`col-md-12 col-sm-12 col-xs-12 text-center ${styles.bannerWrapper}`}
+        >
+          <Link href="/dang-ky">
+            <Image
+              src="/images/banner_homepage.gif"
+              alt="Đăng ký ngay"
+              width={1200}
+              height={200}
+              className={styles.bannerImage}
+              priority
+              unoptimized
+            />
+          </Link>
+        </div>
+
+        <div className="clearfix" />
       </div>
     </div>
   );

@@ -3,8 +3,6 @@
  *
  * Static markup (hot categories, banner) is server-rendered for SEO.
  * Dynamic data (categories, areas) is fetched client-side via the shared
- * axios instance (useHomeData hook) so NEXT_PUBLIC_API_URL and JWT tokens
- * are resolved correctly in the browser — matching the original behaviour.
  *
  * Layout (Bootstrap float grid):
  *   <div id="search">          ← SearchBar   (above #content)
@@ -16,7 +14,8 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { HomeSearchSection, HomeAreaSection } from './HomeClientSection';
+import SearchBar from '@/components/SearchBar';
+import { type Area, type Category } from '@/types';
 import styles from './page.module.css';
 
 // ─── Static hot-category data ─────────────────────────────────────────────────
@@ -78,18 +77,57 @@ function HotCategoryItem({ item }: { item: HotCategory }) {
   );
 }
 
-// ─── Page ─────────────────────────────────────────────────────────────────────
+// Hàm fetch dữ liệu trực tiếp trên Server (tận dụng Data Cache của Next.js)
+async function getHomeData() {
+  // Use the server-side base URL (API_SERVER_URL) so SSR requests hit the
+  // API gateway directly, not the Next.js app itself.
+  const baseUrl = process.env.API_SERVER_URL || 'http://localhost:3000';
 
-export default function HomePage() {
+  try {
+    const [catsRes, citiesRes] = await Promise.all([
+      fetch(`${baseUrl}/categories`, { next: { revalidate: 60 } }),
+      fetch(`${baseUrl}/cities`, { next: { revalidate: 60 } }),
+    ]);
+
+    if (!catsRes.ok) throw new Error(`/categories returned ${catsRes.status}`);
+    if (!citiesRes.ok) throw new Error(`/cities returned ${citiesRes.status}`);
+
+    const [categories, areas]: [Category[], Area[]] = await Promise.all([
+      catsRes.json(),
+      citiesRes.json(),
+    ]);
+
+    return { categories, areas };
+  } catch (err) {
+    console.error('Failed to fetch home data on server', err);
+    return { categories: [], areas: [] };
+  }
+}
+
+export default async function HomePage() {
+  // Lấy dữ liệu trực tiếp trên Server khi có request
+  const { categories, areas } = await getHomeData();
+
   return (
     <div>
-      {/* ── Search bar — client component, fetches its own data ──────────── */}
+      {/* ── Search bar — truyền dữ liệu từ Server xuống qua props ──────── */}
       <div id="search">
-        <HomeSearchSection />
+        <SearchBar
+          categories={categories.map((cat) => ({
+            value: cat.alias,
+            label: cat.name,
+            level: cat.level,
+            parent_id: cat.parent_id ?? undefined,
+            _id: cat._id,
+          }))}
+          locations={areas.map((a) => ({ value: a.alias, label: a.name }))}
+          defaultLocation="toan-quoc"
+          defaultCategory="tat-ca-danh-muc"
+        />
       </div>
 
       <div id="content">
-        {/* ── LEFT col: hot categories (static, server-rendered) ────────────── */}
+        {/* ── LEFT col: hot categories (Server Component) ────────────── */}
         <div
           id="category-hot"
           className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}
@@ -114,21 +152,30 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* ── RIGHT col: area buttons — client component, shares the same fetch */}
-        <div
-          id="area"
-          className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}
-        >
-          <HomeAreaSection />
+        {/* ── RIGHT col: area buttons (Render thẳng trên Server, bỏ 'use client') */}
+        <div id="area" className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}>
+          <div className={styles.areaList}>
+            <Link className={styles.btn1} href="/mua-ban/toan-quoc">
+              <div className={styles.line1} /><div className={styles.line2} />
+              <div className={styles.line3} /><div className={styles.line4} />
+              <p>Toàn quốc</p>
+            </Link>
+
+            {areas.map((a) => (
+              <Link key={a.alias} className={styles.btn2} href={`/mua-ban/${a.alias}`}>
+                <div className={styles.line1} /><div className={styles.line2} />
+                <div className={styles.line3} /><div className={styles.line4} />
+                <p>{a.name}</p>
+              </Link>
+            ))}
+            <div className="clearfix" />
+          </div>
         </div>
 
         <div className="clearfix" />
 
         {/* ── Banner ───────────────────────────────────────────────────────── */}
-        <div
-          id="banner"
-          className={`col-md-12 col-sm-12 col-xs-12 text-center ${styles.bannerWrapper}`}
-        >
+        <div id="banner" className={`col-md-12 col-sm-12 col-xs-12 text-center ${styles.bannerWrapper}`}>
           <Link href="/dang-ky">
             <Image
               src="/images/banner_homepage.gif"
@@ -141,8 +188,6 @@ export default function HomePage() {
             />
           </Link>
         </div>
-
-        <div className="clearfix" />
       </div>
     </div>
   );

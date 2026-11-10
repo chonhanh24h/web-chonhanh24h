@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import styles from './Header.module.css';
 
 const Header = () => {
   const { user, logout } = useAuth();
@@ -26,54 +27,58 @@ const Header = () => {
 
   return (
     <header className="container">
-      <div id="menu">
-        <ul className="pull-right">
+      <div id="menu" className={styles.topMenu}>
+        <ul className={styles.topMenuList}>
           <li><Link href="/meo-ban-hang">Mẹo bán hàng</Link></li>
           <li><Link href="/lien-he">Liên hệ</Link></li>
         </ul>
       </div>
-      <div className="clearfix"></div>
-      <div id="quan-bar">
-        <div id="logo" className="pull-left" style={{ padding: '15px 0px' }}>
+      <div id="quan-bar" className={styles.headerBar}>
+        <div id="logo" className={styles.logoWrapper}>
           <Link href="/">
-            <img src="/images/logo.png" alt="Logo" style={{ width: '200px' }} />
+            <img src="/images/logo.png" alt="Logo" className={styles.logoImg} />
           </Link>
         </div>
-        <div id="login" className="pull-right" style={{ padding: '15px 0px' }}>
+        <div id="login" className={styles.authWrapper}>
           {user ? (
-            <div ref={dropdownRef} className="dropdown pull-left" id="logged" style={{ position: 'relative' }}>
+            <div ref={dropdownRef} className={styles.dropdownWrapper} id="logged">
               <button
-                className="btn btn-default dropdown-toggle"
+                className={styles.navBtnOutline}
                 type="button"
                 onClick={() => setDropdownOpen(!dropdownOpen)}
-                style={{ color: '#fff', background: 'none', border: '1px solid #fff', borderRadius: '4px', fontWeight: 'bold' }}
               >
-                <i className="glyphicon glyphicon-user"></i> {user.email ? user.email.split('@')[0] : 'Tài khoản'}
-                <span className="caret" style={{ marginLeft: '5px' }}></span>
+                <i className="glyphicon glyphicon-user"></i>
+                {user.email ? user.email.split('@')[0] : 'Tài khoản'}
+                <span className="caret"></span>
               </button>
               {dropdownOpen && (
-                <ul className="dropdown-menu" style={{ display: 'block', background: '#F9423A', minWidth: '200px', position: 'absolute', top: '100%', left: 0, zIndex: 1000 }}>
-                  <li><Link href="/tai-khoan/tin-dang-cua-toi" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-camera"></i> Tin đăng của tôi</Link></li>
-                  <li><Link href="/tai-khoan/tin-yeu-thich" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-heart"></i> Yêu thích</Link></li>
-                  <li><Link href="/tai-khoan/thong-tin-ca-nhan" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-user"></i> Tài khoản</Link></li>
-                  <li role="separator" className="divider" style={{ height: '1px', margin: '9px 0', overflow: 'hidden', backgroundColor: '#bf312c' }}></li>
-                  <li><a href="#" style={{ color: '#fff', padding: '10px', display: 'block' }} onClick={(e) => { e.preventDefault(); logout(); setDropdownOpen(false); }}><i className="glyphicon glyphicon-log-out"></i> Đăng xuất</a></li>
+                <ul className={styles.dropdownMenu}>
+                  <li><Link href="/tai-khoan/tin-dang-cua-toi" onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-camera"></i> Tin đăng của tôi</Link></li>
+                  <li><Link href="/tai-khoan/tin-yeu-thich" onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-heart"></i> Yêu thích</Link></li>
+                  <li><Link href="/tai-khoan/thong-tin-ca-nhan" onClick={() => setDropdownOpen(false)}><i className="glyphicon glyphicon-user"></i> Tài khoản</Link></li>
+                  <li role="separator" className={styles.dropdownDivider}></li>
+                  <li><a href="#" onClick={(e) => { e.preventDefault(); logout(); setDropdownOpen(false); }}><i className="glyphicon glyphicon-log-out"></i> Đăng xuất</a></li>
                 </ul>
               )}
             </div>
           ) : (
             <>
-              <Link href="/dang-nhap" id="btn-login" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', fontWeight: 'bold', height: '50px', fontSize: '20px' }}>Đăng nhập</button></Link>
-              <Link href="/dang-ky" id="btn-register" className="pull-left" style={{ marginRight: '10px' }}><button className="btn btn-default" style={{ color: '#fff', background: 'none', border: 'none', height: '50px', fontSize: '20px' }}>Đăng ký</button></Link>
+              <Link href="/dang-nhap" id="btn-login">
+                <button className={styles.navBtn} type="button">Đăng nhập</button>
+              </Link>
+              <Link href="/dang-ky" id="btn-register">
+                <button className={styles.navBtn} type="button">Đăng ký</button>
+              </Link>
             </>
           )}
           {user && (
-            <Link href="/dang-tin" className="pull-left">
-              <button className="btn btn-default btn-post" id="btn-post" style={{ height: '50px', color: '#fff', fontSize: '20px', border: 'none', fontWeight: 'bold', width: '250px', background: '#bf312c' }}>Đăng tin <i className="glyphicon glyphicon-camera"></i></button>
+            <Link href="/dang-tin">
+              <button className={styles.postBtn} id="btn-post" type="button">
+                Đăng tin <i className="glyphicon glyphicon-camera"></i>
+              </button>
             </Link>
           )}
         </div>
-        <div className="clearfix"></div>
       </div>
     </header>
   );

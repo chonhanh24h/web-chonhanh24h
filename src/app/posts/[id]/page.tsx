@@ -3,9 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Heart, Phone, MapPin, Clock, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import api from '@/services/api';
 import SearchBar from '@/components/SearchBar';
+import styles from './post-detail.module.css';
 
 export default function PostDetailPage() {
   const { id } = useParams();
@@ -15,6 +16,7 @@ export default function PostDetailPage() {
   const [showContactInfo, setShowContactInfo] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
+  const [isSaved, setIsSaved] = useState(false);
 
   useEffect(() => {
     const fetchPost = async () => {
@@ -48,8 +50,8 @@ export default function PostDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="container" style={{ minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-        <Loader2 className="w-12 h-12 text-primary animate-spin" />
+      <div className={styles.loadingState}>
+        <Loader2 className="w-10 h-10 animate-spin text-teal" />
         <p>Đang tải chi tiết tin đăng...</p>
       </div>
     );
@@ -57,10 +59,12 @@ export default function PostDetailPage() {
 
   if (!post) {
     return (
-      <div className="container text-center" style={{ padding: '60px 0' }}>
-        <h2>Oops! Không tìm thấy tin đăng</h2>
-        <p style={{ marginBottom: '20px' }}>Tin đăng này có thể đã bị gỡ hoặc không tồn tại.</p>
-        <button onClick={() => window.location.href = '/'} className="btn btn-primary">Quay về trang chủ</button>
+      <div className={styles.notFoundState}>
+        <h2 className={styles.notFoundTitle}>Oops! Không tìm thấy tin đăng</h2>
+        <p className={styles.notFoundDesc}>Tin đăng này có thể đã bị gỡ hoặc không tồn tại.</p>
+        <Link href="/" className={styles.homeBtn}>
+          Quay về trang chủ
+        </Link>
       </div>
     );
   }
@@ -80,6 +84,7 @@ export default function PostDetailPage() {
   const handleSaveFavorite = async (postId: string) => {
     try {
       const res = await api.put('/account/my-favorite/save', { id: postId });
+      setIsSaved(true);
       alert(res.data?.msg || 'Đã lưu vào danh sách yêu thích');
     } catch (error: any) {
       if (error.response?.status === 401) {
@@ -91,217 +96,230 @@ export default function PostDetailPage() {
   };
 
   return (
-    <div>
-      <link href="/css/details.css" rel="stylesheet" />
-      <style>{`
-        #selected_photo {
-          position: relative;
-          width: 100%;
-          height: 450px;
-          background-color: #f5f5f5;
-          border: 1px solid #BEBEBE;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          overflow: hidden;
-        }
-        #selected_photo img {
-          width: 100%;
-          height: 100%;
-          object-fit: contain;
-          display: block;
-        }
-        .btn-redirect {
-          position: absolute;
-          top: 50% !important;
-          transform: translateY(-50%);
-          z-index: 2;
-        }
-        @media (max-width: 768px) {
-          #selected_photo {
-            height: 300px;
-          }
-        }
-        @media (max-width: 480px) {
-          #selected_photo {
-            height: 240px;
-          }
-        }
-      `}</style>
-      <div id="search2">
-        <div id="breadcrumbs">
-          <ol className="breadcrumb">
-            <li><Link href="/">Trang chủ</Link></li>
-            <li><Link href={`/search?category=${post.categoryID}`}>{post.category || 'Danh mục'}</Link></li>
-            <li className="active">Tin đăng</li>
-          </ol>
-        </div>
+    <div className={styles.detailPage}>
+      {/* Breadcrumbs */}
+      <div id="breadcrumbs" className={styles.breadcrumbs}>
+        <ol className={styles.breadcrumbList}>
+          <li>
+            <Link href="/">Trang chủ</Link>
+          </li>
+          <li className={styles.breadcrumbSeparator}>/</li>
+          {post.category_alias ? (
+            <li>
+              <Link href={`/mua-ban/toan-quoc/${post.category_alias}`}>
+                {post.category || 'Danh mục'}
+              </Link>
+            </li>
+          ) : (
+            <li>{post.category || 'Danh mục'}</li>
+          )}
+          <li className={styles.breadcrumbSeparator}>/</li>
+          <li className={styles.breadcrumbCurrent}>{post.title}</li>
+        </ol>
+      </div>
+
+      {/* Search */}
+      <div id="search" className={styles.searchHeaderWrapper}>
         <SearchBar
           categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
           locations={cities.map(city => ({ value: city.alias, label: city.name }))}
           defaultQuery=""
           defaultCategory=""
           defaultLocation=""
-          queryPlaceholder="Tên sản phẩm..."
+          queryPlaceholder="Nội dung tìm kiếm"
           locationDefaultValue="toan-quoc"
           categoryDefaultValue="tat-ca-danh-muc"
         />
       </div>
 
-      <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
+      {/* Main Grid: Post details & Seller sidebar */}
+      <div className={styles.detailGrid}>
+        {/* Left column: Post Details Card */}
+        <div className={styles.postCard}>
+          {/* Title & Price Header */}
+          <div className={styles.postHeader}>
+            <div className={styles.titleRow}>
+              <h1 className={styles.postTitle}>{post.title}</h1>
+              <button
+                type="button"
+                onClick={() => handleSaveFavorite(post._id)}
+                className={`${styles.favButton} ${isSaved ? styles.favButtonActive : ''}`}
+                title="Lưu tin yêu thích"
+              >
+                <Heart size={20} fill={isSaved ? 'currentColor' : 'none'} />
+              </button>
+            </div>
 
-      <div id="content" className="col-md-12 col-sm-12 col-xs-12">
-        <div id="post-article">
-          <header>
-            <h1>{post.title}</h1>
-            <p className="price">{post.price?.toLocaleString('vi-VN')} VND</p>
-          </header>
-          <section>
-            <div id="posted_photo">
-              <div id="selected_photo">
-                <img
-                  src={post.image?.[activeImage] || 'https://via.placeholder.com/600x450?text=No+Image'}
-                  alt={post.title}
-                  onError={(e: any) => {
-                    if (!e.target.dataset.fallback) {
-                      e.target.dataset.fallback = '1';
-                      e.target.src = 'https://via.placeholder.com/600x450?text=No+Image';
-                    }
-                  }}
-                />
-                {post.image?.length > 1 && (
-                  <>
-                    <div className="btn-redirect btn-prev" onClick={prevImage}>
-                      <i className="fa fa-chevron-left"></i>
-                    </div>
-                    <div className="btn-redirect btn-next" onClick={nextImage}>
-                      <i className="fa fa-chevron-right"></i>
-                    </div>
-                  </>
-                )}
-              </div>
+            <div className={styles.priceMetaRow}>
+              <span className={styles.price}>
+                {post.price?.toLocaleString('vi-VN')} đ
+              </span>
+              <span className={styles.date}>
+                <Clock size={14} />
+                {new Date(post.createdAt).toLocaleDateString('vi-VN')}
+              </span>
+            </div>
+          </div>
+
+          {/* Photo Gallery */}
+          <div className={styles.galleryWrapper}>
+            <div className={styles.mainPhotoWrap}>
+              <img
+                src={post.image?.[activeImage] || 'https://via.placeholder.com/800x600?text=No+Image'}
+                alt={post.title}
+                className={styles.mainPhoto}
+                onError={(e: any) => {
+                  if (!e.target.dataset.fallback) {
+                    e.target.dataset.fallback = '1';
+                    e.target.src = 'https://via.placeholder.com/800x600?text=No+Image';
+                  }
+                }}
+              />
 
               {post.image?.length > 1 && (
-                <div id="slider_photo">
-                  <div className="btn-redirect2 text-center no-padding btn-prev col-md-1 col-sm-1 col-xs-2 owl-controls" onClick={prevImage}>
-                    <i className="fa fa-chevron-left owl-prev"></i>
+                <>
+                  <button
+                    type="button"
+                    onClick={prevImage}
+                    className={`${styles.navArrow} ${styles.navPrev}`}
+                    aria-label="Ảnh trước"
+                  >
+                    <ChevronLeft size={22} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={nextImage}
+                    className={`${styles.navArrow} ${styles.navNext}`}
+                    aria-label="Ảnh tiếp theo"
+                  >
+                    <ChevronRight size={22} />
+                  </button>
+                  <div className={styles.photoCounter}>
+                    {activeImage + 1} / {post.image.length}
                   </div>
-                  <div className="slider_content col-md-10 col-sm-10 col-xs-8">
-                    <div className="owl-carousel owl-theme" style={{ display: 'flex', overflowX: 'auto', gap: '5px' }}>
-                      {post.image.map((img: string, idx: number) => (
-                        <div
-                          key={idx}
-                          className="item"
-                          onClick={() => setActiveImage(idx)}
-                          style={{
-                            cursor: 'pointer',
-                            border: activeImage === idx ? '2px solid #0097a6' : '1px solid #ccc',
-                            width: '80px',
-                            height: '60px',
-                            flexShrink: 0,
-                            overflow: 'hidden',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            backgroundColor: '#f5f5f5',
-                          }}
-                        >
-                          <img
-                            src={img}
-                            alt=""
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                            onError={(e: any) => {
-                              if (!e.target.dataset.fallback) {
-                                e.target.dataset.fallback = '1';
-                                e.target.src = 'https://via.placeholder.com/80x60?text=No+Image';
-                              }
-                            }}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="btn-redirect2 text-center no-padding btn-next col-md-1 col-sm-1 col-xs-2 owl-controls" onClick={nextImage}>
-                    <i className="fa fa-chevron-right owl-next"></i>
-                  </div>
-                  <div className="clearfix"></div>
+                </>
+              )}
+            </div>
+
+            {/* Thumbnails */}
+            {post.image?.length > 1 && (
+              <div className={styles.thumbList}>
+                {post.image.map((img: string, idx: number) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setActiveImage(idx)}
+                    className={`${styles.thumbItem} ${activeImage === idx ? styles.thumbItemActive : ''}`}
+                  >
+                    <img
+                      src={img}
+                      alt=""
+                      onError={(e: any) => {
+                        if (!e.target.dataset.fallback) {
+                          e.target.dataset.fallback = '1';
+                          e.target.src = 'https://via.placeholder.com/100x100?text=No+Image';
+                        }
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Key Specs / Attributes if available */}
+          {(post.maker || post.year || post.acreage) && (
+            <div className={styles.specsGrid}>
+              {post.maker && (
+                <div className={styles.specItem}>
+                  <span className={styles.specLabel}>Hãng</span>
+                  <span className={styles.specValue}>{post.maker}</span>
+                </div>
+              )}
+              {post.year && (
+                <div className={styles.specItem}>
+                  <span className={styles.specLabel}>Năm sản xuất</span>
+                  <span className={styles.specValue}>{post.year}</span>
+                </div>
+              )}
+              {post.acreage && (
+                <div className={styles.specItem}>
+                  <span className={styles.specLabel}>Diện tích</span>
+                  <span className={styles.specValue}>{post.acreage} m²</span>
                 </div>
               )}
             </div>
-            <div id="posted_action">
-              <div className="list-action">
-                <span className="favorite_action pull-right" onClick={() => handleSaveFavorite(post._id)} style={{ cursor: 'pointer' }}>
-                  <i className="fa fa-heart-o"></i>
-                </span>
-                <div className="clearfix"></div>
-              </div>
+          )}
 
+          {/* Description Section */}
+          <div className={styles.descSection}>
+            <h2 className={styles.descTitle}>Mô tả chi tiết</h2>
+            <div className={styles.descContent}>
+              {post.content}
             </div>
-            <div id="posted_content">
-              <header>
-                <div className="price col-md-6 col-sm-6 col-xs-12 no-padding">
-                  <span>{post.price?.toLocaleString('vi-VN')} VND</span>
-                </div>
-                <div className="time col-md-6 col-sm-6 col-xs-12 no-padding text-right">
-                  <span><i className="fa fa-clock-o"></i> {new Date(post.createdAt).toLocaleDateString('vi-VN')}</span>
-                </div>
-                <div className="clearfix"></div>
-              </header>
-              <section>
-                <p style={{ whiteSpace: 'pre-wrap' }}>{post.content}</p>
-                <div style={{ marginTop: '20px' }}>
-                  {post.maker && <p><strong>Hãng xe:</strong> {post.maker}</p>}
-                  {post.year && <p><strong>Năm sản xuất:</strong> {post.year}</p>}
-                  {post.acreage && <p><strong>Diện tích:</strong> {post.acreage} m²</p>}
-                </div>
-              </section>
-            </div>
-            <div id="posted_user">
-              <div className="user_name col-md-9 col-sm-9 col-xs-9">
-                <h3>{post.name || 'Người dùng'}</h3>
-                <p>Tham gia từ: 2023</p>
-              </div>
-              <div className="user_contact col-md-3 col-sm-3 col-xs-3">
-                <button onClick={() => setShowContactInfo(!showContactInfo)}>
-                  <i className={`fa ${showContactInfo ? 'fa-chevron-up' : 'fa-envelope-o'}`}></i> {showContactInfo ? 'Ẩn' : 'Liên hệ'}
-                </button>
-              </div>
-              <div
-                className="user_contact_info col-md-12 col-sm-12 col-xs-12"
-                style={{
-                  maxHeight: showContactInfo ? '500px' : '0',
-                  overflow: 'hidden',
-                  transition: 'max-height 0.4s ease, opacity 0.3s ease, padding 0.3s ease',
-                  opacity: showContactInfo ? 1 : 0,
-                  padding: showContactInfo ? undefined : '0',
-                }}
-              >
-                <div className="uc_info_list">
-                  <div className="uc_info_item">
-                    <div className="item-label col-md-4 col-sm-4 col-xs-6">
-                      <i className="fa fa-phone"></i> <span>Điện thoại</span>
-                    </div>
-                    <div className="item-content col-md-8 col-sm-8 col-xs-6">
-                      <span>{post.phone || '0123 456 789'}</span>
-                    </div>
-                    <div className="clearfix"></div>
-                  </div>
-                  <div className="uc_info_item">
-                    <div className="item-label col-md-4 col-sm-4 col-xs-6">
-                      <i className="fa fa-envelope-o"></i> <span>Địa chỉ</span>
-                    </div>
-                    <div className="item-content col-md-8 col-sm-8 col-xs-6">
-                      <span>{post.address ? `${post.address}, ` : ''} {post.city ? `${post.city}, ` : ''} {post.area ? `Khu vực ${post.area}  ` : ''}</span>
-                    </div>
-                    <div className="clearfix"></div>
-                  </div>
-                </div>
-              </div>
-              <div className="clearfix"></div>
-            </div>
-          </section>
+          </div>
         </div>
-        <div className="clearfix"></div>
+
+        {/* Right column: Seller info & Actions */}
+        <aside className={styles.sellerCard}>
+          <h3 className={styles.sellerTitle}>Thông tin người bán</h3>
+
+          <div className={styles.sellerHeader}>
+            <div className={styles.sellerAvatar}>
+              <User size={24} />
+            </div>
+            <div className={styles.sellerInfo}>
+              <h4 className={styles.sellerName}>{post.name || 'Người dùng'}</h4>
+              <p className={styles.sellerSub}>Hoạt động trên Chợ Nhanh 24h</p>
+            </div>
+          </div>
+
+          {/* Contact Action */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowContactInfo(!showContactInfo)}
+              className={styles.contactBtn}
+            >
+              <Phone size={18} />
+              {showContactInfo ? 'Ẩn số điện thoại' : 'Bấm để hiện số điện thoại'}
+            </button>
+
+            {showContactInfo && (
+              <div className={styles.phoneBox}>
+                <span>Số điện thoại liên hệ:</span>
+                <a
+                  href={`tel:${post.phone || '0123456789'}`}
+                  className={styles.phoneNumber}
+                >
+                  {post.phone || '0123 456 789'}
+                </a>
+              </div>
+            )}
+
+            {/* Location */}
+            {(post.address || post.city || post.area) && (
+              <div className={styles.sellerAddress}>
+                <MapPin size={16} />
+                <span>
+                  {post.address && `${post.address}, `}
+                  {post.city && `${post.city}, `}
+                  {post.area && `Khu vực ${post.area}`}
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Safety tips */}
+          <div className={styles.safetyTips}>
+            <h5>Mẹo an toàn khi mua bán:</h5>
+            <ul>
+              <li>Nên gặp mặt trực tiếp ở nơi công cộng.</li>
+              <li>Kiểm tra kỹ hàng hóa trước khi thanh toán.</li>
+              <li>Không nên chuyển tiền đặt cọc trước.</li>
+            </ul>
+          </div>
+        </aside>
       </div>
     </div>
   );

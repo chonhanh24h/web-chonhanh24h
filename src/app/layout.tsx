@@ -31,21 +31,7 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <div style={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          width: "100%",
-          backgroundColor: "orange",
-          color: "red",
-          fontWeight: "bold",
-          textTransform: "uppercase",
-          textAlign: "center",
-          padding: "8px 16px",
-          zIndex: 9999,
-          fontSize: "13px",
-          letterSpacing: "0.5px",
-        }}>
+        <div className="disclaimer-banner">
           Trang web phục vụ mục đích học tập, nghiên cứu cá nhân, không mang lại lợi nhuận thương mại
         </div>
       </AuthProvider>

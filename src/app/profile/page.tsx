@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import styles from './profile.module.css';
 
 export default function ProfilePage() {
   const { user, isLoading: isAuthLoading } = useAuth();
@@ -25,13 +27,6 @@ export default function ProfilePage() {
   const [passwordFieldErrors, setPasswordFieldErrors] = useState<{ oldpassword?: string; newpassword?: string; repassword?: string }>({});
   const [passwordAlert, setPasswordAlert] = useState<{ type: 'error' | 'success'; msg: string } | null>(null);
   const [isSavingPassword, setIsSavingPassword] = useState(false);
-
-  // Validation message refs
-  const yournameErrorRef = useRef<HTMLLabelElement>(null);
-  const phoneErrorRef = useRef<HTMLLabelElement>(null);
-  const oldPasswordErrorRef = useRef<HTMLLabelElement>(null);
-  const newPasswordErrorRef = useRef<HTMLLabelElement>(null);
-  const rePasswordErrorRef = useRef<HTMLLabelElement>(null);
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
@@ -128,20 +123,22 @@ export default function ProfilePage() {
         phone: phone.trim(),
       });
       if (res.data?.status) {
-        setProfileAlert({ type: 'success', msg: res.data.msg || 'Cập nhật thành công!' });
+        setProfileAlert({ type: 'success', msg: res.data.msg || 'Cập nhật thông tin thành công!' });
         setProfile((prev: any) => ({ ...prev, name: yourname.trim(), phone: phone.trim() }));
       } else {
         if (res.data?.type === 1) {
           if (res.data.yourname) showProfileFieldError('yourname', res.data.yourname);
           if (res.data.phone) showProfileFieldError('phone', res.data.phone);
-        } else if (res.data?.type === 2) {
-          setProfileAlert({ type: 'error', msg: res.data.msg || 'Lỗi tạo người dùng' });
         } else {
-          setProfileAlert({ type: 'error', msg: res.data?.msg || 'Có lỗi xảy ra' });
+          setProfileAlert({ type: 'error', msg: res.data?.msg || 'Cập nhật thất bại' });
         }
       }
     } catch (err: any) {
-      setProfileAlert({ type: 'error', msg: err?.response?.data?.message || 'Có lỗi xảy ra khi cập nhật thông tin' });
+      console.error(err);
+      setProfileAlert({
+        type: 'error',
+        msg: err.response?.data?.msg || err.response?.data?.message || 'Có lỗi xảy ra khi cập nhật thông tin.',
+      });
     } finally {
       setIsSavingProfile(false);
     }
@@ -169,14 +166,16 @@ export default function ProfilePage() {
           if (res.data.oldpassword) showPasswordFieldError('oldpassword', res.data.oldpassword);
           if (res.data.newpassword) showPasswordFieldError('newpassword', res.data.newpassword);
           if (res.data.repassword) showPasswordFieldError('repassword', res.data.repassword);
-        } else if (res.data?.type === 2) {
-          setPasswordAlert({ type: 'error', msg: res.data.msg || 'Lỗi tạo người dùng' });
         } else {
-          setPasswordAlert({ type: 'error', msg: res.data?.msg || 'Có lỗi xảy ra' });
+          setPasswordAlert({ type: 'error', msg: res.data?.msg || 'Đổi mật khẩu thất bại' });
         }
       }
     } catch (err: any) {
-      setPasswordAlert({ type: 'error', msg: err?.response?.data?.message || 'Có lỗi xảy ra khi đổi mật khẩu' });
+      console.error(err);
+      setPasswordAlert({
+        type: 'error',
+        msg: err.response?.data?.msg || err.response?.data?.message || 'Có lỗi xảy ra khi đổi mật khẩu.',
+      });
     } finally {
       setIsSavingPassword(false);
     }
@@ -184,40 +183,29 @@ export default function ProfilePage() {
 
   if (isAuthLoading || isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="w-10 h-10 border-4 border-[#0097A6] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-500 text-sm">Đang tải thông tin tài khoản...</p>
-        </div>
+      <div className={styles.loadingContainer}>
+        <i className="fa fa-spinner fa-spin fa-3x text-teal"></i>
+        <p className="text-gray-500 text-sm">Đang tải thông tin tài khoản...</p>
       </div>
     );
   }
 
+  if (!user) return null;
+
   return (
     <>
-      {/* HEADER: title-t1 */}
-      <header style={{ backgroundColor: '#F7F5F1' }}>
-        <h1 style={{ margin: 0, padding: '20px', fontSize: 16, fontWeight: 'normal' }}>
-          Thông tin tài khoản
-        </h1>
+      {/* HEADER: title-ads */}
+      <header id="title-ads" className={styles.titleAds}>
+        <h1>Thông tin tài khoản</h1>
       </header>
 
       {/* CONTENT: content-t1 */}
-      <section style={{ padding: '20px 15px' }}>
-        <div className="row" style={{ display: 'flex', flexWrap: 'wrap', margin: '0 -15px' }}>
+      <section className={styles.contentSection}>
+        <div className="row">
           {/* LEFT COLUMN */}
-          <div style={{
-            flex: '0 0 66.666667%',
-            maxWidth: '66.666667%',
-            padding: '0 15px',
-            boxSizing: 'border-box',
-          }} className="content-left">
+          <div className="col-lg-8 col-md-8 col-sm-12 col-xs-12">
             {/* DESCRIPTION BLOCK */}
-            <div style={{
-              padding: '15px 0 30px 0',
-              borderBottom: '2px dashed #ccc',
-              marginBottom: 0,
-            }} className="block description">
+            <div className={styles.blockDescription}>
               <p>
                 Ở đây bạn có thể nhập dữ liệu cá nhân, thanh toán và chỉnh sửa sự đồng ý của bạn đối với việc xử lý dữ liệu của bạn. Dữ liệu sẽ không hiển thị cho người dùng khác.
               </p>
@@ -233,320 +221,232 @@ export default function ProfilePage() {
             </div>
 
             {/* PERSONAL INFO FORM */}
-            <div style={{
-              padding: '15px 0 30px 0',
-              borderBottom: '2px dashed #ccc',
-            }} className="block form_block">
-              <h3 style={{ margin: '15px 0' }}><strong>Thông tin cá nhân</strong></h3>
+            <div className={styles.formBlock}>
+              <h3>
+                <i className={`fa fa-user ${styles.headingIcon}`}></i>
+                <span>Thông tin cá nhân</span>
+              </h3>
 
               {profileAlert && (
-                <div style={{
-                  padding: '10px 15px',
-                  marginBottom: 15,
-                  borderRadius: 5,
-                  fontSize: 14,
-                  backgroundColor: profileAlert.type === 'success' ? '#d4edda' : '#f8d7da',
-                  color: profileAlert.type === 'success' ? '#155724' : '#721c24',
-                  border: `1px solid ${profileAlert.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`,
-                }}>
-                  {profileAlert.msg}
+                <div className={profileAlert.type === 'success' ? styles.alertSuccess : styles.alertDanger}>
+                  <i className={`fa ${profileAlert.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`}></i>
+                  <span>{profileAlert.msg}</span>
                 </div>
               )}
 
               <form id="formProfile" onSubmit={handleProfileSubmit}>
-                <div style={{ marginBottom: 15 }}>
-                  <label htmlFor="yourname" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Tên của bạn</label>
+                <div className={styles.formGroup}>
+                  <label htmlFor="email">Email</label>
+                  <input
+                    type="text"
+                    id="email"
+                    name="email"
+                    disabled
+                    value={profile?.email || user.email || ''}
+                    className={`${styles.formInput} ${styles.formInputDisabled}`}
+                  />
+                  <span className={styles.helperText}>Email không thể thay đổi</span>
+                </div>
+
+                <div className={styles.formGroup}>
+                  <label htmlFor="yourname">
+                    Tên của bạn <span className={styles.requiredStar}>*</span>
+                  </label>
                   <input
                     type="text"
                     id="yourname"
                     name="yourname"
                     value={yourname}
-                    onChange={(e) => { setYourname(e.target.value); hideProfileFieldError('yourname'); }}
-                    style={{
-                      width: 300,
-                      padding: '6px 12px',
-                      fontSize: 14,
-                      lineHeight: 1.42857143,
-                      color: '#555',
-                      backgroundColor: '#fff',
-                      border: '1px solid #ccc',
-                      borderRadius: 4,
-                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
-                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
-                      outline: 'none',
-                      boxSizing: 'border-box',
+                    onChange={(e) => {
+                      setYourname(e.target.value);
+                      hideProfileFieldError('yourname');
                     }}
-                    title="Nhập tên của bạn:  - Sử dụng để đăng tin"
+                    placeholder="Nhập họ và tên"
+                    className={`${styles.formInput} ${profileFieldErrors.yourname ? styles.inputError : ''}`}
                   />
-                  <label
-                    ref={yournameErrorRef}
-                    id="yourname-error2"
-                    style={{
-                      display: profileFieldErrors.yourname ? 'block' : 'none',
-                      color: '#a94442',
-                      fontSize: 12,
-                      marginTop: 5,
-                    }}
-                  >
-                    {profileFieldErrors.yourname}
-                  </label>
+                  {profileFieldErrors.yourname && (
+                    <span className={styles.fieldError}>{profileFieldErrors.yourname}</span>
+                  )}
                 </div>
 
-                <div style={{ marginBottom: 15 }}>
-                  <label htmlFor="phone" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Số điện thoại</label>
+                <div className={styles.formGroup}>
+                  <label htmlFor="phone">
+                    Số điện thoại <span className={styles.requiredStar}>*</span>
+                  </label>
                   <input
                     type="text"
                     id="phone"
                     name="phone"
                     value={phone}
-                    onChange={(e) => { setPhone(e.target.value); hideProfileFieldError('phone'); }}
-                    style={{
-                      width: 300,
-                      padding: '6px 12px',
-                      fontSize: 14,
-                      lineHeight: 1.42857143,
-                      color: '#555',
-                      backgroundColor: '#fff',
-                      border: '1px solid #ccc',
-                      borderRadius: 4,
-                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
-                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
-                      outline: 'none',
-                      boxSizing: 'border-box',
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      hideProfileFieldError('phone');
                     }}
-                    title="Nhập số điện thoại của bạn:  - Sử dụng để đăng tin"
+                    placeholder="Nhập số điện thoại"
+                    className={`${styles.formInput} ${profileFieldErrors.phone ? styles.inputError : ''}`}
                   />
-                  <label
-                    ref={phoneErrorRef}
-                    id="phone-error2"
-                    style={{
-                      display: profileFieldErrors.phone ? 'block' : 'none',
-                      color: '#a94442',
-                      fontSize: 12,
-                      marginTop: 5,
-                    }}
-                  >
-                    {profileFieldErrors.phone}
-                  </label>
+                  {profileFieldErrors.phone && (
+                    <span className={styles.fieldError}>{profileFieldErrors.phone}</span>
+                  )}
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSavingProfile}
-                  style={{
-                    fontWeight: 600,
-                    outline: 'none',
-                    color: '#fff',
-                    textAlign: 'center',
-                    borderRadius: 5,
-                    border: '1px solid #0097A6',
-                    backgroundColor: isSavingProfile ? '#80c8d0' : '#0097A6',
-                    height: 40,
-                    width: 180,
-                    fontSize: 16,
-                    cursor: isSavingProfile ? 'not-allowed' : 'pointer',
-                    display: 'table-cell',
-                    verticalAlign: 'middle',
-                    padding: '0 5px',
-                  }}
+                  className={styles.btnSave}
                 >
-                  {isSavingProfile ? 'Đang lưu...' : 'Lưu'}
+                  {isSavingProfile && <i className="fa fa-spinner fa-spin"></i>}
+                  <span>{isSavingProfile ? 'Đang lưu...' : 'Lưu'}</span>
                 </button>
               </form>
             </div>
 
-            {/* CHANGE PASSWORD FORM */}
-            <div style={{
-              padding: '15px 0 30px 0',
-              borderBottom: 0,
-            }} className="block form_block">
-              <h3 style={{ margin: '15px 0' }}><strong>Thay đổi mật khẩu</strong></h3>
+            {/* PASSWORD FORM */}
+            <div className={styles.formBlock}>
+              <h3>
+                <i className={`fa fa-lock ${styles.headingIcon}`}></i>
+                <span>Thay đổi mật khẩu</span>
+              </h3>
 
               {passwordAlert && (
-                <div style={{
-                  padding: '10px 15px',
-                  marginBottom: 15,
-                  borderRadius: 5,
-                  fontSize: 14,
-                  backgroundColor: passwordAlert.type === 'success' ? '#d4edda' : '#f8d7da',
-                  color: passwordAlert.type === 'success' ? '#155724' : '#721c24',
-                  border: `1px solid ${passwordAlert.type === 'success' ? '#c3e6cb' : '#f5c6cb'}`,
-                }}>
-                  {passwordAlert.msg}
+                <div className={passwordAlert.type === 'success' ? styles.alertSuccess : styles.alertDanger}>
+                  <i className={`fa ${passwordAlert.type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}`}></i>
+                  <span>{passwordAlert.msg}</span>
                 </div>
               )}
 
               <form id="formPassword" onSubmit={handlePasswordSubmit}>
-                <div style={{ marginBottom: 15 }}>
-                  <label htmlFor="oldpassword" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Mật khẩu hiện tại</label>
+                <div className={styles.formGroup}>
+                  <label htmlFor="oldpassword">
+                    Mật khẩu hiện tại <span className={styles.requiredStar}>*</span>
+                  </label>
                   <input
                     type="password"
                     id="oldpassword"
                     name="oldpassword"
                     value={oldPassword}
-                    onChange={(e) => { setOldPassword(e.target.value); hidePasswordFieldError('oldpassword'); }}
-                    placeholder="Mật khẩu"
-                    style={{
-                      width: 300,
-                      padding: '6px 12px',
-                      fontSize: 14,
-                      lineHeight: 1.42857143,
-                      color: '#555',
-                      backgroundColor: '#fff',
-                      border: '1px solid #ccc',
-                      borderRadius: 4,
-                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
-                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
-                      outline: 'none',
-                      boxSizing: 'border-box',
+                    onChange={(e) => {
+                      setOldPassword(e.target.value);
+                      hidePasswordFieldError('oldpassword');
                     }}
-                    title="Mật khẩu của bạn:  - Mật khẩu gồm 6-20 ký tự - Không nên đặt mật khẩu dễ đoán( abcdef hay 123456... )"
+                    placeholder="Nhập mật khẩu hiện tại"
+                    className={`${styles.formInput} ${passwordFieldErrors.oldpassword ? styles.inputError : ''}`}
                   />
-                  <label
-                    ref={oldPasswordErrorRef}
-                    id="oldpassword-error2"
-                    style={{
-                      display: passwordFieldErrors.oldpassword ? 'block' : 'none',
-                      color: '#a94442',
-                      fontSize: 12,
-                      marginTop: 5,
-                    }}
-                  >
-                    {passwordFieldErrors.oldpassword}
-                  </label>
+                  {passwordFieldErrors.oldpassword && (
+                    <span className={styles.fieldError}>{passwordFieldErrors.oldpassword}</span>
+                  )}
                 </div>
 
-                <div style={{ marginBottom: 15 }}>
-                  <label htmlFor="newpassword" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Mật khẩu mới</label>
+                <div className={styles.formGroup}>
+                  <label htmlFor="newpassword">
+                    Mật khẩu mới <span className={styles.requiredStar}>*</span>
+                  </label>
                   <input
                     type="password"
                     id="newpassword"
                     name="newpassword"
                     value={newPassword}
-                    onChange={(e) => { setNewPassword(e.target.value); hidePasswordFieldError('newpassword'); }}
-                    placeholder="Mật khẩu"
-                    style={{
-                      width: 300,
-                      padding: '6px 12px',
-                      fontSize: 14,
-                      lineHeight: 1.42857143,
-                      color: '#555',
-                      backgroundColor: '#fff',
-                      border: '1px solid #ccc',
-                      borderRadius: 4,
-                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
-                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
-                      outline: 'none',
-                      boxSizing: 'border-box',
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      hidePasswordFieldError('newpassword');
                     }}
-                    title="Mật khẩu của bạn:  - Mật khẩu gồm 6-20 ký tự - Không nên đặt mật khẩu dễ đoán( abcdef hay 123456... )"
+                    placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
+                    className={`${styles.formInput} ${passwordFieldErrors.newpassword ? styles.inputError : ''}`}
                   />
-                  <label
-                    ref={newPasswordErrorRef}
-                    id="newpassword-error2"
-                    style={{
-                      display: passwordFieldErrors.newpassword ? 'block' : 'none',
-                      color: '#a94442',
-                      fontSize: 12,
-                      marginTop: 5,
-                    }}
-                  >
-                    {passwordFieldErrors.newpassword}
-                  </label>
+                  {passwordFieldErrors.newpassword && (
+                    <span className={styles.fieldError}>{passwordFieldErrors.newpassword}</span>
+                  )}
                 </div>
 
-                <div style={{ marginBottom: 15 }}>
-                  <label htmlFor="re-password" style={{ display: 'block', marginBottom: 5, fontWeight: 600 }}>Mật khẩu mới (nhập lại)</label>
+                <div className={styles.formGroup}>
+                  <label htmlFor="re-password">
+                    Mật khẩu mới (nhập lại) <span className={styles.requiredStar}>*</span>
+                  </label>
                   <input
                     type="password"
                     id="re-password"
                     name="repassword"
                     value={rePassword}
-                    onChange={(e) => { setRePassword(e.target.value); hidePasswordFieldError('repassword'); }}
-                    placeholder="Mật khẩu"
-                    style={{
-                      width: 300,
-                      padding: '6px 12px',
-                      fontSize: 14,
-                      lineHeight: 1.42857143,
-                      color: '#555',
-                      backgroundColor: '#fff',
-                      border: '1px solid #ccc',
-                      borderRadius: 4,
-                      boxShadow: 'inset 0 1px 1px rgba(0,0,0,.075)',
-                      transition: 'border-color ease-in-out .15s, box-shadow ease-in-out .15s',
-                      outline: 'none',
-                      boxSizing: 'border-box',
+                    onChange={(e) => {
+                      setRePassword(e.target.value);
+                      hidePasswordFieldError('repassword');
                     }}
-                    title="Nhắc lại mật khẩu:  - Nhập lại mật khẩu của bạn"
+                    placeholder="Nhập lại mật khẩu mới"
+                    className={`${styles.formInput} ${passwordFieldErrors.repassword ? styles.inputError : ''}`}
                   />
-                  <label
-                    ref={rePasswordErrorRef}
-                    id="repassword-error2"
-                    style={{
-                      display: passwordFieldErrors.repassword ? 'block' : 'none',
-                      color: '#a94442',
-                      fontSize: 12,
-                      marginTop: 5,
-                    }}
-                  >
-                    {passwordFieldErrors.repassword}
-                  </label>
+                  {passwordFieldErrors.repassword && (
+                    <span className={styles.fieldError}>{passwordFieldErrors.repassword}</span>
+                  )}
                 </div>
 
                 <button
                   type="submit"
                   disabled={isSavingPassword}
-                  style={{
-                    fontWeight: 600,
-                    outline: 'none',
-                    color: '#fff',
-                    textAlign: 'center',
-                    borderRadius: 5,
-                    border: '1px solid #0097A6',
-                    backgroundColor: isSavingPassword ? '#80c8d0' : '#0097A6',
-                    height: 40,
-                    width: 180,
-                    fontSize: 16,
-                    cursor: isSavingPassword ? 'not-allowed' : 'pointer',
-                    display: 'table-cell',
-                    verticalAlign: 'middle',
-                    padding: '0 5px',
-                  }}
+                  className={styles.btnSave}
                 >
-                  {isSavingPassword ? 'Đang lưu...' : 'Lưu'}
+                  {isSavingPassword && <i className="fa fa-spinner fa-spin"></i>}
+                  <span>{isSavingPassword ? 'Đang lưu...' : 'Lưu'}</span>
                 </button>
               </form>
             </div>
           </div>
 
           {/* RIGHT COLUMN */}
-          <div style={{
-            flex: '0 0 33.333333%',
-            maxWidth: '33.333333%',
-            padding: '0 15px',
-            boxSizing: 'border-box',
-          }} className="content-right">
+          <div className="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+            <div className={styles.sideCard}>
+              <div className={styles.sideCardHeader}>
+                <div className={styles.userAvatar}>
+                  {(profile?.name || user.name || user.email || 'U').charAt(0).toUpperCase()}
+                </div>
+                <div className={styles.userInfo}>
+                  <h4>{profile?.name || user.name || 'Người dùng'}</h4>
+                  <p>{profile?.email || user.email}</p>
+                </div>
+              </div>
+
+              <ul className={styles.sideMenu}>
+                <li className={styles.sideMenuItem}>
+                  <Link href="/tai-khoan/tin-dang-cua-toi" className={styles.sideMenuLink}>
+                    <span><i className="fa fa-list-alt"></i> Tin đăng của tôi</span>
+                    <i className="fa fa-angle-right"></i>
+                  </Link>
+                </li>
+                <li className={styles.sideMenuItem}>
+                  <Link href="/tai-khoan/tin-yeu-thich" className={styles.sideMenuLink}>
+                    <span><i className="fa fa-heart"></i> Tin yêu thích</span>
+                    <i className="fa fa-angle-right"></i>
+                  </Link>
+                </li>
+                <li className={styles.sideMenuItem}>
+                  <Link href="/dang-tin" className={styles.sideMenuLink}>
+                    <span><i className="fa fa-camera"></i> Đăng tin mới</span>
+                    <i className="fa fa-angle-right"></i>
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div className={styles.securityTips}>
+              <h4><i className="fa fa-shield"></i> Lưu ý bảo mật</h4>
+              <ul>
+                <li>
+                  <i className="fa fa-check-circle"></i>
+                  <span>Không chia sẻ mật khẩu tài khoản cho bất kỳ ai.</span>
+                </li>
+                <li>
+                  <i className="fa fa-check-circle"></i>
+                  <span>Nên đổi mật khẩu định kỳ để nâng cao an toàn tài khoản.</span>
+                </li>
+                <li>
+                  <i className="fa fa-check-circle"></i>
+                  <span>Cập nhật số điện thoại chính xác để liên hệ mua bán thuận tiện.</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
+        <div className="clearfix"></div>
       </section>
-
-      {/* Responsive styles */}
-      <style jsx>{`
-        @media screen and (max-width: 480px) {
-          .content-left,
-          .content-right {
-            flex: 0 0 100% !important;
-            max-width: 100% !important;
-          }
-          .form_block input {
-            width: 100% !important;
-          }
-          .block.description p {
-            font-size: 14px;
-          }
-        }
-      `}</style>
     </>
   );
 }

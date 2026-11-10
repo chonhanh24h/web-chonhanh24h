@@ -1,0 +1,148 @@
+/* ─── Contact Page ───────────────────────────────────────────────────────────── */
+
+.pageMain {
+  min-height: 650px;
+  padding: 30px 0 50px;
+}
+
+.advantages {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.advantages > h3 {
+  font-size: 16px;
+  margin-bottom: 20px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.itemAdvantages {
+  padding: 16px 0;
+  border-bottom: 1px dashed #cbd5e1;
+  display: flex;
+  align-items: center;
+}
+
+.itemAdvantages:last-child {
+  border-bottom: none;
+}
+
+.itemAdvantages .icon {
+  flex: 0 0 20%;
+  max-width: 20%;
+  text-align: center;
+}
+
+.itemAdvantages .icon img {
+  max-width: 100%;
+  height: auto;
+}
+
+.itemAdvantages .message {
+  flex: 0 0 80%;
+  max-width: 80%;
+  padding-left: 15px;
+}
+
+.itemAdvantages .message h3 {
+  margin-top: 0;
+  font-weight: 700;
+  font-size: 16px;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.msgIndex {
+  color: var(--color-brand-red);
+}
+
+.formHead h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.btnSubmit {
+  background-color: var(--color-brand-teal);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 36px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 151, 166, 0.25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btnSubmit:hover:not(:disabled) {
+  background-color: var(--color-brand-teal-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 151, 166, 0.35);
+}
+
+.btnSubmit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.formBody {
+  margin-top: 20px;
+}
+
+.formBody input[type='text'],
+.formBody input[type='email'],
+.formBody textarea {
+  width: 100%;
+  max-width: 420px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  padding: 10px 14px;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.formBody input[type='text']:focus,
+.formBody input[type='email']:focus,
+.formBody textarea:focus {
+  border-color: var(--color-brand-teal);
+  box-shadow: 0 0 0 3px rgba(0, 151, 166, 0.15);
+  outline: none;
+}
+
+.formBody input[type='text'].fullWidth,
+.formBody textarea.fullWidth {
+  max-width: 100%;
+}
+
+.alertSuccess {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 14px;
+}
+
+.alertDanger {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 6px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+.fieldError {
+  font-size: 12px;
+  margin-top: 4px;
+  color: #ef4444;
+}

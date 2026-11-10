@@ -2,112 +2,17 @@
 
 import React from 'react';
 import Link from 'next/link';
+import styles from './sell-rules.module.css';
 
 export default function RulesPage() {
   return (
-    <>
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        #content-head {
-          padding: 60px 30px;
-          background: #f2a900;
-        }
-        #content-head h1 {
-          color: white;
-          font-size: 30px;
-          line-height: 36px;
-          margin: 0 0 10px 0;
-          font-weight: bold;
-        }
-        #content-head p {
-          color: white;
-          font-size: 16px;
-          font-weight: 300;
-          line-height: 22px;
-          margin: 0;
-        }
+    <div>
+      <div id="content-head" className={styles.contentHead}>
+        <h1 className="text-center">Quy định sử dụng dịch vụ của Chợ nhanh 24h</h1>
+        <p className="text-center">Chợ nhanh 24h rất hân hạnh được cung cấp một dịch vụ mua bán trao đổi hàng hóa trực tuyến tốt nhất hiện nay</p>
+      </div>
 
-        #content-body {
-          margin: 0 auto;
-          padding: 40px;
-        }
-        #content-body h3 {
-          color: #f2a900;
-          font-size: 24px;
-          font-weight: 600;
-          margin-top: 30px;
-          margin-bottom: 15px;
-          border-bottom: 2px solid #f2a900;
-          padding-bottom: 5px;
-        }
-        #content-body h4 {
-          font-size: 18px;
-          font-weight: 600;
-          margin-top: 20px;
-          margin-bottom: 10px;
-          color: #333;
-        }
-        #content-body p {
-          color: #5a5a5a;
-          font-size: 15px;
-          line-height: 24px;
-          margin-bottom: 15px;
-        }
-        #content-body ul {
-          padding-left: 20px;
-          margin-bottom: 20px;
-          list-style-type: disc;
-        }
-        #content-body ul li {
-          color: #5a5a5a;
-          font-size: 15px;
-          line-height: 24px;
-          margin-bottom: 8px;
-        }
-        
-        #content-footer {
-          margin: 0 auto;
-          padding: 40px;
-        }
-        .gotocontact {
-          text-align: center;
-        }
-        .gotocontact h3 {
-          font-size: 20px;
-          font-weight: bold;
-          margin-bottom: 20px;
-          color: #333;
-        }
-        .btn-contact {
-          display: inline-block;
-          padding: 12px 30px;
-          background-color: #0097a6;
-          color: white;
-          font-weight: bold;
-          font-size: 16px;
-          border-radius: 5px;
-          text-decoration: none;
-          transition: background-color 0.2s;
-        }
-        .btn-contact:hover {
-          background-color: #007d8a;
-          text-decoration: none;
-          color: white;
-        }
-
-        @media screen and (max-width: 768px) {
-          #content-body, .gotocontact {
-            width: 100%;
-          }
-        }
-      `}} />
-      <div>
-        <div id="content-head">
-          <h1 className="text-center">Quy định sử dụng dịch vụ của Chợ nhanh 24h</h1>
-          <p className="text-center">Chợ nhanh 24h rất hân hạnh được cung cấp một dịch vụ mua bán trao đổi hàng hóa trực tuyến tốt nhất hiện nay</p>
-        </div>
-
-        <div id="content-body">
+      <div id="content-body" className={styles.contentBody}>
           <article>
             <h3>1. Đối tượng đăng tin</h3>
             <p>Tin đăng <strong>Cá nhân:</strong> Dành cho đối tượng là các cá nhân có quyền hợp pháp tham gia vào các thoả thuận/hợp đồng mua bán ở Việt Nam và bán hàng không vì mục đích kinh doanh.</p>
@@ -270,17 +175,16 @@ export default function RulesPage() {
           </article>
         </div>
 
-        <div id="content-footer">
-          <div className="gotocontact">
+        <div id="content-footer" className={styles.contentFooter}>
+          <div className={styles.gotocontact}>
             <h3>BẠN VẪN CÒN THẮC MẮC?</h3>
             <div>
-              <Link className="btn-contact" href="/lien-he">
+              <Link className={styles.btnContact} href="/lien-he">
                 <i className="fa fa-phone" style={{ marginRight: '8px' }}></i> Liên hệ với chúng tôi
               </Link>
             </div>
           </div>
         </div>
       </div>
-    </>
   );
 }

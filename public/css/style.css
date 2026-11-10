@@ -8,9 +8,10 @@
 body {
 	background-color: #FBFBFB;
 	color: #5A5A5A;
-	font-size: 13px;
-	font-family: LFTEtica, Helvetica Neue, Helvetica, Arial, sans-serif;
-	line-height: 1.3;
+	font-size: 14px;
+	font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+	line-height: 1.5;
+	padding-bottom: 40px;
 }
 
 ul {
@@ -42,8 +43,10 @@ input[type=checkbox] {
 
 /* HEADER */
 .container {
-	max-width: 980px !important;
-	padding: 0;
+	max-width: 1200px !important;
+	padding: 0 15px;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 header {
@@ -141,36 +144,45 @@ main {
 	background-color: #fff;
 }
 
-#search {
-	padding: 30px 20px;
+#search,
+#search2 {
+	padding: 20px 10px;
 	background-color: #F7F5F1;
-	margin-bottom: 20px;
 }
 
-#search form {}
+#search form,
+#search2 form {}
 
-#search form h3 {
+#search form h3,
+#search2 form h3 {
 	margin: 0px;
 	padding: 10px 5px 10px 0px;
 }
 
-#search form .form-group {
+#search form .form-group,
+#search2 form .form-group {
 	padding-right: 0px;
 }
 
-#search form .form-group:first-child {
+#search form .form-group:first-child,
+#search2 form .form-group:first-child {
 	padding-left: 0px !important;
 }
 
 #search form input,
 #search form select,
-#search form button {
+#search form button,
+#search2 form input,
+#search2 form select,
+#search2 form button {
 	width: 100%;
 	height: 50px;
 }
 
 #search form input:focus,
-#search form select:focus {
+#search form select:focus,
+#search2 form input:focus,
+#search2 form select:focus {
 	box-shadow: none;
 	border: 2px solid #0097A6;
 }
@@ -198,10 +210,11 @@ main {
 }
 
 #category-hot-top {
-	background: #e4f2f2;
-	padding: 10px 0px;
-	border-radius: 5px;
-	margin-bottom: 15px;
+	background: #f0fdfa;
+	border: 1px solid #ccfbf1;
+	padding: 12px 10px;
+	border-radius: 8px;
+	margin-bottom: 20px;
 }
 
 #category-hot-top p {
@@ -213,41 +226,64 @@ main {
 .cat-hot-item {
 	display: block;
 	text-decoration: none;
-	padding: 0px 5px;
+	padding: 0;
 	color: #0097A6;
 	margin-bottom: 10px;
+	transition: all 0.25s ease;
 }
 
 .cat-hot-item:hover {
 	text-decoration: none;
+	transform: translateY(-3px);
 }
 
 .cat-hot-item:last-child {
-	padding-right: 15px;
+	padding-right: 0;
 }
 
 .cat-hot-item>div {
-	height: 130px;
+	height: 125px;
 	background-color: #fff;
-	border: 1px solid #ccc;
-	border-radius: 5px;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+	transition: all 0.25s ease;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 8px;
 }
 
 .cat-hot-item .cat-icon {
-	height: 80px;
-	text-align: center;
-	font-size: 60px;
+	height: 60px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 42px;
+	color: #0097A6;
+	transition: color 0.25s ease;
 }
 
 .cat-hot-item .cat-name {
-	padding: 5px;
-	font-size: 16px;
+	padding: 4px;
+	font-size: 13px;
 	text-align: center;
-	font-weight: bold;
+	font-weight: 600;
+	color: #334155;
+	transition: color 0.25s ease;
 }
 
 .cat-hot-item:hover>div {
 	background-color: #0097A6;
+	border-color: #0097A6;
+	box-shadow: 0 6px 18px rgba(0, 151, 166, 0.25);
+}
+
+.cat-hot-item:hover .cat-icon,
+.cat-hot-item:hover .cat-name {
+	color: #fff;
+	text-decoration: none;
 }
 
 .cat-hot-item:hover .cat-icon,

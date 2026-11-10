@@ -1,38 +1,41 @@
 /* ─── Animated border buttons ──────────────────────────────────────────────── */
 
+.areaList {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
 .btn1,
 .btn2 {
   display: block;
   height: 48px;
-  border: 2px solid rgba(247, 245, 241, 1);
+  border: 1.5px solid #e2e8f0;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #fff;
   padding: 13px 0 0;
   position: relative;
-  margin-bottom: 10px;
   text-decoration: none;
   width: 100%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn2 {
-  float: left;
-  width: 49%;
+.btn1 {
+  grid-column: 1 / -1;
 }
 
 .btn1:hover,
 .btn2:hover {
   text-decoration: none;
-}
-
-.btn2:nth-child(odd) {
-  margin-left: 1%;
-}
-
-.btn2:nth-child(even) {
-  margin-right: 1%;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 151, 166, 0.12);
 }
 
 .btn1 p,
 .btn2 p {
-  color: #0097a6;
+  color: var(--color-brand-teal);
   text-align: center;
   text-transform: uppercase;
   font-weight: bold;
@@ -48,7 +51,7 @@
   left: 0;
   width: 0;
   height: 2px;
-  background: #0097a6;
+  background: var(--color-brand-teal);
   transition: width 0.4s ease-out 0.5s;
 }
 
@@ -58,7 +61,7 @@
   right: -2px;
   width: 2px;
   height: 0;
-  background: #0097a6;
+  background: var(--color-brand-teal);
   transition: height 0.4s ease-out 0.1s;
 }
 
@@ -68,7 +71,7 @@
   right: 0;
   width: 0;
   height: 2px;
-  background: #0097a6;
+  background: var(--color-brand-teal);
   transition: width 0.4s ease-out 0.5s;
 }
 
@@ -78,7 +81,7 @@
   left: -2px;
   width: 2px;
   height: 0;
-  background: #0097a6;
+  background: var(--color-brand-teal);
   transition: height 0.4s ease-out 0.1s;
 }
 
@@ -109,7 +112,7 @@
   font-size: 24px;
   font-weight: bold;
   margin-bottom: 20px;
-  color: #5a5a5a;
+  color: var(--color-text-primary);
 }
 
 .postCardItem {
@@ -141,41 +144,86 @@
   margin: 0 0 10px;
   height: 40px;
   overflow: hidden;
-  color: #5a5a5a;
+  color: var(--color-text-primary);
 }
 
 .postCardBody .price {
   font-size: 18px;
   font-weight: bold;
-  color: #f9423a;
+  color: var(--color-brand-red);
 }
 
 .postCardBody .location {
   font-size: 12px;
-  color: #969696;
+  color: var(--color-text-muted);
   margin-top: 5px;
+}
+
+/* ─── Main content Grid (Replacing Bootstrap float grid) ─────────────────── */
+
+.mainContentGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin: 30px 0;
+}
+
+@media (max-width: 768px) {
+  .mainContentGrid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+.hotCategoryTopGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 600px) {
+  .hotCategoryTopGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.hotCategoryListGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 768px) {
+  .hotCategoryListGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .hotCategoryListGrid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ─── Section spacing ───────────────────────────────────────────────────────── */
 
 .section {
-  margin: 40px 0;
+  margin: 0;
 }
 
 .sectionTitle {
-  color: #0097a6;
+  color: var(--color-brand-teal);
   text-align: center;
+  margin-bottom: 20px;
 }
 
 .bannerWrapper {
+  margin-top: 30px;
   margin-bottom: 30px;
 }
 
 .bannerImage {
   width: 100%;
-}
-
-.areaList {
-  overflow: hidden; /* BFC to contain floated .btn2 elements */
 }
 

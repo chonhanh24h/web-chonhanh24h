@@ -1,0 +1,262 @@
+/* ─── Register Page ───────────────────────────────────────────────────────────── */
+
+.pageMain {
+  min-height: 650px;
+  height: auto;
+  padding: 30px 0 50px;
+}
+
+@media screen and (max-width: 768px) {
+  .pageMain {
+    padding: 15px 0 30px;
+  }
+}
+
+/* ─── Form inputs sizing ─────────────────────────────────────────────────────── */
+
+.formBody input[type='email'],
+.formBody input[type='password'],
+.formBody input[type='text'] {
+  width: 100%;
+  max-width: 380px;
+  height: 44px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  padding: 0 14px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.formBody input[type='email']:focus,
+.formBody input[type='password']:focus,
+.formBody input[type='text']:focus {
+  border-color: var(--color-brand-teal);
+  box-shadow: 0 0 0 3px rgba(0, 151, 166, 0.15);
+  outline: none;
+}
+
+/* ─── OTP inputs ─────────────────────────────────────────────────────────────── */
+
+.otpContainer {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media screen and (max-width: 480px) {
+  .otpContainer {
+    gap: 8px;
+  }
+}
+
+.otpInput {
+  width: 52px;
+  height: 52px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  border: 2px solid #cbd5e1;
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  padding: 0;
+  caret-color: var(--color-brand-teal);
+}
+
+.otpInput:focus {
+  border-color: var(--color-brand-teal);
+  box-shadow: 0 0 0 3px rgba(0, 151, 166, 0.15);
+}
+
+.otpInput::placeholder {
+  color: #d0d0d0;
+  font-weight: 400;
+}
+
+@media screen and (max-width: 480px) {
+  .otpInput {
+    width: 46px;
+    height: 46px;
+    font-size: 20px;
+  }
+}
+
+/* ─── Email + OTP send row ───────────────────────────────────────────────────── */
+
+.emailOtpRow {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 480px;
+}
+
+.emailInput {
+  flex: 1 1 auto;
+  max-width: 380px !important;
+}
+
+/* ─── Send OTP button ────────────────────────────────────────────────────────── */
+
+.btnSendOtp {
+  white-space: nowrap;
+  background-color: var(--color-brand-teal);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 0 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 95px;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 151, 166, 0.2);
+}
+
+.btnSendOtp:hover:not(:disabled) {
+  background-color: var(--color-brand-teal-dark);
+}
+
+.btnSendOtp:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ─── Register submit button ─────────────────────────────────────────────────── */
+
+.btnRegisterSubmit {
+  background-color: var(--color-brand-teal);
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 30px;
+  width: 100%;
+  max-width: 380px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 151, 166, 0.25);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btnRegisterSubmit:hover:not(:disabled) {
+  background-color: var(--color-brand-teal-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 151, 166, 0.35);
+}
+
+.btnRegisterSubmit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ─── Form head ──────────────────────────────────────────────────────────────── */
+
+.formHead h2 {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.formHead p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.formHead p span {
+  color: var(--color-brand-teal);
+  font-weight: 600;
+}
+
+/* ─── Advantages panel ───────────────────────────────────────────────────────── */
+
+.advantages {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 24px;
+  height: auto;
+}
+
+.advantages > h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 20px;
+}
+
+.itemAdvantages {
+  padding: 18px 0;
+  border-bottom: 1px dashed #cbd5e1;
+}
+
+.itemAdvantages:last-child {
+  border-bottom: none;
+}
+
+.itemAdvantages .message {
+  padding-left: 10px;
+}
+
+.itemAdvantages .message h3 {
+  margin-top: 0;
+  font-weight: 700;
+  font-size: 16px;
+  color: #334155;
+  margin-bottom: 4px;
+}
+
+.itemAdvantages .message p {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.msgIndex {
+  color: var(--color-brand-red);
+  margin-right: 4px;
+}
+
+/* ─── Checkbox override ──────────────────────────────────────────────────────── */
+
+.checkboxRow {
+  margin: 20px 0 !important;
+  font-size: 13px;
+  color: #475569;
+}
+
+/* ─── Error / info text ──────────────────────────────────────────────────────── */
+
+.fieldError {
+  font-size: 12px;
+  margin-top: 4px;
+  color: #ef4444;
+}
+
+.alertDanger {
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  color: #b91c1c;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.linkTeal {
+  color: var(--color-brand-teal);
+  font-weight: 600;
+}
+
+.linkTeal:hover {
+  text-decoration: underline;
+}

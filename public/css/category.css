@@ -1,16 +1,11 @@
 /* RESET CSS */
 * {
-	margin: 0px;
-	padding: 0px;
+	box-sizing: border-box;
 }
 
 /* COMMON CSS */
 body {
-	background-color: #FBFBFB;
-	color: #5A5A5A;
-	font-size: 13px;
-	font-family: LFTEtica, Helvetica Neue, Helvetica, Arial, sans-serif;
-	line-height: 1.3;
+	font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
 ul {

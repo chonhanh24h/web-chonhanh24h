@@ -1,0 +1,208 @@
+/* ─── My Ads Page ────────────────────────────────────────────────────────────── */
+
+.titleAds {
+  background-color: var(--color-bg-alt);
+}
+
+.titleAds h1 {
+  margin: 0;
+  padding: 20px;
+  font-size: 16px;
+  font-weight: normal;
+}
+
+.suggestAds {
+  padding: 20px 20px 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+
+.suggestAds .banner img {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.menuAds {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.menuAds ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+.menuAds ul li {
+  display: inline-block;
+  padding: 15px;
+  text-transform: uppercase;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.menuAds ul li.active {
+  border-bottom: 2px solid var(--color-brand-teal);
+}
+
+.listAds {
+  padding: 20px 15px;
+}
+
+@media screen and (max-width: 480px) {
+  .listAds {
+    padding: 10px 0;
+  }
+}
+
+.postItem {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  padding: 16px;
+  transition: background-color 0.15s ease;
+  position: relative;
+}
+
+.postItem:hover {
+  background-color: #f8fafc;
+}
+
+.postImg {
+  position: relative;
+  width: 130px;
+  height: 95px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background-color: #f1f5f9;
+}
+
+.postImg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.postNumPic {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 480px) {
+  .postImg {
+    width: 90px;
+    height: 70px;
+  }
+}
+
+.postContent {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding-right: 20px;
+}
+
+.postContent h3 {
+  margin: 0;
+}
+
+.postContent h3 > a {
+  color: var(--color-text-primary);
+  text-decoration: none;
+  outline: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.postContent h3:hover > a {
+  color: var(--color-text-muted);
+}
+
+.postContent p {
+  margin-bottom: 0;
+  padding: 5px 0;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.itemPrice {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-brand-red);
+}
+
+@media screen and (max-width: 480px) {
+  .postContent {
+    width: 73%;
+  }
+}
+
+.actionAds {
+  position: absolute;
+  top: 0;
+  right: 10px;
+}
+
+.boxAds .boxItemAds > h4 {
+  background-color: var(--color-bg-alt);
+  padding: 15px 10px;
+  margin: 0;
+  font-weight: normal;
+  font-size: 14px;
+  cursor: pointer;
+  border-bottom: 1px solid #fbfbfb;
+}
+
+.boxAds .boxItemAds > h4:last-child {
+  border-bottom: none;
+}
+
+.boxAds .boxItemAds .content {
+  background-color: #fbfbfb;
+  padding: 20px 10px;
+}
+
+.boxAds .boxItemAds .content ul li {
+  padding: 10px 0;
+}
+
+.pagination {
+  width: 100%;
+  padding: 15px;
+}
+
+.paginationBtn {
+  width: 100%;
+  padding: 15px 0;
+  text-align: center;
+  background: none;
+  border: 1px solid var(--color-border);
+  color: var(--color-border);
+  cursor: pointer;
+}
+
+.paginationBtn:hover:not(:disabled) {
+  color: var(--color-brand-teal);
+  border-color: var(--color-brand-teal);
+}
+
+.paginationBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

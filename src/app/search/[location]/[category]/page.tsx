@@ -6,10 +6,9 @@ import api from '@/services/api';
 import Link from 'next/link';
 import SearchBar from '@/components/SearchBar';
 import SortDropdown from '@/components/SortDropdown';
+import styles from '@/app/search/search.module.css';
 
 function SearchPageContent({ params }: { params: Promise<{ location: string, category: string }> | { location: string, category: string } }) {
-  // In Next.js 15+, params is a Promise. In older versions it's an object. 
-  // We can use React.use() to unwrap if it's a promise, or just use it directly.
   const resolvedParams = params instanceof Promise ? React.use(params) : params;
   const { location, category } = resolvedParams;
   const router = useRouter();
@@ -26,11 +25,12 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
 
   if (category === 'tat-ca-danh-muc') {
     return (
-      <div className="container" style={{ minHeight: '60vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <p>Đang chuyển hướng...</p>
+      <div className="min-h-[60vh] flex justify-center items-center">
+        <p className="text-gray-500 text-sm">Đang chuyển hướng...</p>
       </div>
     );
   }
+
   const [posts, setPosts] = useState<any[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
@@ -62,7 +62,6 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
         apiParams.category_alias = category;
       }
 
-      console.log({ params: apiParams });
       try {
         const [postsRes, catsRes, citiesRes] = await Promise.all([
           api.get('/posts', { params: apiParams }),
@@ -81,6 +80,8 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
     fetchData();
   }, [searchParams, location, category]);
 
+  const currentCatObj = categories.find((c) => c.alias === category);
+
   const handleSaveFavorite = async (id: string) => {
     try {
       const res = await api.put('/account/my-favorite/save', { id });
@@ -95,15 +96,26 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
   };
 
   return (
-    <div>
-      <link href="/css/category.css" rel="stylesheet" />
-      <div id="search2">
-        <div id="breadcrumbs">
-          <ol className="breadcrumb">
-            <li><Link href="/">Trang chủ</Link></li>
-            <li className="active">Tìm kiếm</li>
-          </ol>
-        </div>
+    <div className={styles.searchPage}>
+      <div id="breadcrumbs" className={styles.breadcrumbs}>
+        <ol className={styles.breadcrumbList}>
+          <li>
+            <Link href="/">Trang chủ</Link>
+          </li>
+          <li className={styles.breadcrumbSeparator}>/</li>
+          <li>
+            <Link href={`/mua-ban/${location}`}>Tìm kiếm</Link>
+          </li>
+          {currentCatObj && (
+            <>
+              <li className={styles.breadcrumbSeparator}>/</li>
+              <li className={styles.breadcrumbCurrent}>{currentCatObj.name}</li>
+            </>
+          )}
+        </ol>
+      </div>
+
+      <div id="search" className={styles.searchHeaderWrapper}>
         <SearchBar
           categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
           locations={cities.map(city => ({ value: city.alias, label: city.name }))}
@@ -116,82 +128,110 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
         />
       </div>
 
-      <div id="ads-main-top" className="col-md-12 col-sm-12 col-xs-12"></div>
-
-      <div id="content">
+      <div id="content" className={styles.postListCard}>
         <div id="post-list">
-          <SortDropdown />
-
-          <h1>{isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}</h1>
+          <div className={styles.listHeader}>
+            <h1 className={styles.listTitle}>
+              {isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}
+            </h1>
+            <SortDropdown />
+          </div>
 
           <div id="posts">
             {isLoading ? (
-              <p className="text-center" style={{ padding: '20px' }}>Đang tải danh sách tin đăng...</p>
+              <div className={styles.loadingState}>
+                <i className="fa fa-spinner fa-spin text-2xl text-brand-teal mb-2 block"></i>
+                Đang tải danh sách tin đăng...
+              </div>
             ) : posts.length === 0 ? (
-              <div className="text-center" style={{ padding: '40px' }}>
-                <h3>Không tìm thấy kết quả nào</h3>
-                <p>Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
+              <div className={styles.emptyState}>
+                <i className={`fa fa-search ${styles.emptyIcon}`}></i>
+                <h3 className={styles.emptyTitle}>Không tìm thấy kết quả nào</h3>
+                <p className={styles.emptyDesc}>Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
               </div>
             ) : (
-              posts.map((post) => (
-                <article key={post._id} className="post-item col-sm-12">
-                  <div className="post-img" style={{ position: 'relative', overflow: 'hidden', aspectRatio: '4/3', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f0f0f0' }}>
-                    <img
-                      src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'}
-                      alt={post.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                      onError={(e: any) => {
-                        if (!e.target.dataset.fallback) {
-                          e.target.dataset.fallback = '1';
-                          e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
-                        }
+              <div className={styles.postsContainer}>
+                {posts.map((post) => (
+                  <article key={post._id} className={styles.postItem}>
+                    <div className={styles.postThumb}>
+                      <img
+                        src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'}
+                        alt={post.title}
+                        onError={(e: any) => {
+                          if (!e.target.dataset.fallback) {
+                            e.target.dataset.fallback = '1';
+                            e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
+                          }
+                        }}
+                      />
+                      <div className={styles.postBadge}>
+                        <span>{post.image?.length || 0}</span>
+                      </div>
+                    </div>
+
+                    <div className={styles.postBody}>
+                      <h3 className={styles.postHeading}>
+                        <Link href={`/tin-dang/${post.category_alias}/${post.title_alias}/${post._id}`}>
+                          {post.title}
+                        </Link>
+                      </h3>
+                      <p className={styles.postPrice}>
+                        {post.price?.toLocaleString('vi-VN')} đ
+                      </p>
+                      <p className={styles.postMeta}>
+                        <span className={styles.postMetaItem}>
+                          <i className="fa fa-clock-o"></i>
+                          {new Date(post.createdAt).toLocaleDateString('vi-VN')}
+                        </span>
+                        {(post.address || post.city || post.area) && (
+                          <span className={styles.postMetaItem}>
+                            <span>•</span>
+                            <i className="fa fa-map-marker"></i>
+                            {post.address && `${post.address}, `}
+                            {post.city && `${post.city}, `}
+                            {post.area}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      className={styles.favButton}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleSaveFavorite(post._id);
                       }}
-                    />
-                    <div className="post-num-pic" style={{ position: 'absolute', top: '6px', left: '6px' }}>
-                      <span>{post.image?.length || 0}</span>
-                    </div>
-                  </div>
-                  <div className="post-content">
-                    <h3><Link href={`/tin-dang/${post.category_alias}/${post.title_alias}/${post._id}`}>{post.title}</Link></h3>
-                    <p className="item-price">{post.price?.toLocaleString('vi-VN')} đ</p>
-                    <p>{new Date(post.createdAt).toLocaleDateString('vi-VN')} - {post.address && post.address + ', '}{post.city && post.city + ', '}{post.area}</p>
-                    <div className="favorite" onClick={(e) => { e.preventDefault(); handleSaveFavorite(post._id); }} style={{ cursor: 'pointer' }}>
+                      title="Lưu tin yêu thích"
+                    >
                       <i className="fa fa-heart-o"></i>
-                    </div>
-                  </div>
-                  <div className="clearfix"></div>
-                </article>
-              ))
+                    </button>
+                  </article>
+                ))}
+              </div>
             )}
 
             {!isLoading && posts.length > 0 && (
-              <div className="pagination-container" style={{ marginTop: '20px', textAlign: 'center' }}>
-                <ul className="pagination">
-                  <li className={currentPage <= 1 ? 'disabled' : ''}>
-                    <Link
-                      href={currentPage <= 1 ? '#' : createPageUrl(currentPage - 1)}
-                      style={{ pointerEvents: currentPage <= 1 ? 'none' : 'auto' }}
-                    >
-                      &laquo; Previous
-                    </Link>
-                  </li>
-                  <li className="active">
-                    <span>{currentPage}</span>
-                  </li>
-                  <li className={posts.length < 20 ? 'disabled' : ''}>
-                    <Link
-                      href={posts.length < 20 ? '#' : createPageUrl(currentPage + 1)}
-                      style={{ pointerEvents: posts.length < 20 ? 'none' : 'auto' }}
-                    >
-                      Next &raquo;
-                    </Link>
-                  </li>
-                </ul>
+              <div className={styles.pagination}>
+                <Link
+                  href={currentPage <= 1 ? '#' : createPageUrl(currentPage - 1)}
+                  className={`${styles.pageBtn} ${currentPage <= 1 ? styles.disabled : ''}`}
+                >
+                  &laquo; Previous
+                </Link>
+                <span className={styles.pageCurrent}>
+                  {currentPage}
+                </span>
+                <Link
+                  href={posts.length < 20 ? '#' : createPageUrl(currentPage + 1)}
+                  className={`${styles.pageBtn} ${posts.length < 20 ? styles.disabled : ''}`}
+                >
+                  Next &raquo;
+                </Link>
               </div>
             )}
           </div>
         </div>
-        <div className="clearfix"></div>
       </div>
     </div>
   );
@@ -199,11 +239,13 @@ function SearchPageContent({ params }: { params: Promise<{ location: string, cat
 
 export default function SearchPage({ params }: { params: Promise<{ location: string, category: string }> | { location: string, category: string } }) {
   return (
-    <Suspense fallback={
-      <div className="container" style={{ minHeight: '60vh', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-        <p>Đang tải trang tìm kiếm...</p>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-[60vh] flex justify-center items-center">
+          <p className="text-gray-500 text-sm">Đang tải trang tìm kiếm...</p>
+        </div>
+      }
+    >
       <SearchPageContent params={params} />
     </Suspense>
   );

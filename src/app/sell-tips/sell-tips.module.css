@@ -1,0 +1,125 @@
+/* ─── Sell Tips Page ─────────────────────────────────────────────────────────── */
+
+/* ─── Hero header ────────────────────────────────────────────────────────────── */
+
+.tipHead {
+  padding: 50px 30px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+}
+
+.tipHead h1 {
+  color: white;
+  font-size: 30px;
+  line-height: 36px;
+  margin: 0 0 10px;
+  font-weight: bold;
+}
+
+.tipHead p {
+  color: white;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 22px;
+  margin: 0;
+}
+
+/* ─── Body content ───────────────────────────────────────────────────────────── */
+
+.tipBody {
+  margin: 0 auto;
+  width: 75%;
+  padding-bottom: 60px;
+}
+
+.tipBody h3 {
+  color: #f2a900;
+  font-size: 30px;
+  font-weight: 600;
+  padding-bottom: 30px;
+  padding-top: 20px;
+  line-height: 36px;
+}
+
+/* ─── Tip row ────────────────────────────────────────────────────────────────── */
+
+.tipRow {
+  display: flex;
+  align-items: center;
+  padding: 25px 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.tipRow:last-child {
+  border-bottom: none;
+}
+
+.tipRow h4 {
+  color: #f2a900;
+  font-size: 20px;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 10px;
+}
+
+.tipRow h4.colorViolet {
+  color: #7e23b5;
+}
+
+.tipRow p {
+  color: var(--color-text-primary);
+  font-size: 15px;
+  font-weight: normal;
+  line-height: 22px;
+  margin: 0;
+}
+
+/* ─── Layout columns ─────────────────────────────────────────────────────────── */
+
+.tipImgContainer {
+  flex: 0 0 33.333333%;
+  max-width: 33.333333%;
+  text-align: center;
+  padding: 10px;
+}
+
+.tipImgContainer img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.tipContentContainer {
+  flex: 0 0 66.666667%;
+  max-width: 66.666667%;
+  padding: 0 20px;
+}
+
+/* ─── Responsive ─────────────────────────────────────────────────────────────── */
+
+@media screen and (max-width: 768px) {
+  .tipBody {
+    width: 100%;
+  }
+
+  .tipRow {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .tipImgContainer {
+    max-width: 100%;
+    margin-bottom: 15px;
+  }
+
+  .tipContentContainer {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .tipRow h4 {
+    text-align: center;
+  }
+}

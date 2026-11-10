@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import styles from './SearchBar.module.css';
 
 interface Option {
   value: string;
@@ -93,52 +94,46 @@ export default function SearchBar({
 
   return (
     <form
-      className="form-inline"
+      className={showTitle ? styles.searchForm : `${styles.searchForm} ${styles.searchFormNoTitle}`}
       onSubmit={handleSubmit}
     >
       {showTitle && (
-        <h3
-          className="col-md-2 col-sm-12 col-xs-12 text-center"
-          style={{ margin: 0, padding: '10px 5px 10px 0px' }}
-        >
+        <h3 className={styles.searchTitle}>
           Bạn cần tìm?
         </h3>
       )}
-      <div className="form-group col-md-3 col-sm-4 col-xs-12" style={{ paddingRight: 0 }}>
+      <div className={styles.formGroup}>
         <input
           type="text"
-          className="form-control"
+          className={`form-control ${styles.formControl}`}
           placeholder={queryPlaceholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          style={{ width: '100%', height: '50px' }}
         />
       </div>
-      <div className="form-group col-md-3 col-sm-4 col-xs-6" style={{ paddingRight: 0 }}>
+      <div className={styles.formGroup}>
         <select
-          className="form-control"
+          className={`form-control ${styles.formControl}`}
           value={category}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCategory(e.target.value)}
-          style={{ width: '100%', height: '50px' }}
         >
           <option value={categoryDefaultValue}>Danh mục</option>
           {displayCategories.map((cat) => (
             <option
               key={cat.value}
               value={cat.value}
-              style={{ fontWeight: cat.level === 1 ? 'bold' : 'normal' }}
+              className={cat.level === 1 ? styles.categoryOptParent : styles.categoryOptChild}
             >
               {cat.level === 2 ? `\u00A0\u00A0\u00A0\u00A0${cat.label}` : cat.label}
             </option>
           ))}
         </select>
       </div>
-      <div className="form-group col-md-3 col-sm-4 col-xs-6" style={{ paddingRight: 0 }}>
+      <div className={styles.formGroup}>
         <select
-          className="form-control"
+          className={`form-control ${styles.formControl}`}
           value={location}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLocation(e.target.value)}
-          style={{ width: '100%', height: '50px' }}
         >
           <option value={locationDefaultValue}>Khu vực</option>
           {locations.map((loc) => (
@@ -148,24 +143,14 @@ export default function SearchBar({
           ))}
         </select>
       </div>
-      <div className="form-group col-md-1 col-sm-12 col-xs-12" style={{ paddingRight: 0 }}>
+      <div className={styles.formGroup}>
         <button
           type="submit"
-          className="btn btn-default search-submit"
-          style={{
-            width: '100%',
-            height: '50px',
-            background: '#0097A6',
-            color: '#fff',
-            fontSize: '20px',
-            fontWeight: 'bold',
-            border: 'none',
-          }}
+          className={styles.submitBtn}
         >
           <i className="glyphicon glyphicon-search"></i>
         </button>
       </div>
-      <div className="clearfix"></div>
     </form>
   );
 }

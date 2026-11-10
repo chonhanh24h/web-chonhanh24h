@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/services/api';
+import styles from './my-ads.module.css';
 
 interface PostItem {
   _id: string;
@@ -285,44 +286,37 @@ export default function MyAdsPage() {
   return (
     <>
       {/* HEADER TITLE */}
-      <header id="title-ads">
+      <header id="title-ads" className={styles.titleAds}>
         <h1>Quảng cáo của tôi</h1>
       </header>
 
       {/* TAB MENU */}
-      <nav id="menu-ads">
+      <nav id="menu-ads" className={styles.menuAds}>
         <ul>
           <li
             id="ads-adding"
-            className={activeTab === 2 ? 'active' : ''}
+            className={activeTab === 2 ? styles.active : ''}
             onClick={() => handleTabChange(2)}
           >
             Đang đăng (<label className="count">{analytic.post || 0}</label>)
           </li>
           <li
             id="ads-waiting"
-            className={activeTab === 1 ? 'active' : ''}
+            className={activeTab === 1 ? styles.active : ''}
             onClick={() => handleTabChange(1)}
           >
             Chờ duyệt (<label className="count">{analytic.wait || 0}</label>)
           </li>
-          {/* <li
-            id="ads-expired"
-            className={activeTab === 5 ? 'active' : ''}
-            onClick={() => handleTabChange(5)}
-          >
-            Hết hạn (<label className="count">0</label>)
-          </li> */}
           <li
             id="ads-done"
-            className={activeTab === 3 ? 'active' : ''}
+            className={activeTab === 3 ? styles.active : ''}
             onClick={() => handleTabChange(3)}
           >
             Đã đóng (<label className="count">{analytic.done || 0}</label>)
           </li>
           <li
             id="ads-cancel"
-            className={activeTab === 4 ? 'active' : ''}
+            className={activeTab === 4 ? styles.active : ''}
             onClick={() => handleTabChange(4)}
           >
             Bị hủy (<label className="count">{analytic.cancel || 0}</label>)
@@ -331,7 +325,7 @@ export default function MyAdsPage() {
       </nav>
 
       {/* LIST ADS */}
-      <section id="list-ads">
+      <section id="list-ads" className={styles.listAds}>
         <div className="row">
           <div>
             {isLoading ? (
@@ -350,8 +344,8 @@ export default function MyAdsPage() {
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
-                      <article className="post-item col-sm-12" id={'post-item-' + post._id} key={post._id}>
-                        <div className="post-img">
+                      <article className={`col-sm-12 ${styles.postItem}`} id={'post-item-' + post._id} key={post._id}>
+                        <div className={styles.postImg}>
                           <img
                             src={thumbUrl}
                             onError={(e: any) => {
@@ -366,17 +360,17 @@ export default function MyAdsPage() {
                             }}
                             alt={post.title}
                           />
-                          <div className="post-num-pic">
+                          <div className={styles.postNumPic}>
                             <span>{countImg}</span>
                           </div>
                         </div>
-                        <div className="post-content">
+                        <div className={styles.postContent}>
                           <h3>
                             <a target="_blank" href={postLink}>
                               {post.title}
                             </a>
                           </h3>
-                          <p className="item-price">
+                          <p className={styles.itemPrice}>
                             {formatPrice(post.price)}
                           </p>
                           <p>
@@ -388,7 +382,7 @@ export default function MyAdsPage() {
                               {post.area}
                             </span>
                           </p>
-                          <div className="action-ads">
+                          <div className={styles.actionAds}>
                             <ActionDropdown post={post} />
                           </div>
                         </div>
@@ -398,10 +392,10 @@ export default function MyAdsPage() {
                   })}
                 </div>
                 {pageNext && (
-                  <div className="pagination">
+                  <div className={styles.pagination}>
                     <button
                       type="button"
-                      className="btn btn-flat"
+                      className={styles.paginationBtn}
                       onClick={handleLoadMore}
                       disabled={isLoadingMore}
                     >
@@ -422,198 +416,6 @@ export default function MyAdsPage() {
           </div>
         </div>
       </section>
-
-      <style jsx>{`
-        .post-item {
-          border-bottom: 1px solid #D2D2D2;
-          padding: 15px 0px 15px 15px;
-        }
-
-        .post-img {
-          position: relative;
-          width: 20%;
-          float: left;
-          border: 1px solid #ccc;
-        }
-
-        .post-img img {
-          width: 106px;
-          height: 80px;
-          width: 100%;
-          max-height: 100px;
-          object-fit: cover;
-        }
-
-        .post-img .post-num-pic {
-          position: absolute;
-          top: 7px;
-          left: 7px;
-          width: 25px;
-          height: 25px;
-          vertical-align: middle;
-          display: inline-block;
-          text-align: center;
-          background-image: url(/images/sprite-listing.png);
-          background-repeat: no-repeat;
-          background-position: -100px -2px;
-          padding-top: 2px;
-          color: #5A5A5A;
-          font-size: 11px;
-        }
-
-        .post-content {
-          width: 78%;
-          float: right;
-          position: relative;
-          padding-right: 10px;
-        }
-
-        .post-content h3 {
-          margin: 0px;
-        }
-
-        .post-content h3 > a {
-          color: #5A5A5A;
-          text-decoration: none;
-          outline: none;
-          font-size: 16px;
-          font-weight: 600;
-        }
-
-        .post-content h3:hover > a {
-          color: #969696;
-        }
-
-        .post-content p {
-          margin-bottom: 0px;
-          padding: 5px 0px;
-          font-size: 14px;
-          color: #969696;
-        }
-
-        .post-content .item-price {
-          display: block;
-          font-size: 16px;
-          font-weight: 600;
-          color: #F9423A;
-        }
-
-        .post-content .action-ads {
-          position: absolute;
-          top: 0px;
-          right: 10px;
-        }
-
-        #title-ads {
-          background-color: #F7F5F1;
-        }
-
-        #title-ads h1 {
-          margin: 0px;
-          padding: 20px;
-          font-size: 16px;
-          font-weight: normal;
-        }
-
-        #suggest-ads {
-          padding: 20px 20px 0px 20px;
-          border-bottom: 1px dashed #D2D2D2;
-        }
-
-        #suggest-ads .banner img {
-          width: 100%;
-          margin-bottom: 20px;
-        }
-
-        #menu-ads {
-          border-bottom: 1px solid #D2D2D2;
-        }
-
-        #menu-ads ul {
-          height: 100%;
-        }
-
-        #menu-ads ul li {
-          display: inline-block;
-          padding: 15px;
-          text-transform: uppercase;
-          font-size: 14px;
-          cursor: pointer;
-          font-weight: bold;
-        }
-
-        #menu-ads ul li.active {
-          border-bottom: 2px solid #0097a6;
-        }
-
-        #list-ads {
-          padding: 20px 15px;
-        }
-
-        .content-right .non-ads > h4 {
-          margin-bottom: 40px;
-        }
-
-        .box-ads .boxItem-ads > h4 {
-          background-color: #F7F5F1;
-          padding: 15px 10px;
-          margin: 0px;
-          font-weight: normal;
-          font-size: 14px;
-          cursor: pointer;
-          border-bottom: 1px solid #fbfbfb;
-        }
-
-        .box-ads .boxItem-ads > h4:last-child {
-          border-bottom: none;
-        }
-
-        .box-ads .boxItem-ads .content {
-          background-color: #fbfbfb;
-          padding: 20px 10px;
-        }
-
-        .box-ads .boxItem-ads .content ul li {
-          padding: 10px 0px;
-        }
-
-        .pagination {
-          width: 100%;
-          padding: 15px;
-        }
-
-        .pagination button {
-          width: 100%;
-          padding: 15px 0px;
-          text-align: center;
-          background: none;
-          border: 1px solid #D2D2D2;
-          color: #D2D2D2;
-        }
-
-        .pagination button:hover:not(:disabled) {
-          color: #0097a6;
-          border: 1px solid #0097a6;
-        }
-
-        .pagination button:disabled {
-          opacity: 0.6;
-          cursor: not-allowed;
-        }
-
-        @media screen and (max-width: 480px) {
-          #list-ads {
-            padding: 10px 0px;
-          }
-          .post-img {
-            width: 25%;
-            border: 1px solid #ccc;
-          }
-          .post-content {
-            width: 73%;
-          }
-        }
-      `}</style>
     </>
   );
 }

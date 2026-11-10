@@ -1,0 +1,175 @@
+/* ─── Header Layout ─────────────────────────────────────────────────────────── */
+
+.header {
+  /* inherits container class from Bootstrap */
+}
+
+.topMenu {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.topMenuList {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.topMenuList li {
+  display: inline-block;
+}
+
+.topMenuList li a {
+  display: block;
+  padding: 8px 12px;
+  color: inherit;
+  font-size: 13px;
+}
+
+/* ─── Main header bar (#quan-bar) ───────────────────────────────────────────── */
+
+.headerBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+}
+
+/* ─── Logo ───────────────────────────────────────────────────────────────────── */
+
+.logoWrapper {
+  padding: 15px 0;
+  flex-shrink: 0;
+}
+
+.logoImg {
+  width: 200px;
+  display: block;
+}
+
+/* ─── Auth area ──────────────────────────────────────────────────────────────── */
+
+.authWrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 0;
+}
+
+/* Ghost buttons in header (Đăng nhập / Đăng ký) */
+.navBtn {
+  background: none;
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  height: 40px;
+  cursor: pointer;
+  padding: 0 16px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.navBtn:hover {
+  background: rgba(0, 0, 0, 0.15);
+}
+
+/* Outlined variant (dropdown toggle) */
+.navBtnOutline {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.navBtnOutline:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: #fff;
+}
+
+/* "Đăng tin" CTA button */
+.postBtn {
+  height: 42px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  border-radius: 6px;
+  padding: 0 22px;
+  background: var(--color-brand-red-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: all 0.2s ease;
+}
+
+.postBtn:hover {
+  background: #a92723;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+/* ─── User dropdown ──────────────────────────────────────────────────────────── */
+
+.dropdownWrapper {
+  position: relative;
+}
+
+.dropdownMenu {
+  display: block;
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: auto;
+  z-index: 1000;
+  min-width: 210px;
+  background: #fff;
+  border-radius: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  border: 1px solid #e2e8f0;
+}
+
+.dropdownMenu li a,
+.dropdownMenu li span {
+  color: #334155;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.dropdownMenu li a:hover,
+.dropdownMenu li span:hover {
+  background: #f1f5f9;
+  color: var(--color-brand-red);
+}
+
+.dropdownDivider {
+  height: 1px;
+  margin: 4px 0;
+  overflow: hidden;
+  background-color: #e2e8f0;
+}

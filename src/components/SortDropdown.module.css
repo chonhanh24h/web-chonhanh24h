@@ -1,0 +1,168 @@
+.wrapper {
+  position: relative;
+  display: inline-block;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 1.4;
+  color: #334155;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.button:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.button:focus-visible,
+.buttonOpen {
+  border-color: var(--color-brand-teal, #0097A6);
+  box-shadow: 0 0 0 3px rgba(0, 151, 166, 0.15);
+  background-color: #ffffff;
+}
+
+.buttonContent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.label {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.value {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.icon {
+  font-size: 12px;
+  color: #64748b;
+  transition: transform 0.2s ease;
+  display: inline-block;
+  line-height: 1;
+}
+
+.iconRotated {
+  transform: rotate(180deg);
+  color: var(--color-brand-teal, #0097A6);
+}
+
+/* ─── Dropdown Menu ────────────────────────────────────────────────────────── */
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 1000;
+  min-width: 195px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  padding: 6px;
+  margin: 0;
+  list-style: none;
+  animation: dropdownFadeIn 0.15s ease-out;
+  box-sizing: border-box;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.menuItem {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optionButton {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-family: inherit;
+  font-weight: 500;
+  color: #334155;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+
+.optionButton:hover {
+  background-color: #f1f5f9;
+  color: var(--color-brand-teal, #0097A6);
+}
+
+.optionSelected {
+  color: var(--color-brand-teal, #0097A6);
+  background-color: #f0fdfa;
+  font-weight: 600;
+}
+
+.optionSelected:hover {
+  background-color: #e6fffa;
+  color: var(--color-brand-teal, #0097A6);
+}
+
+.checkIcon {
+  font-size: 11px;
+  color: var(--color-brand-teal, #0097A6);
+  flex-shrink: 0;
+}
+
+/* ─── Mobile Styles ────────────────────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .button {
+    padding: 7px 11px;
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .menu {
+    min-width: 175px;
+  }
+
+  .optionButton {
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+}
+

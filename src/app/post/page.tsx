@@ -1,12 +1,35 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import {
+  UploadCloud,
+  ImagePlus,
+  Trash2,
+  Star,
+  Eye,
+  X,
+  AlertCircle,
+  Sparkles,
+  MapPin,
+  User,
+  Mail,
+  Phone,
+  ShieldCheck,
+  CheckCircle2,
+  Building2,
+  ChevronRight,
+  Loader2,
+  AlertTriangle,
+  Send,
+} from 'lucide-react';
 import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import styles from './post.module.css';
 
 const postSchema = z.object({
   title: z.string().min(10, 'Tiêu đề phải có ít nhất 10 ký tự'),
@@ -58,11 +81,22 @@ export default function CreatePostPage() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([]); // local object URLs for preview
   const [uploadProgress, setUploadProgress] = useState<number[]>([]); // 0-100 per file
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [previewModalUrl, setPreviewModalUrl] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const MAX_IMAGES = 5;
   const MAX_FILE_SIZE_MB = 10;
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+  // ESC to close image lightbox
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPreviewModalUrl(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     if (authLoading) return; // Wait for AuthContext to restore user from localStorage
@@ -81,7 +115,7 @@ export default function CreatePostPage() {
     fetchData();
   }, [user, authLoading, router]);
 
-  const { register, handleSubmit, formState: { errors }, reset } = useForm<PostFormWithTerms>({
+  const { register, handleSubmit, formState: { errors }, reset, watch } = useForm<PostFormWithTerms>({
     resolver: zodResolver(postSchemaWithTerms),
     defaultValues: {
       post_type: '1',
@@ -92,6 +126,19 @@ export default function CreatePostPage() {
       terms: undefined,
     },
   });
+
+  const currentPostType = watch('post_type');
+  const currentUserType = watch('user_type');
+  const currentTitle = watch('title') || '';
+  const currentContent = watch('content') || '';
+  const currentPrice = watch('price') || '';
+
+  const formattedPricePreview = React.useMemo(() => {
+    if (!currentPrice) return null;
+    const num = parseInt(currentPrice.replace(/\D/g, ''), 10);
+    if (isNaN(num) || num <= 0) return null;
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num);
+  }, [currentPrice]);
 
   // Re-fill user fields once auth finishes loading and user becomes available
   useEffect(() => {
@@ -139,6 +186,37 @@ export default function CreatePostPage() {
     setImageFiles((prev) => prev.filter((_, i) => i !== idx));
     setImagePreviews((prev) => prev.filter((_, i) => i !== idx));
     setUploadProgress((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const setAsCover = (idx: number) => {
+    if (idx === 0) return;
+    setImageFiles((prev) => {
+      const updated = [...prev];
+      const [target] = updated.splice(idx, 1);
+      updated.unshift(target);
+      return updated;
+    });
+    setImagePreviews((prev) => {
+      const updated = [...prev];
+      const [target] = updated.splice(idx, 1);
+      updated.unshift(target);
+      return updated;
+    });
+    setUploadProgress((prev) => {
+      const updated = [...prev];
+      const [target] = updated.splice(idx, 1);
+      updated.unshift(target);
+      return updated;
+    });
+  };
+
+  const clearAllImages = () => {
+    imagePreviews.forEach((url) => URL.revokeObjectURL(url));
+    setImageFiles([]);
+    setImagePreviews([]);
+    setUploadProgress([]);
+    setUploadError(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
   // Step 2 & 3: Request presigned URL then upload directly to S3
@@ -199,276 +277,196 @@ export default function CreatePostPage() {
   // Show spinner while AuthContext is loading from localStorage
   if (authLoading) {
     return (
-      <div style={{ textAlign: 'center', padding: '80px 0', color: '#888', fontSize: '16px' }}>
+      <div className="text-center py-20 text-gray-500 text-base">
         Đang tải...
       </div>
     );
   }
 
   return (
-    <>
-      <style dangerouslySetInnerHTML={{
-        __html: `
-        main {
-          background-color: #F7F5F1; 
-        }
-        aside h1 {
-          font-size: 30px;
-          margin: 30px 0 50px 0;
-          font-weight: 600;
-          line-height: 36px;
-        }
-        aside h2 {
-          color: #F9423A;
-          font-size: 16px;
-          font-weight: 600;
-          margin-bottom: 20px;
-        }
-        aside ul {
-          padding-left: 10px;
-          margin-bottom: 20px;
-          list-style-type: disc;
-        }
-        aside ul li {
-          padding: 10px 0px;
-          color: #7d7d7d;
-        }
-        #rules {
-          background-color: #fff;
-          color: #0097A6;
-          border: 1px solid #BEBEBE;
-          padding: 5px 10px;
-          text-align: center;
-          border-radius: 4px;
-          text-decoration: none;
-          font-weight: bold;
-        }
-        #rules:hover {
-          border: 1px solid #0097A6;
-        }
-        main > aside, main > section {
-          padding-right: 0px !important;
-        }
-        section nav {
-          padding: 30px 0px;
-        }
-        section nav li {
-          display: inline-block;
-          color: #D2D2D2;
-        }
-        select, textarea {
-          width: 100%;
-          padding: 8px 12px;
-          border: 1px solid #ccc;
-          border-radius: 4px;
-          box-shadow: inset 0 1px 1px rgba(0,0,0,.075);
-        }
-        select option.cat-parent {
-          font-weight: bold;
-          font-size: 16px;
-        }
-        .step-order {
-          padding: 0px;
-          margin: 0;
-          width: 40px;
-          height: 40px;
-          text-align: center;
-          border-radius: 50%;
-          border: 2px solid #D2D2D2;
-        }
-        .step-order span {
-          font-size: 20px;
-          line-height: 35px;
-        }
-        .step-desc {
-          font-size: 16px;
-          line-height: 39px;
-          margin: 0 10px;
-        }
-        .step-line {
-          width: 60px;
-          height: 2px;
-          background-color: #D2D2D2;
-          margin: 19px 0px;
-        }
-        .step-content {
-          background-color: #fff;
-          padding: 50px 15px;
-        }
-        section nav li.active {
-          color: #5A5A5A;
-        }
-        section nav li.active .step-order {
-          border: 2px solid #BEBEBE;
-          background-color: #fff;
-        }
-        .step-content1 h3 {
-          font-size: 16px;
-          margin: 10px 0px 40px;
-        }
-        .step-content1 h3 span {
-          font-weight: bold;
-        }
-        .btn-next {
-          font-size: 20px;
-          height: 60px;
-          width: 240px;
-          border-radius: 5px;
-          background-color: #0097A6;
-          border: none;
-          color: #fff;
-          font-weight: bold;
-        }
-        /* ── Image upload area ── */
-        .upload-area {
-          border: 2px dashed #ccc;
-          border-radius: 10px;
-          padding: 28px 16px;
-          text-align: center;
-          cursor: pointer;
-          transition: border-color 0.2s, background 0.2s;
-          background: #fafafa;
-        }
-        .upload-area:hover, .upload-area.drag-over {
-          border-color: #0097A6;
-          background: #f0fbfc;
-        }
-        .upload-area i {
-          font-size: 40px;
-          color: #b0b0b0;
-          display: block;
-          margin-bottom: 8px;
-          transition: color 0.2s;
-        }
-        .upload-area:hover i, .upload-area.drag-over i {
-          color: #0097A6;
-        }
-        .upload-area p {
-          margin: 0;
-          color: #888;
-          font-size: 14px;
-          line-height: 1.5;
-        }
-        .upload-area p strong {
-          color: #0097A6;
-        }
-        /* ── Preview grid ── */
-        .img-preview-grid {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          margin-bottom: 12px;
-        }
-        .img-preview-wrap {
-          position: relative;
-          width: 90px;
-          height: 90px;
-          border-radius: 6px;
-          overflow: hidden;
-          box-shadow: 0 1px 4px rgba(0,0,0,0.15);
-        }
-        .img-preview-wrap img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-        }
-        .img-remove-btn {
-          position: absolute;
-          top: 3px;
-          right: 3px;
-          width: 20px;
-          height: 20px;
-          border-radius: 50%;
-          background: rgba(0,0,0,0.55);
-          color: #fff;
-          border: none;
-          cursor: pointer;
-          font-size: 11px;
-          line-height: 20px;
-          text-align: center;
-          padding: 0;
-          transition: background 0.15s;
-        }
-        .img-remove-btn:hover { background: #e53935; }
-        .img-progress-bar {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          height: 4px;
-          background: #0097A6;
-          transition: width 0.3s;
-        }
-        .upload-error {
-          color: #e53935;
-          font-size: 12px;
-          margin-top: 6px;
-        }
-        .upload-hint {
-          font-size: 11px;
-          color: #aaa;
-          margin-top: 6px;
-        }
-      `}} />
+    <div className="py-6 sm:py-8">
+      {/* Tiêu đề trang */}
+      <div className="mb-8 pb-5 border-b border-gray-200">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-2.5 mb-1.5">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
+                Đăng tin rao vặt
+              </h1>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-[#0097A6] border border-teal-200 uppercase tracking-wide">
+                Miễn phí
+              </span>
+            </div>
+            <p className="text-sm sm:text-base text-gray-600">
+              Vui lòng điền thông tin bên dưới và đọc kỹ hướng dẫn bên phải để tin đăng được duyệt nhanh nhất
+            </p>
+          </div>
+          <Link
+            href="/quy-dinh"
+            className="text-sm font-semibold text-[#0097A6] hover:underline flex items-center gap-1.5"
+            target="_blank"
+          >
+            <span>Quy chế kiểm duyệt</span>
+            <ChevronRight size={15} />
+          </Link>
+        </div>
+      </div>
+
       <main>
-        <div>
-          <aside className="col-md-3 col-sm-4 hidden-xs">
-            <h1>Đăng tin</h1>
-            <h2>mua hàng an toàn</h2>
-            <ul>
-              <li>KHÔNG trả tiền trước khi nhận hàng.</li>
-              <li>Kiểm tra hàng cẩn thận, đặc biệt với hàng đắt tiền.</li>
-              <li>Hẹn gặp ở nơi công cộng.</li>
-              <li>Nếu bạn mua hàng hiệu, hãy gặp mặt tại cửa hàng để nhờ xác minh, tránh mua phải hàng giả.</li>
-              <li>Tìm hiểu thêm về an toàn mua bán.</li>
-            </ul>
-            <a href="/quy-dinh" id="rules">Quy định tin đăng</a>
-          </aside>
+        {/* Bố cục 2 cột chuẩn: Cột 1 Form (8/12) & Cột 2 Ghi chú duyệt tin (4/12) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
 
-          <section className="col-md-9 col-sm-8 col-xs-12" style={{ paddingRight: '0px' }}>
-            <article className="step-content step-content1">
-              <form className="form-horizontal" onSubmit={handleSubmit(onSubmit)}>
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Danh mục *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <select className="form-control" {...register('categoryID')}>
-                      <option value="">Chọn danh mục</option>
-                      {displayCategories.map(cat => (
-                        <option
-                          key={cat._id}
-                          value={cat._id}
-                          style={{ fontWeight: cat.level === 1 ? 'bold' : 'normal' }}
+          {/* ════════ CỘT 1 (8/12): FORM ĐĂNG BÀI POST ════════ */}
+          <section className="md:col-span-8">
+            <form onSubmit={handleSubmit(onSubmit)}>
+
+              {/* KHỐI 1: THÔNG TIN CƠ BẢN */}
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>1</span>
+                    <h3 className={styles.sectionTitle}>Thông tin cơ bản</h3>
+                  </div>
+                  <span className={styles.sectionSubtitle}>Loại tin & Tiêu đề</span>
+                </div>
+
+                <div className={styles.sectionBody}>
+                  {/* Loại tin đăng (Pills selector) */}
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>
+                      <span>
+                        Loại tin đăng <span className={styles.labelRequired}>*</span>
+                      </span>
+                    </label>
+                    <div className={styles.postTypeGrid}>
+                      {[
+                        { value: '1', label: 'Cần bán' },
+                        { value: '2', label: 'Cần mua' },
+                        { value: '3', label: 'Cho thuê' },
+                        { value: '4', label: 'Cần thuê' },
+                      ].map((item) => {
+                        const isSelected = currentPostType === item.value;
+                        return (
+                          <label
+                            key={item.value}
+                            className={`${styles.postTypeBtn} ${isSelected ? styles.active : ''}`}
+                          >
+                            <input
+                              type="radio"
+                              value={item.value}
+                              className="sr-only"
+                              {...register('post_type')}
+                            />
+                            <span>{item.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Tiêu đề tin đăng */}
+                  <div className={styles.formGroup}>
+                    <div className={styles.formLabel}>
+                      <span>
+                        Tiêu đề tin đăng <span className={styles.labelRequired}>*</span>
+                      </span>
+                      <span className={styles.labelCounter}>
+                        {currentTitle.length}/100 ký tự (tối thiểu 10)
+                      </span>
+                    </div>
+                    <div className={styles.inputWrapper}>
+                      <input
+                        type="text"
+                        className={`${styles.formInput} ${errors.title ? styles.inputError : ''}`}
+                        placeholder="Ví dụ: Bán iPhone 13 Pro Max 128GB Xanh VN/A pin 88% fullbox..."
+                        {...register('title')}
+                      />
+                    </div>
+                    {errors.title && (
+                      <p className={styles.fieldError}>
+                        <AlertCircle size={15} />
+                        {errors.title.message}
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Danh mục & Khu vực (2 cột ngang hàng) */}
+                  <div className={styles.formGrid2}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>
+                          Danh mục sản phẩm <span className={styles.labelRequired}>*</span>
+                        </span>
+                      </label>
+                      <div className={styles.inputWrapper}>
+                        <select
+                          className={`${styles.formSelect} ${errors.categoryID ? styles.inputError : ''}`}
+                          {...register('categoryID')}
                         >
-                          {cat.level === 2 ? `\u00A0\u00A0\u00A0\u00A0${cat.name}` : cat.name}
-                        </option>
-                      ))}
-                    </select>
-                    {errors.categoryID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.categoryID.message}</p>}
+                          <option value="">-- Chọn danh mục --</option>
+                          {displayCategories.map((cat) => (
+                            <option
+                              key={cat._id}
+                              value={cat._id}
+                              style={{ fontWeight: cat.level === 1 ? 'bold' : 'normal' }}
+                            >
+                              {cat.level === 2 ? `\u00A0\u00A0\u00A0\u00A0${cat.name}` : cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      {errors.categoryID && (
+                        <p className={styles.fieldError}>
+                          <AlertCircle size={15} />
+                          {errors.categoryID.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>
+                          Khu vực (Tỉnh / TP) <span className={styles.labelRequired}>*</span>
+                        </span>
+                      </label>
+                      <div className={styles.inputWrapper}>
+                        <select
+                          className={`${styles.formSelect} ${errors.areaID ? styles.inputError : ''}`}
+                          {...register('areaID')}
+                        >
+                          <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                          {cities.map((city) => (
+                            <option key={city._id} value={city._id}>
+                              {city.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      {errors.areaID && (
+                        <p className={styles.fieldError}>
+                          <AlertCircle size={15} />
+                          {errors.areaID.message}
+                        </p>
+                      )}
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Loại tin</label>
-                  <div className="col-md-6 col-sm-7 col-xs-10">
-                    <label className="radio-inline">
-                      <input type="radio" id="post_type1" value="1" defaultChecked {...register('post_type')} /> Bán
-                    </label>
-                    <label className="radio-inline">
-                      <input type="radio" id="post_type2" value="2" {...register('post_type')} /> Mua
-                    </label>
-                    <label className="radio-inline">
-                      <input type="radio" id="post_type3" value="3" {...register('post_type')} /> Cho thuê
-                    </label>
-                    <label className="radio-inline">
-                      <input type="radio" id="post_type4" value="4" {...register('post_type')} /> Cần thuê
-                    </label>
+              {/* KHỐI 2: HÌNH ẢNH SẢN PHẨM */}
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>2</span>
+                    <h3 className={styles.sectionTitle}>Hình ảnh sản phẩm</h3>
                   </div>
+                  <span className={styles.sectionSubtitle}>
+                    {imagePreviews.length}/{MAX_IMAGES} ảnh
+                  </span>
                 </div>
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Ảnh</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-
+                <div className={styles.sectionBody}>
+                  <div className={styles.uploadSection}>
                     {/* Hidden file input */}
                     <input
                       ref={fileInputRef}
@@ -480,43 +478,137 @@ export default function CreatePostPage() {
                       onChange={handleFileSelect}
                     />
 
-                    {/* Preview grid */}
-                    {imagePreviews.length > 0 && (
-                      <div className="img-preview-grid">
-                        {imagePreviews.map((src, idx) => (
-                          <div key={idx} className="img-preview-wrap">
-                            <img src={src} alt={`preview-${idx}`} />
-                            {/* Upload progress bar */}
-                            <div
-                              className="img-progress-bar"
-                              style={{ width: `${uploadProgress[idx] ?? 0}%` }}
-                            />
-                            {/* Remove button */}
-                            <button
-                              type="button"
-                              className="img-remove-btn"
-                              onClick={() => removeImage(idx)}
-                              title="Xoá ảnh"
-                            >
-                              ✕
-                            </button>
+                    {/* Khi đã chọn ít nhất 1 ảnh */}
+                    {imagePreviews.length > 0 ? (
+                      <div>
+                        {/* Header quản lý ảnh */}
+                        <div className={styles.previewHeader}>
+                          <div className={styles.previewHeaderLeft}>
+                            <span className="text-sm">Ảnh đã chọn:</span>
+                            <span className={styles.previewCountBadge}>
+                              {imagePreviews.length}/{MAX_IMAGES}
+                            </span>
+                            <span className={styles.previewHintBadge}>
+                              <Star size={14} fill="#b45309" color="#b45309" />
+                              Ảnh đầu tiên là ảnh đại diện
+                            </span>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                          <button
+                            type="button"
+                            className={styles.clearAllBtn}
+                            onClick={clearAllImages}
+                            title="Xóa tất cả ảnh đã chọn"
+                          >
+                            <Trash2 size={14} />
+                            Xoá tất cả
+                          </button>
+                        </div>
 
-                    {/* Upload area — only show if under limit */}
-                    {imagePreviews.length < MAX_IMAGES && (
+                        {/* Grid preview danh sách ảnh */}
+                        <div className={styles.previewGrid}>
+                          {imagePreviews.map((src, idx) => (
+                            <div
+                              key={idx}
+                              className={`${styles.previewCard} ${idx === 0 ? styles.isCover : ''}`}
+                            >
+                              <img src={src} alt={`preview-${idx}`} className={styles.previewImage} />
+
+                              {/* Huy hiệu ảnh bìa */}
+                              {idx === 0 && (
+                                <div className={styles.coverBadge}>
+                                  <Star size={12} fill="#ffffff" color="#ffffff" />
+                                  <span>Ảnh chính</span>
+                                </div>
+                              )}
+
+                              {/* Lớp phủ tương tác khi hover */}
+                              <div className={styles.previewOverlay}>
+                                <div className={styles.overlayTop}>
+                                  <button
+                                    type="button"
+                                    className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                                    onClick={() => removeImage(idx)}
+                                    title="Xoá ảnh này"
+                                  >
+                                    <Trash2 size={14} />
+                                  </button>
+                                </div>
+                                <div className={styles.overlayBottom}>
+                                  {idx !== 0 ? (
+                                    <button
+                                      type="button"
+                                      className={styles.starBtn}
+                                      onClick={() => setAsCover(idx)}
+                                      title="Đặt ảnh này làm ảnh đại diện chính"
+                                    >
+                                      <Star size={13} />
+                                      <span>Làm ảnh chính</span>
+                                    </button>
+                                  ) : (
+                                    <span />
+                                  )}
+                                  <button
+                                    type="button"
+                                    className={styles.actionBtn}
+                                    onClick={() => setPreviewModalUrl(src)}
+                                    title="Xem kích thước lớn"
+                                  >
+                                    <Eye size={14} />
+                                  </button>
+                                </div>
+                              </div>
+
+                              {/* Thanh tiến trình upload */}
+                              {uploadProgress[idx] > 0 && uploadProgress[idx] < 100 && (
+                                <div className={styles.progressBarTrack}>
+                                  <div
+                                    className={styles.progressBarFill}
+                                    style={{ width: `${uploadProgress[idx]}%` }}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          ))}
+
+                          {/* Ô Thêm ảnh slot trong grid nếu chưa đạt giới hạn */}
+                          {imagePreviews.length < MAX_IMAGES && (
+                            <div
+                              className={styles.addSlot}
+                              onClick={() => fileInputRef.current?.click()}
+                              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                              onDragLeave={() => setIsDragging(false)}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                setIsDragging(false);
+                                if (fileInputRef.current) {
+                                  const dt = new DataTransfer();
+                                  Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+                                  fileInputRef.current.files = dt.files;
+                                  fileInputRef.current.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                              }}
+                              title="Nhấp hoặc kéo thả thêm ảnh"
+                            >
+                              <ImagePlus size={26} />
+                              <span className={styles.addSlotText}>Thêm ảnh</span>
+                              <span className={styles.addSlotCount}>
+                                (Còn {MAX_IMAGES - imagePreviews.length} ảnh)
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ) : (
+                      /* Dropzone lớn khi chưa có ảnh nào */
                       <div
-                        className="upload-area"
+                        className={`${styles.dropzoneContainer} ${isDragging ? styles.dragOver : ''}`}
                         onClick={() => fileInputRef.current?.click()}
-                        onDragOver={(e) => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }}
-                        onDragLeave={(e) => e.currentTarget.classList.remove('drag-over')}
+                        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                        onDragLeave={() => setIsDragging(false)}
                         onDrop={(e) => {
                           e.preventDefault();
-                          e.currentTarget.classList.remove('drag-over');
+                          setIsDragging(false);
                           if (fileInputRef.current) {
-                            // Trigger synthetic change with dropped files
                             const dt = new DataTransfer();
                             Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
                             fileInputRef.current.files = dt.files;
@@ -524,155 +616,449 @@ export default function CreatePostPage() {
                           }
                         }}
                       >
-                        <i className="fa fa-cloud-upload" />
-                        <p>
-                          <strong>Nhấp để chọn ảnh</strong> hoặc kéo thả vào đây
+                        <div className={styles.dropzoneIconCircle}>
+                          <UploadCloud size={34} />
+                        </div>
+                        <p className={styles.dropzoneTitle}>
+                          Kéo thả hình ảnh vào đây hoặc <span className={styles.dropzoneHighlight}>chọn từ thiết bị</span>
                         </p>
-                        <p>{imagePreviews.length}/{MAX_IMAGES} ảnh đã chọn</p>
+                        <p className={styles.dropzoneSubtitle}>
+                          Chấp nhận JPG, PNG, WEBP, GIF · Tối đa {MAX_FILE_SIZE_MB}MB mỗi ảnh
+                        </p>
+                        <div className={styles.dropzoneBadge}>
+                          <span>Tối đa {MAX_IMAGES} hình ảnh</span>
+                        </div>
                       </div>
                     )}
 
-                    {uploadError && <p className="upload-error">{uploadError}</p>}
-                    <p className="upload-hint">Chấp nhận JPG, PNG, WEBP, GIF · Tối đa {MAX_FILE_SIZE_MB}MB/ảnh · Tối đa {MAX_IMAGES} ảnh</p>
+                    {/* Hiển thị lỗi nếu có */}
+                    {uploadError && (
+                      <div className={styles.errorCard}>
+                        <AlertCircle size={18} />
+                        <span className="text-sm">{uploadError}</span>
+                      </div>
+                    )}
+
+                    {/* Mẹo đăng ảnh đẹp */}
+                    <div className={styles.tipCard}>
+                      <Sparkles size={18} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
+                      <span className="text-sm">
+                        <strong>Mẹo:</strong> Tin đăng có từ 2–3 hình chụp thực tế góc cạnh rõ nét sẽ nhận được nhiều liên hệ gấp đôi!
+                      </span>
+                    </div>
                   </div>
                 </div>
+              </div>
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Khu vực *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <select className="form-control" {...register('areaID')}>
-                      <option value="">Chọn khu vực</option>
-                      {cities.map(city => (
-                        <option key={city._id} value={city._id}>{city.name}</option>
-                      ))}
-                    </select>
-                    {errors.areaID && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.areaID.message}</p>}
+              {/* KHỐI 3: GIÁ BÁN & MÔ TẢ CHI TIẾT */}
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>3</span>
+                    <h3 className={styles.sectionTitle}>Giá bán & Chi tiết</h3>
                   </div>
+                  <span className={styles.sectionSubtitle}>Giá & Mô tả</span>
                 </div>
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Tiêu đề *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <input type="text" className="form-control" {...register('title')} />
-                    {errors.title && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.title.message}</p>}
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Giá *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <input type="text" className="form-control" {...register('price')} placeholder="0" />
-                    {errors.price && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.price.message}</p>}
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Nội dung *</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <textarea rows={6} className="form-control" {...register('content')} />
-                    {errors.content && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.content.message}</p>}
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label">Địa chỉ</label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <input type="text" className="form-control" placeholder="Số nhà, đường, phường/xã..." {...register('address')} />
-                    {errors.address && <p className="text-danger" style={{ fontSize: '12px', marginTop: '5px' }}>{errors.address.message}</p>}
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Bạn là?</label>
-                  <div className="col-md-6 col-sm-7 col-xs-10">
-                    <label className="radio-inline">
-                      <input type="radio" id="user_type1" value="1" defaultChecked {...register('user_type')} /> Cá nhân
-                    </label>
-                    <label className="radio-inline">
-                      <input type="radio" id="user_type2" value="2" {...register('user_type')} /> Công ty
-                    </label>
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Họ tên</label>
-                  <div className="col-md-6 col-sm-7 col-xs-10">
-                    {/* Pre-filled with logged-in user's name; empty if not logged in */}
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="user_name"
-                      placeholder="Họ và tên"
-                      {...register('user_name')}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Email</label>
-                  <div className="col-md-6 col-sm-7 col-xs-10">
-                    {/* Pre-filled with logged-in user's email; empty if not logged in */}
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="user_email"
-                      placeholder="Email"
-                      {...register('user_email')}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-2 control-label">Điện thoại</label>
-                  <div className="col-md-6 col-sm-7 col-xs-10">
-                    {/* Pre-filled with logged-in user's phone; empty if not logged in */}
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="user_phone"
-                      placeholder="Số điện thoại"
-                      {...register('user_phone')}
-                    />
-                  </div>
-                </div>
-
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label"></label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <div className="checkbox">
-                      <label>
-                        <input
-                          type="checkbox"
-                          id="terms-checkbox"
-                          {...register('terms')}
-                        />
-                        {' '}Tôi chấp nhận các{' '}
-                        <a href="/quy-dinh" target="_blank" style={{ color: '#0097A6' }}>quy định đăng tin</a>.
+                <div className={styles.sectionBody}>
+                  {/* Grid: Giá bán & Địa chỉ */}
+                  <div className={styles.formGrid2}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>
+                          Giá bán (VNĐ) <span className={styles.labelRequired}>*</span>
+                        </span>
                       </label>
-                      {errors.terms && (
-                        <p style={{ color: '#e53935', fontSize: '12px', marginTop: '4px' }}>
-                          {errors.terms.message as string}
+                      <div className={styles.inputWrapper}>
+                        <input
+                          type="text"
+                          className={`${styles.formInput} ${styles.hasUnitRight} ${
+                            errors.price ? styles.inputError : ''
+                          }`}
+                          placeholder="Ví dụ: 2500000"
+                          {...register('price')}
+                        />
+                        <div className={styles.unitBadge}>VNĐ</div>
+                      </div>
+                      {formattedPricePreview && (
+                        <div className={styles.pricePreview}>
+                          <span>Thành tiền:</span>
+                          <span>{formattedPricePreview}</span>
+                        </div>
+                      )}
+                      {errors.price && (
+                        <p className={styles.fieldError}>
+                          <AlertCircle size={15} />
+                          {errors.price.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>Địa chỉ chi tiết</span>
+                      </label>
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <MapPin size={19} />
+                        </div>
+                        <input
+                          type="text"
+                          className={`${styles.formInput} ${styles.hasIconLeft} ${
+                            errors.address ? styles.inputError : ''
+                          }`}
+                          placeholder="Số nhà, đường, phường/xã..."
+                          {...register('address')}
+                        />
+                      </div>
+                      {errors.address && (
+                        <p className={styles.fieldError}>
+                          <AlertCircle size={15} />
+                          {errors.address.message}
                         </p>
                       )}
                     </div>
                   </div>
-                </div>
 
-                <div className="form-group">
-                  <label className="col-md-2 col-sm-3 col-xs-3 control-label"></label>
-                  <div className="col-md-6 col-sm-7 col-xs-6">
-                    <button type="submit" className="btn-next" disabled={isLoading}>
-                      {isLoading ? 'Đang xử lý...' : 'Đăng tin'}
-                    </button>
+                  {/* Nội dung mô tả */}
+                  <div className={styles.formGroup}>
+                    <div className={styles.formLabel}>
+                      <span>
+                        Nội dung mô tả sản phẩm <span className={styles.labelRequired}>*</span>
+                      </span>
+                      <span className={styles.labelCounter}>
+                        {currentContent.length} ký tự (tối thiểu 20)
+                      </span>
+                    </div>
+                    <textarea
+                      rows={6}
+                      className={`${styles.formTextarea} ${
+                        errors.content ? styles.inputError : ''
+                      }`}
+                      placeholder="Mô tả cụ thể về tình trạng máy, xuất xứ, phụ kiện đi kèm, chế độ bảo hành (nếu có), thời gian và địa điểm xem hàng thuận tiện..."
+                      {...register('content')}
+                    />
+                    {errors.content && (
+                      <p className={styles.fieldError}>
+                        <AlertCircle size={15} />
+                        {errors.content.message}
+                      </p>
+                    )}
                   </div>
                 </div>
-              </form>
-            </article>
-            <div className="clearfix"></div>
+              </div>
+
+              {/* KHỐI 4: THÔNG TIN NGƯỜI BÁN */}
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>4</span>
+                    <h3 className={styles.sectionTitle}>Thông tin liên hệ</h3>
+                  </div>
+                  <span className={styles.sectionSubtitle}>Người đăng tin</span>
+                </div>
+
+                <div className={styles.sectionBody}>
+                  {/* Bạn là? */}
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>
+                      <span>Bạn là?</span>
+                    </label>
+                    <div className={styles.userTypeGrid}>
+                      <label
+                        className={`${styles.userTypeCard} ${
+                          currentUserType === '1' ? styles.active : ''
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          value="1"
+                          className="sr-only"
+                          {...register('user_type')}
+                        />
+                        <div className={styles.userTypeIconBox}>
+                          <User size={20} />
+                        </div>
+                        <span className={styles.userTypeText}>Cá nhân</span>
+                      </label>
+
+                      <label
+                        className={`${styles.userTypeCard} ${
+                          currentUserType === '2' ? styles.active : ''
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          value="2"
+                          className="sr-only"
+                          {...register('user_type')}
+                        />
+                        <div className={styles.userTypeIconBox}>
+                          <Building2 size={20} />
+                        </div>
+                        <span className={styles.userTypeText}>Doanh nghiệp</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* 3 cột Họ tên, Số điện thoại, Email */}
+                  <div className={styles.formGrid3}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="user_name">
+                        <span>Họ và tên</span>
+                      </label>
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <User size={19} />
+                        </div>
+                        <input
+                          type="text"
+                          className={`${styles.formInput} ${styles.hasIconLeft}`}
+                          id="user_name"
+                          placeholder="Họ và tên của bạn"
+                          {...register('user_name')}
+                        />
+                      </div>
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="user_phone">
+                        <span>Số điện thoại</span>
+                      </label>
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <Phone size={19} />
+                        </div>
+                        <input
+                          type="text"
+                          className={`${styles.formInput} ${styles.hasIconLeft}`}
+                          id="user_phone"
+                          placeholder="Số điện thoại liên hệ"
+                          {...register('user_phone')}
+                        />
+                      </div>
+                    </div>
+
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="user_email">
+                        <span>Email</span>
+                      </label>
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <Mail size={19} />
+                        </div>
+                        <input
+                          type="text"
+                          className={`${styles.formInput} ${styles.hasIconLeft}`}
+                          id="user_email"
+                          placeholder="Địa chỉ email"
+                          {...register('user_email')}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* KHỐI 5: XÁC NHẬN & NÚT ĐĂNG TIN */}
+              <div className={styles.submitSection}>
+                <div className={styles.termsContainer}>
+                  <label className={styles.termsLabel}>
+                    <input
+                      type="checkbox"
+                      id="terms-checkbox"
+                      className={styles.termsCheckbox}
+                      {...register('terms')}
+                    />
+                    <span>
+                      Tôi xác nhận thông tin cung cấp là chính xác và đồng ý với các{' '}
+                      <Link
+                        href="/quy-dinh"
+                        target="_blank"
+                        className={styles.termsLink}
+                      >
+                        quy định đăng tin
+                      </Link>{' '}
+                      của Chợ Nhanh 24h.
+                    </span>
+                  </label>
+                  {errors.terms && (
+                    <p className={styles.fieldError}>
+                      <AlertCircle size={15} />
+                      {errors.terms.message as string}
+                    </p>
+                  )}
+                </div>
+
+                <div className={styles.submitBar}>
+                  <div className={styles.submitHint}>
+                    Tin đăng sẽ được duyệt và hiển thị công khai ngay sau khi gửi thành công.
+                  </div>
+                  <button
+                    type="submit"
+                    className={styles.submitBtn}
+                    disabled={isLoading}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin" />
+                        <span>Đang xử lý...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5" />
+                        <span>Đăng tin ngay</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            </form>
           </section>
-          <div className="clearfix"></div>
+
+          {/* ════════ CỘT 2 (4/12): GHI CHÚ ĐĂNG BÀI SAO CHO HỢP LỆ ════════ */}
+          <aside className={`md:col-span-4 md:sticky md:top-4 ${styles.sidebarAside}`}>
+
+            {/* THẺ 1: TIÊU CHUẨN DUYỆT TIN HỢP LỆ */}
+            <div className={styles.rulesCard}>
+              <div className={styles.rulesCardHeader}>
+                <div className={styles.rulesCardHeaderIcon}>
+                  <CheckCircle2 size={24} color="#ffffff" />
+                </div>
+                <div>
+                  <h3 className={styles.rulesCardHeaderTitle}>Quy định tin đăng hợp lệ</h3>
+                  <p className={styles.rulesCardHeaderSubtitle}>Áp dụng cho mọi tin đăng trên Chợ Nhanh</p>
+                </div>
+              </div>
+
+              <div className={styles.rulesCardBody}>
+                <div className={styles.ruleItem}>
+                  <div className={styles.ruleItemBadge}>1</div>
+                  <div className={styles.ruleItemContent}>
+                    <strong className={styles.ruleItemTitle}>Tiêu đề rõ ràng:</strong>
+                    <p className={styles.ruleItemDesc}>
+                      Tối thiểu 10 ký tự, nêu rõ tên mặt hàng, model/hãng và tình trạng. Không viết HOA toàn bộ hoặc chèn SĐT vào tiêu đề.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.ruleItem}>
+                  <div className={styles.ruleItemBadge}>2</div>
+                  <div className={styles.ruleItemContent}>
+                    <strong className={styles.ruleItemTitle}>Hình ảnh thật & rõ nét:</strong>
+                    <p className={styles.ruleItemDesc}>
+                      Đăng ảnh tự chụp thực tế của sản phẩm. Không lấy ảnh minh họa mờ trên mạng, ảnh có chèn watermark hoặc logo quảng cáo khác.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.ruleItem}>
+                  <div className={styles.ruleItemBadge}>3</div>
+                  <div className={styles.ruleItemContent}>
+                    <strong className={styles.ruleItemTitle}>Giá bán minh bạch:</strong>
+                    <p className={styles.ruleItemDesc}>
+                      Nhập giá VNĐ thực tế bạn muốn bán. Không để giá ảo (1đ, 999k, 0đ) để câu view nếu không phải hàng tặng miễn phí.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.ruleItem}>
+                  <div className={styles.ruleItemBadge}>4</div>
+                  <div className={styles.ruleItemContent}>
+                    <strong className={styles.ruleItemTitle}>Mô tả đầy đủ & trung thực:</strong>
+                    <p className={styles.ruleItemDesc}>
+                      Tối thiểu 20 ký tự. Nêu rõ xuất xứ, thời gian sử dụng, phụ kiện đi kèm và các khuyết điểm/trầy xước nếu có.
+                    </p>
+                  </div>
+                </div>
+
+                <div className={styles.ruleItem}>
+                  <div className={styles.ruleItemBadge}>5</div>
+                  <div className={styles.ruleItemContent}>
+                    <strong className={styles.ruleItemTitle}>Đúng danh mục & khu vực:</strong>
+                    <p className={styles.ruleItemDesc}>
+                      Chọn chính xác chuyên mục để người mua dễ tìm thấy và tăng khả năng bán thành công.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* THẺ 2: CÁC NỘI DUNG BỊ NGHIÊM CẤM */}
+            <div className={styles.warningCard}>
+              <div className={styles.warningCardTitle}>
+                <AlertTriangle size={22} color="#dc2626" />
+                <span>Nội dung nghiêm cấm đăng tải</span>
+              </div>
+              <ul className={styles.warningCardList}>
+                <li>Hàng giả, hàng nhái nhãn hiệu, không rõ xuất xứ.</li>
+                <li>Vũ khí, chất cháy nổ, chất kích thích, động vật quý hiếm.</li>
+                <li>Đăng lặp lại nhiều tin cùng một sản phẩm (Spam).</li>
+                <li>Nội dung sai sự thật, xúc phạm hoặc vi phạm pháp luật.</li>
+              </ul>
+            </div>
+
+            {/* THẺ 3: MẸO BÁN HÀNG NHANH */}
+            <div className={styles.tipsCard}>
+              <div className={styles.tipsCardTitle}>
+                <Sparkles size={22} color="#d97706" />
+                <span>Mẹo để chốt đơn nhanh hơn</span>
+              </div>
+              <p className={styles.tipsCardDesc}>
+                Tin đăng có từ <strong>3 ảnh chụp thực tế</strong> và mô tả trung thực, rõ ràng sẽ tăng <strong>gấp 3 lần</strong> mức độ tin tưởng và tỷ lệ người mua liên hệ chốt đơn!
+              </p>
+            </div>
+
+            {/* THẺ 4: AN TOÀN KHI GIAO DỊCH */}
+            <div className={styles.safetyCard}>
+              <div className={styles.safetyCardTitle}>
+                <ShieldCheck size={22} color="#0097a6" />
+                <span>Cẩm nang mua bán an toàn</span>
+              </div>
+              <p className={styles.safetyCardDesc}>
+                <strong>KHÔNG</strong> chuyển tiền cọc hoặc thanh toán trước cho người lạ. Luôn kiểm tra hàng cẩn thận tại nơi công cộng trước khi hoàn tất giao dịch.
+              </p>
+              <div className={styles.safetyCardFooter}>
+                <Link
+                  href="/quy-dinh"
+                  className={styles.safetyCardLink}
+                >
+                  <span>Xem chi tiết quy chế hoạt động</span>
+                  <ChevronRight size={17} />
+                </Link>
+              </div>
+            </div>
+
+          </aside>
         </div>
       </main>
-    </>
+
+      {/* Lightbox Modal xem trước ảnh kích thước lớn */}
+      {previewModalUrl && (
+        <div
+          className={styles.lightboxBackdrop}
+          onClick={() => setPreviewModalUrl(null)}
+        >
+          <div
+            className={styles.lightboxContent}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className={styles.lightboxCloseBtn}
+              onClick={() => setPreviewModalUrl(null)}
+              title="Đóng (ESC)"
+            >
+              <X size={20} />
+            </button>
+            <img
+              src={previewModalUrl}
+              alt="Xem trước ảnh"
+              className={styles.lightboxImage}
+            />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,111 @@
+/* ─── Sell Rules Page ────────────────────────────────────────────────────────── */
+
+.contentHead {
+  padding: 50px 30px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  border-radius: 12px;
+  margin: 20px 0;
+  box-shadow: 0 4px 15px rgba(245, 158, 11, 0.2);
+}
+
+.contentHead h1 {
+  color: white;
+  font-size: 30px;
+  line-height: 36px;
+  margin: 0 0 10px 0;
+  font-weight: bold;
+}
+
+.contentHead p {
+  color: white;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 22px;
+  margin: 0;
+}
+
+.contentBody {
+  margin: 0 auto;
+  padding: 40px;
+  max-width: 900px;
+}
+
+.contentBody h3 {
+  color: #f2a900;
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 30px;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #f2a900;
+  padding-bottom: 5px;
+}
+
+.contentBody h4 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-top: 20px;
+  margin-bottom: 10px;
+  color: #333;
+}
+
+.contentBody p {
+  color: var(--color-text-primary);
+  font-size: 15px;
+  line-height: 24px;
+  margin-bottom: 15px;
+}
+
+.contentBody ul {
+  padding-left: 20px;
+  margin-bottom: 20px;
+  list-style-type: disc;
+}
+
+.contentBody ul li {
+  color: var(--color-text-primary);
+  font-size: 15px;
+  line-height: 24px;
+  margin-bottom: 8px;
+}
+
+.contentFooter {
+  margin: 0 auto;
+  padding: 40px;
+}
+
+.gotocontact {
+  text-align: center;
+}
+
+.gotocontact h3 {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.btnContact {
+  display: inline-block;
+  padding: 12px 30px;
+  background-color: var(--color-brand-teal);
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  border-radius: 5px;
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.btnContact:hover {
+  background-color: var(--color-brand-teal-dark);
+  text-decoration: none;
+  color: white;
+}
+
+@media screen and (max-width: 768px) {
+  .contentBody,
+  .gotocontact {
+    width: 100%;
+    padding: 20px 15px;
+  }
+}

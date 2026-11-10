@@ -26,14 +26,13 @@ interface HotCategory {
   label: string;
   secondaryIcon?: string;
   secondaryIconStyle?: React.CSSProperties;
-  colClass: string;
 }
 
 const HOT_CATEGORIES_TOP: HotCategory[] = [
-  { href: '/mua-ban/toan-quoc/o-to',          icon: 'fa fa-car',        label: 'Ô tô',         colClass: 'col-md-3 col-sm-6 col-xs-6' },
-  { href: '/mua-ban/toan-quoc/xe-may',         icon: 'fa fa-motorcycle', label: 'Xe máy',       colClass: 'col-md-3 col-sm-6 col-xs-6' },
-  { href: '/mua-ban/toan-quoc/bat-dong-san',   icon: 'fa fa-home',       label: 'Bất động sản', colClass: 'col-md-3 col-sm-6 col-xs-6' },
-  { href: '/mua-ban/toan-quoc/do-gia-dung',    icon: 'fa fa-television', label: 'Đồ gia dụng',  colClass: 'col-md-3 col-sm-6 col-xs-6' },
+  { href: '/mua-ban/toan-quoc/o-to',          icon: 'fa fa-car',        label: 'Ô tô' },
+  { href: '/mua-ban/toan-quoc/xe-may',         icon: 'fa fa-motorcycle', label: 'Xe máy' },
+  { href: '/mua-ban/toan-quoc/bat-dong-san',   icon: 'fa fa-home',       label: 'Bất động sản' },
+  { href: '/mua-ban/toan-quoc/do-gia-dung',    icon: 'fa fa-television', label: 'Đồ gia dụng' },
 ];
 
 const HOT_CATEGORIES_LIST: HotCategory[] = [
@@ -43,27 +42,25 @@ const HOT_CATEGORIES_LIST: HotCategory[] = [
     secondaryIcon: 'fa fa-motorcycle',
     secondaryIconStyle: { fontSize: '40px', marginLeft: '-5px' },
     label: 'Xe cộ',
-    colClass: 'col-md-4 col-sm-6 col-xs-12',
   },
-  { href: '/mua-ban/toan-quoc/thoi-trang',          icon: 'fa fa-female',        label: 'Thời trang',            colClass: 'col-md-4 col-sm-6 col-xs-12' },
-  { href: '/mua-ban/toan-quoc/dich-vu',             icon: 'fa fa-suitcase',      label: 'Dịch vụ',               colClass: 'col-md-4 col-sm-6 col-xs-12' },
+  { href: '/mua-ban/toan-quoc/thoi-trang',          icon: 'fa fa-female',        label: 'Thời trang' },
+  { href: '/mua-ban/toan-quoc/dich-vu',             icon: 'fa fa-suitcase',      label: 'Dịch vụ' },
   {
     href: '/mua-ban/toan-quoc/do-dien-tu',
     icon: 'fa fa-desktop',
     secondaryIcon: 'fa fa-mobile',
     secondaryIconStyle: { fontSize: '40px', marginLeft: '-5px' },
     label: 'Đồ điện tử',
-    colClass: 'col-md-4 col-sm-6 col-xs-12',
   },
-  { href: '/mua-ban/toan-quoc/the-thao-giai-tri',   icon: 'fa fa-futbol-o',      label: 'Thể thao & giải trí',   colClass: 'col-md-4 col-sm-6 col-xs-12' },
-  { href: '/mua-ban/toan-quoc/viec-lam-tuyen-dung', icon: 'fa fa-graduation-cap',label: 'Tuyển dụng & việc làm', colClass: 'col-md-4 col-sm-6 col-xs-12' },
+  { href: '/mua-ban/toan-quoc/the-thao-giai-tri',   icon: 'fa fa-futbol-o',      label: 'Thể thao & giải trí' },
+  { href: '/mua-ban/toan-quoc/viec-lam-tuyen-dung', icon: 'fa fa-graduation-cap',label: 'Tuyển dụng & việc làm' },
 ];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function HotCategoryItem({ item }: { item: HotCategory }) {
   return (
-    <Link href={item.href} className={`cat-hot-item ${item.colClass}`}>
+    <Link href={item.href} className="cat-hot-item">
       <div>
         <div className="cat-icon">
           <i className={item.icon} />
@@ -126,34 +123,32 @@ export default async function HomePage() {
         />
       </div>
 
-      <div id="content">
+      <div id="content" className={styles.mainContentGrid}>
         {/* ── LEFT col: hot categories (Server Component) ────────────── */}
-        <div
-          id="category-hot"
-          className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}
-        >
+        <div id="category-hot" className={styles.section}>
           <div id="category-hot-top">
             <h4 className={`text-center ${styles.sectionTitle}`}>
               <i className="fa fa-star" /> Các mục được tìm kiếm hàng đầu!
             </h4>
 
-            {HOT_CATEGORIES_TOP.map((item) => (
-              <HotCategoryItem key={item.href} item={item} />
-            ))}
-
-            <div className="clearfix" />
+            <div className={styles.hotCategoryTopGrid}>
+              {HOT_CATEGORIES_TOP.map((item) => (
+                <HotCategoryItem key={item.href} item={item} />
+              ))}
+            </div>
           </div>
 
           <div id="category-hot-list">
-            {HOT_CATEGORIES_LIST.map((item) => (
-              <HotCategoryItem key={item.href} item={item} />
-            ))}
-            <div className="clearfix" />
+            <div className={styles.hotCategoryListGrid}>
+              {HOT_CATEGORIES_LIST.map((item) => (
+                <HotCategoryItem key={item.href} item={item} />
+              ))}
+            </div>
           </div>
         </div>
 
-        {/* ── RIGHT col: area buttons (Render thẳng trên Server, bỏ 'use client') */}
-        <div id="area" className={`col-md-6 col-sm-6 col-xs-12 ${styles.section}`}>
+        {/* ── RIGHT col: area buttons (Render thẳng trên Server) */}
+        <div id="area" className={styles.section}>
           <div className={styles.areaList}>
             <Link className={styles.btn1} href="/mua-ban/toan-quoc">
               <div className={styles.line1} /><div className={styles.line2} />
@@ -168,26 +163,23 @@ export default async function HomePage() {
                 <p>{a.name}</p>
               </Link>
             ))}
-            <div className="clearfix" />
           </div>
         </div>
+      </div>
 
-        <div className="clearfix" />
-
-        {/* ── Banner ───────────────────────────────────────────────────────── */}
-        <div id="banner" className={`col-md-12 col-sm-12 col-xs-12 text-center ${styles.bannerWrapper}`}>
-          <Link href="/dang-ky">
-            <Image
-              src="/images/banner_homepage.gif"
-              alt="Đăng ký ngay"
-              width={1200}
-              height={200}
-              className={styles.bannerImage}
-              priority
-              unoptimized
-            />
-          </Link>
-        </div>
+      {/* ── Banner ───────────────────────────────────────────────────────── */}
+      <div id="banner" className={`text-center ${styles.bannerWrapper}`}>
+        <Link href="/dang-ky">
+          <Image
+            src="/images/banner_homepage.gif"
+            alt="Đăng ký ngay"
+            width={1200}
+            height={200}
+            className={styles.bannerImage}
+            priority
+            unoptimized
+          />
+        </Link>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 /* ─── Header Layout ─────────────────────────────────────────────────────────── */
 
 .header {
-  /* inherits container class from Bootstrap */
+  background-color: #fff;
 }
 
 .topMenu {
@@ -21,11 +21,20 @@
   display: inline-block;
 }
 
+.topMenuList li:not(:last-child) {
+  border-right: 1px solid #ccc;
+}
+
 .topMenuList li a {
   display: block;
   padding: 8px 12px;
   color: inherit;
   font-size: 13px;
+  transition: color 0.15s ease;
+}
+
+.topMenuList li a:hover {
+  color: var(--color-brand-red);
 }
 
 /* ─── Main header bar (#quan-bar) ───────────────────────────────────────────── */
@@ -34,7 +43,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 0;
+  background-color: var(--color-brand-red);
+  min-height: 80px;
+  padding: 0 20px;
 }
 
 /* ─── Logo ───────────────────────────────────────────────────────────────────── */

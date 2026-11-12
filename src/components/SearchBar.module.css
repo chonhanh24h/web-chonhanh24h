@@ -2,12 +2,12 @@
 
 .searchForm {
   display: grid;
-  grid-template-columns: minmax(140px, auto) 1.5fr 1fr 1fr 50px;
+  grid-template-columns: minmax(130px, auto) 1.5fr 1fr 1fr 50px;
   align-items: center;
   gap: 10px;
   background-color: #fff;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1px solid #e2e8f0;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
@@ -17,17 +17,35 @@
 }
 
 @media (max-width: 992px) {
-  .searchForm {
-    grid-template-columns: 1fr 1fr 50px;
+  .searchForm,
+  .searchFormNoTitle {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
   .searchTitle {
+    grid-column: 1 / -1;
+    height: auto !important;
+    padding-bottom: 4px;
+  }
+  .formGroupInput {
+    grid-column: 1 / -1;
+  }
+  .formGroupButton {
     grid-column: 1 / -1;
   }
 }
 
 @media (max-width: 600px) {
-  .searchForm {
+  .searchForm,
+  .searchFormNoTitle {
     grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 8px;
+  }
+  .searchTitle {
+    font-size: 1.5rem;
+    height: auto !important;
+    padding-bottom: 2px;
   }
 }
 
@@ -37,57 +55,121 @@
   margin: 0;
   padding: 0 8px;
   text-align: center;
-  font-size: 1.15rem;
+  font-size: 1.75rem;
   font-weight: 700;
   color: var(--color-brand-red);
   white-space: nowrap;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-/* ─── Form controls ──────────────────────────────────────────────────────────── */
+/* ─── Form groups ────────────────────────────────────────────────────────────── */
 
 .formGroup {
-  margin: 0;
-  width: 100%;
-}
-
-.formControl {
+  margin: 0 !important;
+  padding: 0 !important;
   width: 100%;
   height: 50px;
-  border-radius: 8px !important;
-  border: 1px solid #cbd5e1 !important;
-  padding: 0 12px;
-  font-size: 14px;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  display: flex;
+  align-items: center;
 }
 
-.formControl:focus {
+.formGroupInput {
+  /* Targeted class for input container on responsive grids */
+}
+
+.formGroupButton {
+  /* Targeted class for button container on responsive grids */
+}
+
+/* ─── Form controls (Input & Select) ─────────────────────────────────────────── */
+
+.formControl,
+.formInput,
+.formSelect {
+  width: 100% !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  font-size: 14px !important;
+  line-height: normal !important;
+  color: #1e293b !important;
+  background-color: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 8px !important;
+  outline: none !important;
+  box-shadow: none !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.formControl:hover,
+.formInput:hover,
+.formSelect:hover {
+  border-color: #94a3b8 !important;
+}
+
+.formControl:focus,
+.formInput:focus,
+.formSelect:focus {
   border-color: var(--color-brand-teal) !important;
   box-shadow: 0 0 0 3px rgba(0, 151, 166, 0.15) !important;
+}
+
+.formInput::placeholder {
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+/* ─── Select dropdown custom chevron ─────────────────────────────────────────── */
+
+.formSelect {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  padding-right: 36px !important;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
 }
 
 /* ─── Submit button ──────────────────────────────────────────────────────────── */
 
 .submitBtn {
-  width: 100%;
-  height: 50px;
-  background: var(--color-brand-teal);
-  color: #fff;
-  font-size: 18px;
+  width: 100% !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  max-height: 50px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--color-brand-teal) !important;
+  color: #ffffff !important;
+  font-size: 18px !important;
   font-weight: bold;
-  border: none;
-  border-radius: 8px;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   transition: all 0.2s ease;
   box-shadow: 0 2px 6px rgba(0, 151, 166, 0.25);
 }
 
 .submitBtn:hover {
-  background: var(--color-brand-teal-dark);
+  background: var(--color-brand-teal-dark) !important;
   transform: translateY(-1px);
   box-shadow: 0 4px 10px rgba(0, 151, 166, 0.35);
+}
+
+.submitBtn:active {
+  transform: translateY(0);
 }
 
 /* ─── Category option indentation ───────────────────────────────────────────── */

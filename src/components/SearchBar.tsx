@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Search } from 'lucide-react';
 import styles from './SearchBar.module.css';
 
 interface Option {
@@ -29,8 +31,6 @@ interface SearchBarProps {
   /** Value for the default "Danh mục" option */
   categoryDefaultValue?: string;
 }
-
-import { useRouter } from 'next/navigation';
 
 export default function SearchBar({
   categories,
@@ -102,10 +102,10 @@ export default function SearchBar({
           Bạn cần tìm?
         </h3>
       )}
-      <div className={styles.formGroup}>
+      <div className={`${styles.formGroup} ${styles.formGroupInput}`}>
         <input
           type="text"
-          className={`form-control ${styles.formControl}`}
+          className={styles.formInput}
           placeholder={queryPlaceholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -113,7 +113,7 @@ export default function SearchBar({
       </div>
       <div className={styles.formGroup}>
         <select
-          className={`form-control ${styles.formControl}`}
+          className={styles.formSelect}
           value={category}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setCategory(e.target.value)}
         >
@@ -131,7 +131,7 @@ export default function SearchBar({
       </div>
       <div className={styles.formGroup}>
         <select
-          className={`form-control ${styles.formControl}`}
+          className={styles.formSelect}
           value={location}
           onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLocation(e.target.value)}
         >
@@ -143,12 +143,14 @@ export default function SearchBar({
           ))}
         </select>
       </div>
-      <div className={styles.formGroup}>
+      <div className={`${styles.formGroup} ${styles.formGroupButton}`}>
         <button
           type="submit"
           className={styles.submitBtn}
+          title="Tìm kiếm"
+          aria-label="Tìm kiếm"
         >
-          <i className="glyphicon glyphicon-search"></i>
+          <Search size={20} strokeWidth={2.5} />
         </button>
       </div>
     </form>

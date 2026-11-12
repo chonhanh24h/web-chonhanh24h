@@ -10,6 +10,7 @@ import {
   UploadCloud,
   ImagePlus,
   Trash2,
+  Star,
   Eye,
   X,
   AlertCircle,
@@ -57,7 +58,7 @@ export default function EditPostPage() {
   const [categories, setCategories] = useState<any[]>([]);
   const [cities, setCities] = useState<any[]>([]);
 
-  // Sort categories hierarchically
+  // Sort categories hierarchically (level 1 parents, then level 2 children indented)
   const displayCategories = React.useMemo(() => {
     if (categories.length > 0 && categories[0].level !== undefined) {
       const level1 = categories.filter((c) => c.level === 1);
@@ -92,23 +93,6 @@ export default function EditPostPage() {
   const MAX_FILE_SIZE_MB = 10;
   const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
-  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<PostFormWithTerms>({
-    resolver: zodResolver(postSchemaWithTerms),
-  });
-
-  const currentPostType = watch('post_type');
-  const currentUserType = watch('user_type');
-  const currentTitle = watch('title') || '';
-  const currentContent = watch('content') || '';
-  const currentPrice = watch('price') || '';
-
-  const formattedPricePreview = React.useMemo(() => {
-    if (!currentPrice) return null;
-    const num = parseInt(currentPrice.replace(/\D/g, ''), 10);
-    if (isNaN(num) || num <= 0) return null;
-    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num);
-  }, [currentPrice]);
-
   // ESC to close image lightbox
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -121,7 +105,7 @@ export default function EditPostPage() {
   useEffect(() => {
     if (authLoading) return;
     if (!user) {
-      router.push(`/dang-nhap?redirect=/chinh-sua-tin-dang/${params.id}`);
+      router.push(`/dang-nhap?redirect=/post/${params.id}`);
       return;
     }
 
@@ -167,7 +151,24 @@ export default function EditPostPage() {
     if (params.id) {
       fetchData();
     }
-  }, [user, authLoading, router, params.id, reset]);
+  }, [user, authLoading, router, params.id]);
+
+  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm<PostFormWithTerms>({
+    resolver: zodResolver(postSchemaWithTerms),
+  });
+
+  const currentPostType = watch('post_type');
+  const currentUserType = watch('user_type');
+  const currentTitle = watch('title') || '';
+  const currentContent = watch('content') || '';
+  const currentPrice = watch('price') || '';
+
+  const formattedPricePreview = React.useMemo(() => {
+    if (!currentPrice) return null;
+    const num = parseInt(currentPrice.replace(/\D/g, ''), 10);
+    if (isNaN(num) || num <= 0) return null;
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(num);
+  }, [currentPrice]);
 
   // Handle file select
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
@@ -210,6 +211,37 @@ export default function EditPostPage() {
 
   const removeExistingImage = (idx: number) => {
     setExistingImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const clearAllImages = () => {
+    imagePreviews.forEach((url) => URL.revokeObjectURL(url));
+    setExistingImages([]);
+    setImageFiles([]);
+    setImagePreviews([]);
+    setUploadProgress([]);
+  };
+
+  const setExistingAsCover = (idx: number) => {
+    if (idx === 0) return;
+    setExistingImages((prev) => {
+      const target = prev[idx];
+      const rest = prev.filter((_, i) => i !== idx);
+      return [target, ...rest];
+    });
+  };
+
+  const setNewAsCover = (idx: number) => {
+    if (idx === 0 && existingImages.length === 0) return;
+    setImagePreviews((prev) => {
+      const target = prev[idx];
+      const rest = prev.filter((_, i) => i !== idx);
+      return [target, ...rest];
+    });
+    setImageFiles((prev) => {
+      const target = prev[idx];
+      const rest = prev.filter((_, i) => i !== idx);
+      return [target, ...rest];
+    });
   };
 
   const uploadImagesToS3 = async (): Promise<string[]> => {
@@ -264,8 +296,9 @@ export default function EditPostPage() {
 
   if (authLoading || isFetching) {
     return (
-      <div className="text-center py-20 text-gray-500 text-base">
-        Đang tải thông tin tin đăng...
+      <div className="flex flex-col items-center justify-center py-24 text-gray-500">
+        <Loader2 className="w-8 h-8 animate-spin text-[#0097A6] mb-3" />
+        <p className="text-base font-medium">Đang tải thông tin tin đăng...</p>
       </div>
     );
   }
@@ -283,7 +316,7 @@ export default function EditPostPage() {
                 Chỉnh sửa tin đăng
               </h1>
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-teal-50 text-[#0097A6] border border-teal-200 uppercase tracking-wide">
-                Đang hoạt động
+                Đang chỉnh sửa
               </span>
             </div>
             <p className="text-sm sm:text-base text-gray-600">
@@ -300,28 +333,33 @@ export default function EditPostPage() {
         </div>
       </div>
 
-      <main>
+      <main className={`${styles.mainContainer} py-4`} style={{ paddingTop: '16px', paddingBottom: '16px' }}>
         {/* Bố cục 2 cột chuẩn: Cột 1 Form (8/12) & Cột 2 Ghi chú duyệt tin (4/12) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
 
           {/* ════════ CỘT 1 (8/12): FORM SỬA BÀI POST ════════ */}
           <section className="md:col-span-8">
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
+            <form onSubmit={handleSubmit(onSubmit)}>
 
               {/* KHỐI 1: THÔNG TIN CƠ BẢN */}
-              <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-                <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200/90 flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-md bg-[#0097A6] text-white flex items-center justify-center text-xs font-bold shrink-0">1</span>
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-800 uppercase tracking-wider">Thông tin cơ bản</h3>
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>1</span>
+                    <h3 className={styles.sectionTitle}>Thông tin cơ bản</h3>
+                  </div>
+                  <span className={styles.sectionSubtitle}>Loại tin & Tiêu đề</span>
                 </div>
 
-                <div className="p-6 sm:p-7 space-y-6">
+                <div className={styles.sectionBody}>
                   {/* Loại tin đăng (Pills selector) */}
-                  <div>
-                    <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2.5">
-                      Loại tin đăng <span className="text-red-500">*</span>
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>
+                      <span>
+                        Loại tin đăng <span className={styles.labelRequired}>*</span>
+                      </span>
                     </label>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className={styles.postTypeGrid}>
                       {[
                         { value: '1', label: 'Cần bán' },
                         { value: '2', label: 'Cần mua' },
@@ -332,11 +370,7 @@ export default function EditPostPage() {
                         return (
                           <label
                             key={item.value}
-                            className={`flex items-center justify-center py-3 px-4 rounded-xl border text-sm sm:text-base font-semibold cursor-pointer transition-all select-none text-center ${
-                              isSelected
-                                ? 'bg-[#0097A6] border-[#0097A6] text-white shadow-sm ring-2 ring-[#0097A6]/20'
-                                : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50'
-                            }`}
+                            className={`${styles.postTypeBtn} ${isSelected ? styles.active : ''}`}
                           >
                             <input
                               type="radio"
@@ -352,81 +386,85 @@ export default function EditPostPage() {
                   </div>
 
                   {/* Tiêu đề tin đăng */}
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm sm:text-base font-semibold text-gray-800">
-                        Tiêu đề tin đăng <span className="text-red-500">*</span>
-                      </label>
-                      <span className="text-xs sm:text-sm text-gray-500">
+                  <div className={styles.formGroup}>
+                    <div className={styles.formLabel}>
+                      <span>
+                        Tiêu đề tin đăng <span className={styles.labelRequired}>*</span>
+                      </span>
+                      <span className={styles.labelCounter}>
                         {currentTitle.length}/100 ký tự (tối thiểu 10)
                       </span>
                     </div>
-                    <input
-                      type="text"
-                      className={`w-full px-4 py-3 text-base bg-white border rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400 ${
-                        errors.title ? 'border-red-400 bg-red-50/20' : 'border-gray-300'
-                      }`}
-                      placeholder="Tiêu đề tin đăng..."
-                      {...register('title')}
-                    />
+                    <div className={styles.inputWrapper}>
+                      <input
+                        type="text"
+                        className={`${styles.formInput} ${errors.title ? styles.inputError : ''}`}
+                        placeholder="Ví dụ: Bán iPhone 13 Pro Max 128GB Xanh VN/A pin 88% fullbox..."
+                        {...register('title')}
+                      />
+                    </div>
                     {errors.title && (
-                      <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium">
+                      <p className={styles.fieldError}>
                         <AlertCircle size={15} />
                         {errors.title.message}
                       </p>
                     )}
                   </div>
 
-                  {/* Danh mục & Khu vực */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Danh mục sản phẩm <span className="text-red-500">*</span>
+                  {/* Danh mục & Khu vực (2 cột ngang hàng) */}
+                  <div className={styles.formGrid2}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>
+                          Danh mục sản phẩm <span className={styles.labelRequired}>*</span>
+                        </span>
                       </label>
-                      <select
-                        className={`w-full px-4 py-3 text-base bg-white border rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 cursor-pointer ${
-                          errors.categoryID ? 'border-red-400 bg-red-50/20' : 'border-gray-300'
-                        }`}
-                        {...register('categoryID')}
-                      >
-                        <option value="">-- Chọn danh mục --</option>
-                        {displayCategories.map((cat) => (
-                          <option
-                            key={cat._id}
-                            value={cat._id}
-                            style={{ fontWeight: cat.level === 1 ? 'bold' : 'normal' }}
-                          >
-                            {cat.level === 2 ? `\u00A0\u00A0\u00A0\u00A0${cat.name}` : cat.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className={styles.inputWrapper}>
+                        <select
+                          className={`${styles.formSelect} ${errors.categoryID ? styles.inputError : ''}`}
+                          {...register('categoryID')}
+                        >
+                          <option value="">-- Chọn danh mục --</option>
+                          {displayCategories.map((cat) => (
+                            <option
+                              key={cat._id}
+                              value={cat._id}
+                              style={{ fontWeight: cat.level === 1 ? 'bold' : 'normal' }}
+                            >
+                              {cat.level === 2 ? `\u00A0\u00A0\u00A0\u00A0${cat.name}` : cat.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                       {errors.categoryID && (
-                        <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium">
+                        <p className={styles.fieldError}>
                           <AlertCircle size={15} />
                           {errors.categoryID.message}
                         </p>
                       )}
                     </div>
 
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Khu vực (Tỉnh / TP) <span className="text-red-500">*</span>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>
+                          Khu vực (Tỉnh / TP) <span className={styles.labelRequired}>*</span>
+                        </span>
                       </label>
-                      <select
-                        className={`w-full px-4 py-3 text-base bg-white border rounded-xl shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 cursor-pointer ${
-                          errors.areaID ? 'border-red-400 bg-red-50/20' : 'border-gray-300'
-                        }`}
-                        {...register('areaID')}
-                      >
-                        <option value="">-- Chọn Tỉnh / Thành phố --</option>
-                        {cities.map((city) => (
-                          <option key={city._id} value={city._id}>
-                            {city.name}
-                          </option>
-                        ))}
-                      </select>
+                      <div className={styles.inputWrapper}>
+                        <select
+                          className={`${styles.formSelect} ${errors.areaID ? styles.inputError : ''}`}
+                          {...register('areaID')}
+                        >
+                          <option value="">-- Chọn Tỉnh / Thành phố --</option>
+                          {cities.map((city) => (
+                            <option key={city._id} value={city._id}>
+                              {city.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                       {errors.areaID && (
-                        <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium">
+                        <p className={styles.fieldError}>
                           <AlertCircle size={15} />
                           {errors.areaID.message}
                         </p>
@@ -437,217 +475,345 @@ export default function EditPostPage() {
               </div>
 
               {/* KHỐI 2: HÌNH ẢNH SẢN PHẨM */}
-              <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-                <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200/90 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md bg-[#0097A6] text-white flex items-center justify-center text-xs font-bold shrink-0">2</span>
-                    <h3 className="text-xs sm:text-sm font-bold text-gray-800 uppercase tracking-wider">Hình ảnh sản phẩm</h3>
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>2</span>
+                    <h3 className={styles.sectionTitle}>Hình ảnh sản phẩm</h3>
                   </div>
-                  <span className="text-xs sm:text-sm text-gray-500 font-medium">
+                  <span className={styles.sectionSubtitle}>
                     {currentTotalImages}/{MAX_IMAGES} ảnh
                   </span>
                 </div>
 
-                <div className="p-6 sm:p-7 space-y-5">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp,image/gif"
-                    multiple
-                    style={{ display: 'none' }}
-                    onChange={handleFileSelect}
-                  />
+                <div className={styles.sectionBody}>
+                  <div className={styles.uploadSection}>
+                    {/* Hidden file input */}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      id="image-upload-input"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      multiple
+                      style={{ display: 'none' }}
+                      onChange={handleFileSelect}
+                    />
 
-                  {/* Grid hình ảnh hiện có & hình ảnh mới thêm */}
-                  {currentTotalImages > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3.5">
-                      {/* Ảnh đã có từ trước */}
-                      {existingImages.map((src, idx) => (
-                        <div
-                          key={`exist-${idx}`}
-                          className="relative aspect-square rounded-xl overflow-hidden border-2 border-gray-200 bg-gray-100 group shadow-xs"
-                        >
-                          <img src={src} alt={`existing-${idx}`} className="w-full h-full object-cover" />
-                          {idx === 0 && (
-                            <div className="absolute top-2 left-2 bg-[#0097A6] text-white text-[11px] font-bold px-2.5 py-0.5 rounded shadow">
-                              Ảnh đại diện
+                    {/* Khi đã có ảnh hiện có hoặc mới chọn */}
+                    {currentTotalImages > 0 ? (
+                      <div>
+                        {/* Header quản lý ảnh */}
+                        <div className={styles.previewHeader}>
+                          <div className={styles.previewHeaderLeft}>
+                            <span className="text-sm">Ảnh đã có & mới thêm:</span>
+                            <span className={styles.previewCountBadge}>
+                              {currentTotalImages}/{MAX_IMAGES}
+                            </span>
+                            <span className={styles.previewHintBadge}>
+                              <Star size={14} fill="#b45309" color="#b45309" />
+                              Ảnh đầu tiên là ảnh đại diện
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className={styles.clearAllBtn}
+                            onClick={clearAllImages}
+                            title="Xóa tất cả ảnh"
+                          >
+                            <Trash2 size={14} />
+                            Xoá tất cả
+                          </button>
+                        </div>
+
+                        {/* Grid preview danh sách ảnh */}
+                        <div className={styles.previewGrid}>
+                          {/* 1. Danh sách ảnh đã có trên hệ thống */}
+                          {existingImages.map((src, idx) => {
+                            const isCover = idx === 0;
+                            return (
+                              <div
+                                key={`exist-${idx}`}
+                                className={`${styles.previewCard} ${isCover ? styles.isCover : ''}`}
+                              >
+                                <img src={src} alt={`existing-${idx}`} className={styles.previewImage} />
+
+                                {/* Huy hiệu ảnh bìa */}
+                                {isCover && (
+                                  <div className={styles.coverBadge}>
+                                    <Star size={12} fill="#ffffff" color="#ffffff" />
+                                    <span>Ảnh chính</span>
+                                  </div>
+                                )}
+
+                                {/* Lớp phủ tương tác khi hover */}
+                                <div className={styles.previewOverlay}>
+                                  <div className={styles.overlayTop}>
+                                    <button
+                                      type="button"
+                                      className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                                      onClick={() => removeExistingImage(idx)}
+                                      title="Xoá ảnh này"
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
+                                  </div>
+                                  <div className={styles.overlayBottom}>
+                                    {!isCover ? (
+                                      <button
+                                        type="button"
+                                        className={styles.starBtn}
+                                        onClick={() => setExistingAsCover(idx)}
+                                        title="Đặt làm ảnh đại diện chính"
+                                      >
+                                        <Star size={13} />
+                                        <span>Làm ảnh chính</span>
+                                      </button>
+                                    ) : (
+                                      <span />
+                                    )}
+                                    <button
+                                      type="button"
+                                      className={styles.actionBtn}
+                                      onClick={() => setPreviewModalUrl(src)}
+                                      title="Xem kích thước lớn"
+                                    >
+                                      <Eye size={14} />
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                            );
+                          })}
+
+                          {/* 2. Danh sách ảnh mới chọn tải lên */}
+                          {imagePreviews.map((src, idx) => {
+                            const isCover = existingImages.length === 0 && idx === 0;
+                            return (
+                              <div
+                                key={`new-${idx}`}
+                                className={`${styles.previewCard} ${isCover ? styles.isCover : ''}`}
+                              >
+                                <img src={src} alt={`new-${idx}`} className={styles.previewImage} />
+
+                                {/* Huy hiệu ảnh bìa hoặc mới */}
+                                {isCover ? (
+                                  <div className={styles.coverBadge}>
+                                    <Star size={12} fill="#ffffff" color="#ffffff" />
+                                    <span>Ảnh chính (Mới)</span>
+                                  </div>
+                                ) : (
+                                  <div
+                                    style={{
+                                      position: 'absolute',
+                                      top: '6px',
+                                      left: '6px',
+                                      zIndex: 2,
+                                      background: '#f59e0b',
+                                      color: '#ffffff',
+                                      fontSize: '10px',
+                                      fontWeight: 700,
+                                      padding: '3px 7px',
+                                      borderRadius: '4px',
+                                      boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+                                    }}
+                                  >
+                                    Mới
+                                  </div>
+                                )}
+
+                                {/* Lớp phủ tương tác khi hover */}
+                                <div className={styles.previewOverlay}>
+                                  <div className={styles.overlayTop}>
+                                    <button
+                                      type="button"
+                                      className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                                      onClick={() => removeNewImage(idx)}
+                                      title="Xoá ảnh này"
+                                    >
+                                      <Trash2 size={14} />
+                                    </button>
+                                  </div>
+                                  <div className={styles.overlayBottom}>
+                                    {existingImages.length === 0 && !isCover ? (
+                                      <button
+                                        type="button"
+                                        className={styles.starBtn}
+                                        onClick={() => setNewAsCover(idx)}
+                                        title="Đặt làm ảnh đại diện chính"
+                                      >
+                                        <Star size={13} />
+                                        <span>Làm ảnh chính</span>
+                                      </button>
+                                    ) : (
+                                      <span />
+                                    )}
+                                    <button
+                                      type="button"
+                                      className={styles.actionBtn}
+                                      onClick={() => setPreviewModalUrl(src)}
+                                      title="Xem kích thước lớn"
+                                    >
+                                      <Eye size={14} />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                {/* Thanh tiến trình upload */}
+                                {uploadProgress[idx] > 0 && uploadProgress[idx] < 100 && (
+                                  <div className={styles.progressBarTrack}>
+                                    <div
+                                      className={styles.progressBarFill}
+                                      style={{ width: `${uploadProgress[idx]}%` }}
+                                    />
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+
+                          {/* Ô Thêm ảnh slot trong grid nếu chưa đạt giới hạn */}
+                          {currentTotalImages < MAX_IMAGES && (
+                            <div
+                              className={styles.addSlot}
+                              onClick={() => fileInputRef.current?.click()}
+                              onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                              onDragLeave={() => setIsDragging(false)}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                setIsDragging(false);
+                                if (fileInputRef.current) {
+                                  const dt = new DataTransfer();
+                                  Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+                                  fileInputRef.current.files = dt.files;
+                                  fileInputRef.current.dispatchEvent(new Event('change', { bubbles: true }));
+                                }
+                              }}
+                              title="Nhấp hoặc kéo thả thêm ảnh"
+                            >
+                              <ImagePlus size={26} />
+                              <span className={styles.addSlotText}>Thêm ảnh</span>
+                              <span className={styles.addSlotCount}>
+                                (Còn {MAX_IMAGES - currentTotalImages} ảnh)
+                              </span>
                             </div>
                           )}
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                            <button
-                              type="button"
-                              className="w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center cursor-pointer transition shadow"
-                              onClick={() => removeExistingImage(idx)}
-                              title="Xoá ảnh này"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              className="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center cursor-pointer transition shadow"
-                              onClick={() => setPreviewModalUrl(src)}
-                              title="Xem ảnh lớn"
-                            >
-                              <Eye size={15} />
-                            </button>
-                          </div>
                         </div>
-                      ))}
-
-                      {/* Ảnh mới chọn tải lên */}
-                      {imagePreviews.map((src, idx) => (
-                        <div
-                          key={`new-${idx}`}
-                          className="relative aspect-square rounded-xl overflow-hidden border-2 border-teal-400 bg-gray-100 group shadow-xs"
-                        >
-                          <img src={src} alt={`preview-${idx}`} className="w-full h-full object-cover" />
-                          <div className="absolute top-2 left-2 bg-amber-500 text-white text-[11px] font-bold px-2.5 py-0.5 rounded shadow">
-                            Ảnh mới
-                          </div>
-                          {uploadProgress[idx] > 0 && uploadProgress[idx] < 100 && (
-                            <div className="absolute bottom-0 inset-x-0 h-1.5 bg-gray-200">
-                              <div className="h-full bg-[#0097A6]" style={{ width: `${uploadProgress[idx]}%` }} />
-                            </div>
-                          )}
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                            <button
-                              type="button"
-                              className="w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center cursor-pointer transition shadow"
-                              onClick={() => removeNewImage(idx)}
-                              title="Xoá ảnh này"
-                            >
-                              <Trash2 size={15} />
-                            </button>
-                            <button
-                              type="button"
-                              className="w-8 h-8 rounded-full bg-black/70 hover:bg-black text-white flex items-center justify-center cursor-pointer transition shadow"
-                              onClick={() => setPreviewModalUrl(src)}
-                              title="Xem ảnh lớn"
-                            >
-                              <Eye size={15} />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-
-                      {/* Nút thêm ảnh nếu chưa đạt giới hạn */}
-                      {currentTotalImages < MAX_IMAGES && (
-                        <div
-                          className="aspect-square rounded-xl border-2 border-dashed border-gray-300 hover:border-[#0097A6] bg-gray-50/80 hover:bg-teal-50/30 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition text-gray-500 hover:text-[#0097A6]"
-                          onClick={() => fileInputRef.current?.click()}
-                          title="Nhấp để thêm ảnh"
-                        >
-                          <ImagePlus size={26} />
-                          <span className="text-sm font-semibold">Thêm ảnh</span>
-                          <span className="text-xs text-gray-400">({MAX_IMAGES - currentTotalImages} ảnh)</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Dropzone lớn khi chưa có ảnh nào */}
-                  {currentTotalImages === 0 && (
-                    <div
-                      className={`py-10 px-6 rounded-xl border-2 border-dashed flex flex-col items-center justify-center text-center cursor-pointer transition ${
-                        isDragging ? 'border-[#0097A6] bg-teal-50/40' : 'border-gray-300 bg-gray-50 hover:bg-teal-50/20 hover:border-[#0097A6]'
-                      }`}
-                      onClick={() => fileInputRef.current?.click()}
-                      onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                      onDragLeave={() => setIsDragging(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setIsDragging(false);
-                        if (fileInputRef.current) {
-                          const dt = new DataTransfer();
-                          Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
-                          fileInputRef.current.files = dt.files;
-                          fileInputRef.current.dispatchEvent(new Event('change', { bubbles: true }));
-                        }
-                      }}
-                    >
-                      <div className="w-14 h-14 rounded-full bg-teal-50 text-[#0097A6] flex items-center justify-center mb-3">
-                        <UploadCloud size={28} />
                       </div>
-                      <p className="text-base font-semibold text-gray-800">
-                        Kéo thả hình ảnh vào đây hoặc <span className="text-[#0097A6] underline">chọn từ máy tính</span>
-                      </p>
-                      <p className="text-sm text-gray-500 mt-1">
-                        Chấp nhận JPG, PNG, WEBP, GIF · Tối đa {MAX_FILE_SIZE_MB}MB mỗi ảnh
-                      </p>
-                    </div>
-                  )}
+                    ) : (
+                      /* Dropzone lớn khi chưa có ảnh nào */
+                      <div
+                        className={`${styles.dropzoneContainer} ${isDragging ? styles.dragOver : ''}`}
+                        onClick={() => fileInputRef.current?.click()}
+                        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                        onDragLeave={() => setIsDragging(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setIsDragging(false);
+                          if (fileInputRef.current) {
+                            const dt = new DataTransfer();
+                            Array.from(e.dataTransfer.files).forEach((f) => dt.items.add(f));
+                            fileInputRef.current.files = dt.files;
+                            fileInputRef.current.dispatchEvent(new Event('change', { bubbles: true }));
+                          }
+                        }}
+                      >
+                        <div className={styles.dropzoneIconCircle}>
+                          <UploadCloud size={34} />
+                        </div>
+                        <p className={styles.dropzoneTitle}>
+                          Kéo thả hình ảnh vào đây hoặc <span className={styles.dropzoneHighlight}>chọn từ thiết bị</span>
+                        </p>
+                        <p className={styles.dropzoneSubtitle}>
+                          Chấp nhận JPG, PNG, WEBP, GIF · Tối đa {MAX_FILE_SIZE_MB}MB mỗi ảnh
+                        </p>
+                        <div className={styles.dropzoneBadge}>
+                          <span>Tối đa {MAX_IMAGES} hình ảnh</span>
+                        </div>
+                      </div>
+                    )}
 
-                  {uploadError && (
-                    <div className="flex items-center gap-2 p-3.5 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm">
-                      <AlertCircle size={16} />
-                      <span>{uploadError}</span>
+                    {/* Hiển thị lỗi nếu có */}
+                    {uploadError && (
+                      <div className={styles.errorCard}>
+                        <AlertCircle size={18} />
+                        <span className="text-sm">{uploadError}</span>
+                      </div>
+                    )}
+
+                    {/* Mẹo đăng ảnh đẹp */}
+                    <div className={styles.tipCard}>
+                      <Sparkles size={18} color="#16a34a" style={{ flexShrink: 0, marginTop: '2px' }} />
+                      <span className="text-sm">
+                        <strong>Mẹo:</strong> Tin đăng có từ 2–3 hình chụp thực tế góc cạnh rõ nét sẽ nhận được nhiều liên hệ gấp đôi!
+                      </span>
                     </div>
-                  )}
+                  </div>
                 </div>
               </div>
 
               {/* KHỐI 3: GIÁ BÁN & MÔ TẢ CHI TIẾT */}
-              <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-                <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200/90 flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-md bg-[#0097A6] text-white flex items-center justify-center text-xs font-bold shrink-0">3</span>
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-800 uppercase tracking-wider">Giá bán & Chi tiết</h3>
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>3</span>
+                    <h3 className={styles.sectionTitle}>Giá bán & Chi tiết</h3>
+                  </div>
+                  <span className={styles.sectionSubtitle}>Giá & Mô tả</span>
                 </div>
 
-                <div className="p-6 sm:p-7 space-y-6">
+                <div className={styles.sectionBody}>
                   {/* Grid: Giá bán & Địa chỉ */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Giá bán (VNĐ) <span className="text-red-500">*</span>
+                  <div className={styles.formGrid2}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>
+                          Giá bán (VNĐ) <span className={styles.labelRequired}>*</span>
+                        </span>
                       </label>
-                      <div className="relative">
+                      <div className={styles.inputWrapper}>
                         <input
                           type="text"
-                          className={`w-full pl-4 pr-16 py-3 text-base bg-white border rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400 font-semibold ${
-                            errors.price ? 'border-red-400 bg-red-50/20' : 'border-gray-300'
+                          className={`${styles.formInput} ${styles.hasUnitRight} ${
+                            errors.price ? styles.inputError : ''
                           }`}
                           placeholder="Ví dụ: 2500000"
                           {...register('price')}
                         />
-                        <div className="absolute inset-y-0 right-0 pr-4 flex items-center pointer-events-none text-gray-400 font-bold text-sm">
-                          VNĐ
-                        </div>
+                        <div className={styles.unitBadge}>VNĐ</div>
                       </div>
                       {formattedPricePreview && (
-                        <div className="mt-2 flex items-center gap-2 text-sm text-[#0097A6]">
-                          <span className="font-medium">Thành tiền:</span>
-                          <span className="font-bold bg-teal-50 px-3 py-1 rounded-md border border-teal-200 text-sm">
-                            {formattedPricePreview}
-                          </span>
+                        <div className={styles.pricePreview}>
+                          <span>Thành tiền:</span>
+                          <span>{formattedPricePreview}</span>
                         </div>
                       )}
                       {errors.price && (
-                        <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium">
+                        <p className={styles.fieldError}>
                           <AlertCircle size={15} />
                           {errors.price.message}
                         </p>
                       )}
                     </div>
 
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Địa chỉ chi tiết
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel}>
+                        <span>Địa chỉ chi tiết</span>
                       </label>
-                      <div className="relative">
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <MapPin size={19} />
+                        </div>
                         <input
                           type="text"
-                          className={`w-full pl-11 pr-4 py-3 text-base bg-white border rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400 ${
-                            errors.address ? 'border-red-400 bg-red-50/20' : 'border-gray-300'
+                          className={`${styles.formInput} ${styles.hasIconLeft} ${
+                            errors.address ? styles.inputError : ''
                           }`}
                           placeholder="Số nhà, đường, phường/xã..."
                           {...register('address')}
                         />
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                          <MapPin size={18} />
-                        </div>
                       </div>
                       {errors.address && (
-                        <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium">
+                        <p className={styles.fieldError}>
                           <AlertCircle size={15} />
                           {errors.address.message}
                         </p>
@@ -656,25 +822,25 @@ export default function EditPostPage() {
                   </div>
 
                   {/* Nội dung mô tả */}
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <label className="text-sm sm:text-base font-semibold text-gray-800">
-                        Nội dung mô tả sản phẩm <span className="text-red-500">*</span>
-                      </label>
-                      <span className="text-xs sm:text-sm text-gray-500">
+                  <div className={styles.formGroup}>
+                    <div className={styles.formLabel}>
+                      <span>
+                        Nội dung mô tả sản phẩm <span className={styles.labelRequired}>*</span>
+                      </span>
+                      <span className={styles.labelCounter}>
                         {currentContent.length} ký tự (tối thiểu 20)
                       </span>
                     </div>
                     <textarea
                       rows={6}
-                      className={`w-full p-4 text-base bg-white border rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400 resize-y leading-relaxed ${
-                        errors.content ? 'border-red-400 bg-red-50/20' : 'border-gray-300'
+                      className={`${styles.formTextarea} ${
+                        errors.content ? styles.inputError : ''
                       }`}
-                      placeholder="Mô tả cụ thể về tình trạng máy, xuất xứ, phụ kiện đi kèm, chế độ bảo hành (nếu có)..."
+                      placeholder="Mô tả cụ thể về tình trạng máy, xuất xứ, phụ kiện đi kèm, chế độ bảo hành (nếu có), thời gian và địa điểm xem hàng thuận tiện..."
                       {...register('content')}
                     />
                     {errors.content && (
-                      <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium">
+                      <p className={styles.fieldError}>
                         <AlertCircle size={15} />
                         {errors.content.message}
                       </p>
@@ -684,24 +850,25 @@ export default function EditPostPage() {
               </div>
 
               {/* KHỐI 4: THÔNG TIN NGƯỜI BÁN */}
-              <div className="bg-white rounded-xl border border-gray-200 shadow-xs overflow-hidden">
-                <div className="px-6 py-4 bg-gray-50/80 border-b border-gray-200/90 flex items-center gap-3">
-                  <span className="w-6 h-6 rounded-md bg-[#0097A6] text-white flex items-center justify-center text-xs font-bold shrink-0">4</span>
-                  <h3 className="text-xs sm:text-sm font-bold text-gray-800 uppercase tracking-wider">Thông tin liên hệ</h3>
+              <div className={styles.formSection}>
+                <div className={styles.sectionHeader}>
+                  <div className={styles.sectionHeaderLeft}>
+                    <span className={styles.stepNumber}>4</span>
+                    <h3 className={styles.sectionTitle}>Thông tin liên hệ</h3>
+                  </div>
+                  <span className={styles.sectionSubtitle}>Người đăng tin</span>
                 </div>
 
-                <div className="p-6 sm:p-7 space-y-6">
+                <div className={styles.sectionBody}>
                   {/* Bạn là? */}
-                  <div>
-                    <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2.5">
-                      Bạn là?
+                  <div className={styles.formGroup}>
+                    <label className={styles.formLabel}>
+                      <span>Bạn là?</span>
                     </label>
-                    <div className="grid grid-cols-2 gap-4 max-w-sm">
+                    <div className={styles.userTypeGrid}>
                       <label
-                        className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all select-none ${
-                          currentUserType === '1'
-                            ? 'bg-teal-50/80 border-[#0097A6] text-[#0097A6] ring-2 ring-[#0097A6]/20 font-semibold'
-                            : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                        className={`${styles.userTypeCard} ${
+                          currentUserType === '1' ? styles.active : ''
                         }`}
                       >
                         <input
@@ -710,17 +877,15 @@ export default function EditPostPage() {
                           className="sr-only"
                           {...register('user_type')}
                         />
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${currentUserType === '1' ? 'bg-[#0097A6] text-white' : 'bg-gray-100 text-gray-500'}`}>
-                          <User size={18} />
+                        <div className={styles.userTypeIconBox}>
+                          <User size={20} />
                         </div>
-                        <div className="text-sm sm:text-base">Cá nhân</div>
+                        <span className={styles.userTypeText}>Cá nhân</span>
                       </label>
 
                       <label
-                        className={`flex items-center gap-3 p-4 rounded-xl border cursor-pointer transition-all select-none ${
-                          currentUserType === '2'
-                            ? 'bg-teal-50/80 border-[#0097A6] text-[#0097A6] ring-2 ring-[#0097A6]/20 font-semibold'
-                            : 'bg-white border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                        className={`${styles.userTypeCard} ${
+                          currentUserType === '2' ? styles.active : ''
                         }`}
                       >
                         <input
@@ -729,64 +894,67 @@ export default function EditPostPage() {
                           className="sr-only"
                           {...register('user_type')}
                         />
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${currentUserType === '2' ? 'bg-[#0097A6] text-white' : 'bg-gray-100 text-gray-500'}`}>
-                          <Building2 size={18} />
+                        <div className={styles.userTypeIconBox}>
+                          <Building2 size={20} />
                         </div>
-                        <div className="text-sm sm:text-base">Doanh nghiệp</div>
+                        <span className={styles.userTypeText}>Doanh nghiệp</span>
                       </label>
                     </div>
                   </div>
 
                   {/* 3 cột Họ tên, Số điện thoại, Email */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Họ và tên
+                  <div className={styles.formGrid3}>
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="user_name">
+                        <span>Họ và tên</span>
                       </label>
-                      <div className="relative">
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <User size={19} />
+                        </div>
                         <input
                           type="text"
-                          className="w-full pl-11 pr-4 py-3 text-base bg-white border border-gray-300 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400"
-                          placeholder="Họ và tên"
+                          className={`${styles.formInput} ${styles.hasIconLeft}`}
+                          id="user_name"
+                          placeholder="Họ và tên của bạn"
                           {...register('user_name')}
                         />
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                          <User size={18} />
-                        </div>
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Số điện thoại
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="user_phone">
+                        <span>Số điện thoại</span>
                       </label>
-                      <div className="relative">
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <Phone size={19} />
+                        </div>
                         <input
                           type="text"
-                          className="w-full pl-11 pr-4 py-3 text-base bg-white border border-gray-300 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400"
+                          className={`${styles.formInput} ${styles.hasIconLeft}`}
+                          id="user_phone"
                           placeholder="Số điện thoại liên hệ"
                           {...register('user_phone')}
                         />
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                          <Phone size={18} />
-                        </div>
                       </div>
                     </div>
 
-                    <div>
-                      <label className="block text-sm sm:text-base font-semibold text-gray-800 mb-2">
-                        Email
+                    <div className={styles.formGroup}>
+                      <label className={styles.formLabel} htmlFor="user_email">
+                        <span>Email</span>
                       </label>
-                      <div className="relative">
+                      <div className={styles.inputWrapper}>
+                        <div className={styles.inputIcon}>
+                          <Mail size={19} />
+                        </div>
                         <input
                           type="text"
-                          className="w-full pl-11 pr-4 py-3 text-base bg-white border border-gray-300 rounded-lg shadow-xs focus:outline-none focus:ring-2 focus:ring-[#0097A6]/20 focus:border-[#0097A6] transition text-gray-900 placeholder:text-gray-400"
-                          placeholder="Email"
+                          className={`${styles.formInput} ${styles.hasIconLeft}`}
+                          id="user_email"
+                          placeholder="Địa chỉ email"
                           {...register('user_email')}
                         />
-                        <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                          <Mail size={18} />
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -794,13 +962,13 @@ export default function EditPostPage() {
               </div>
 
               {/* KHỐI 5: XÁC NHẬN & NÚT LƯU THAY ĐỔI */}
-              <div className="bg-white rounded-xl border border-gray-200 shadow-xs p-6 sm:p-7 space-y-5">
-                <div className="p-4 sm:p-5 bg-teal-50/60 border border-teal-200/70 rounded-xl">
-                  <label className="flex items-start gap-3 cursor-pointer text-sm sm:text-base text-gray-800 select-none">
+              <div className={styles.submitSection}>
+                <div className={styles.termsContainer}>
+                  <label className={styles.termsLabel}>
                     <input
                       type="checkbox"
                       id="terms-checkbox"
-                      className="w-5 h-5 mt-0.5 rounded text-[#0097A6] border-gray-300 focus:ring-[#0097A6] accent-[#0097A6] cursor-pointer shrink-0"
+                      className={styles.termsCheckbox}
                       {...register('terms')}
                     />
                     <span>
@@ -808,7 +976,7 @@ export default function EditPostPage() {
                       <Link
                         href="/quy-dinh"
                         target="_blank"
-                        className="text-[#0097A6] hover:underline font-semibold"
+                        className={styles.termsLink}
                       >
                         quy định đăng tin
                       </Link>{' '}
@@ -816,20 +984,20 @@ export default function EditPostPage() {
                     </span>
                   </label>
                   {errors.terms && (
-                    <p className="text-sm text-red-600 mt-2 flex items-center gap-1.5 font-medium pl-8">
+                    <p className={styles.fieldError}>
                       <AlertCircle size={15} />
                       {errors.terms.message as string}
                     </p>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
-                  <div className="text-xs sm:text-sm text-gray-500 text-center sm:text-left">
+                <div className={styles.submitBar}>
+                  <div className={styles.submitHint}>
                     Các thay đổi sẽ được cập nhật trực tiếp vào tin đăng của bạn.
                   </div>
                   <button
                     type="submit"
-                    className="w-full sm:w-auto min-w-[240px] px-10 py-4 bg-[#0097A6] hover:bg-[#00838f] text-white font-bold text-base uppercase tracking-wider rounded-xl shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2.5"
+                    className={styles.submitBtn}
                     disabled={isLoading}
                   >
                     {isLoading ? (

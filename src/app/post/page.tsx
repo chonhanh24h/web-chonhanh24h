@@ -312,7 +312,7 @@ export default function CreatePostPage() {
         </div>
       </div>
 
-      <main>
+      <main className={`${styles.mainContainer} py-4`} style={{ paddingTop: '16px', paddingBottom: '16px' }}>
         {/* Bố cục 2 cột chuẩn: Cột 1 Form (8/12) & Cột 2 Ghi chú duyệt tin (4/12) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
 

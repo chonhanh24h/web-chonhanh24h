@@ -165,7 +165,6 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 30px;
-  margin: 30px 0;
 }
 
 @media (max-width: 768px) {
@@ -226,4 +225,85 @@
 .bannerImage {
   width: 100%;
 }
+
+/* ─── Search wrapper ────────────────────────────────────────────────────────── */
+
+.searchWrapper {
+  padding: 20px 10px;
+  background-color: var(--color-bg-alt);
+  border-radius: 8px;
+  margin-bottom: 25px;
+}
+
+/* ─── Hot Category Top Box ─────────────────────────────────────────────────── */
+
+.categoryHotTop {
+  background: #f0fdfa;
+  border: 1px solid #ccfbf1;
+  padding: 12px 10px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+/* ─── Hot Category Items ────────────────────────────────────────────────────── */
+
+.catHotItem {
+  display: block;
+  text-decoration: none;
+  padding: 0;
+  color: var(--color-brand-teal);
+  margin-bottom: 10px;
+  transition: all 0.25s ease;
+}
+
+.catHotItem:hover {
+  text-decoration: none;
+  transform: translateY(-3px);
+}
+
+.catHotCard {
+  height: 125px;
+  background-color: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+
+.catIcon {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  color: var(--color-brand-teal);
+  transition: color 0.25s ease;
+}
+
+.catName {
+  padding: 4px;
+  font-size: 13px;
+  text-align: center;
+  font-weight: 600;
+  color: #334155;
+  transition: color 0.25s ease;
+}
+
+.catHotItem:hover .catHotCard {
+  background-color: var(--color-brand-teal);
+  border-color: var(--color-brand-teal);
+  box-shadow: 0 6px 18px rgba(0, 151, 166, 0.25);
+}
+
+.catHotItem:hover .catIcon,
+.catHotItem:hover .catName {
+  color: #fff;
+  text-decoration: none;
+}
+
 

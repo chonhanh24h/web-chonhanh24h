@@ -60,15 +60,15 @@ const HOT_CATEGORIES_LIST: HotCategory[] = [
 
 function HotCategoryItem({ item }: { item: HotCategory }) {
   return (
-    <Link href={item.href} className="cat-hot-item">
-      <div>
-        <div className="cat-icon">
+    <Link href={item.href} className={styles.catHotItem}>
+      <div className={styles.catHotCard}>
+        <div className={styles.catIcon}>
           <i className={item.icon} />
           {item.secondaryIcon && (
             <i className={item.secondaryIcon} style={item.secondaryIconStyle} />
           )}
         </div>
-        <div className="cat-name">{item.label}</div>
+        <div className={styles.catName}>{item.label}</div>
       </div>
     </Link>
   );
@@ -108,7 +108,7 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── Search bar — truyền dữ liệu từ Server xuống qua props ──────── */}
-      <div id="search">
+      <div id="search" className={styles.searchWrapper}>
         <SearchBar
           categories={categories.map((cat) => ({
             value: cat.alias,
@@ -126,7 +126,7 @@ export default async function HomePage() {
       <div id="content" className={styles.mainContentGrid}>
         {/* ── LEFT col: hot categories (Server Component) ────────────── */}
         <div id="category-hot" className={styles.section}>
-          <div id="category-hot-top">
+          <div id="category-hot-top" className={styles.categoryHotTop}>
             <h4 className={`text-center ${styles.sectionTitle}`}>
               <i className="fa fa-star" /> Các mục được tìm kiếm hàng đầu!
             </h4>

@@ -26,7 +26,7 @@ const Header = () => {
   }, [dropdownOpen]);
 
   return (
-    <header className="container">
+    <header className={`container ${styles.header}`}>
       <div id="menu" className={styles.topMenu}>
         <ul className={styles.topMenuList}>
           <li><Link href="/meo-ban-hang">Mẹo bán hàng</Link></li>

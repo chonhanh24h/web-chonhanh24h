@@ -1,5 +1,10 @@
 /* ─── Post / Edit Post Form Styles ────────────────────────────────────────── */
 
+.mainContainer {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
 /* ─── Main Form Sections ─── */
 .formSection {
   background: #ffffff;

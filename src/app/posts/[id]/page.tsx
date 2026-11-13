@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Loader2, Heart, Phone, MapPin, Clock, ChevronLeft, ChevronRight, User } from 'lucide-react';
 import api from '@/services/api';
 import SearchBar from '@/components/SearchBar';
+import { getPostImageUrl } from '@/utils/image';
 import styles from './post-detail.module.css';
 
 export default function PostDetailPage() {
@@ -165,7 +166,7 @@ export default function PostDetailPage() {
           <div className={styles.galleryWrapper}>
             <div className={styles.mainPhotoWrap}>
               <img
-                src={post.image?.[activeImage] || 'https://via.placeholder.com/800x600?text=No+Image'}
+                src={getPostImageUrl(post.image?.[activeImage], 'https://via.placeholder.com/800x600?text=No+Image')}
                 alt={post.title}
                 className={styles.mainPhoto}
                 onError={(e: any) => {
@@ -212,7 +213,7 @@ export default function PostDetailPage() {
                     className={`${styles.thumbItem} ${activeImage === idx ? styles.thumbItemActive : ''}`}
                   >
                     <img
-                      src={img}
+                      src={getPostImageUrl(img, 'https://via.placeholder.com/100x100?text=No+Image')}
                       alt=""
                       onError={(e: any) => {
                         if (!e.target.dataset.fallback) {

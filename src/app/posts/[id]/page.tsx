@@ -98,7 +98,7 @@ export default function PostDetailPage() {
   return (
     <div className={styles.detailPage}>
       {/* Breadcrumbs */}
-      <div id="breadcrumbs" className={styles.breadcrumbs}>
+      <div className={styles.breadcrumbs}>
         <ol className={styles.breadcrumbList}>
           <li>
             <Link href="/">Trang chủ</Link>
@@ -119,7 +119,7 @@ export default function PostDetailPage() {
       </div>
 
       {/* Search */}
-      <div id="search" className={styles.searchHeaderWrapper}>
+      <div className={styles.searchHeaderWrapper}>
         <SearchBar
           categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
           locations={cities.map(city => ({ value: city.alias, label: city.name }))}

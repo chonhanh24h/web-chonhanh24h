@@ -59,7 +59,7 @@ export default function ContactPage() {
 
   return (
     <div className={styles.pageMain}>
-      <div id="form-register" className="col-md-8 col-sm-8 col-xs-12">
+      <div className="col-md-8 col-sm-8 col-xs-12">
         <div className={styles.formHead}>
           <h2>Liên hệ</h2>
           <p>Sử dụng mẫu này để liên hệ với <b>Chợ Nhanh 24h</b></p>
@@ -134,7 +134,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div id="advantages" className={`col-md-4 col-sm-4 hidden-xs ${styles.advantages}`}>
+      <div className={`col-md-4 col-sm-4 hidden-xs ${styles.advantages}`}>
         <h3>Những lợi ích khi là thành viên của <b>Chợ Nhanh 24h</b>:</h3>
         <div className={styles.itemAdvantages}>
           <div className={styles.icon}>

@@ -11,16 +11,6 @@
   font-weight: normal;
 }
 
-.suggestAds {
-  padding: 20px 20px 0;
-  border-bottom: 1px dashed var(--color-border);
-}
-
-.suggestAds .banner img {
-  width: 100%;
-  margin-bottom: 20px;
-}
-
 .menuAds {
   border-bottom: 1px solid var(--color-border);
 }
@@ -157,29 +147,6 @@
   position: absolute;
   top: 0;
   right: 10px;
-}
-
-.boxAds .boxItemAds > h4 {
-  background-color: var(--color-bg-alt);
-  padding: 15px 10px;
-  margin: 0;
-  font-weight: normal;
-  font-size: 14px;
-  cursor: pointer;
-  border-bottom: 1px solid #fbfbfb;
-}
-
-.boxAds .boxItemAds > h4:last-child {
-  border-bottom: none;
-}
-
-.boxAds .boxItemAds .content {
-  background-color: #fbfbfb;
-  padding: 20px 10px;
-}
-
-.boxAds .boxItemAds .content ul li {
-  padding: 10px 0;
 }
 
 .pagination {

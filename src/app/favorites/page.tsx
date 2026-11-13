@@ -158,18 +158,17 @@ export default function FavoritesPage() {
   return (
     <>
       {/* HEADER TITLE */}
-      <header id="title-ads" className={styles.titleAds}>
+      <header className={styles.titleAds}>
         <h1>Quảng cáo yêu thích</h1>
       </header>
 
       {/* TAB MENU */}
-      <nav id="menu-ads" className={styles.menuAds}>
+      <nav className={styles.menuAds}>
         <ul>
-          <li id="ads-favorite" className="active">
+          <li className="active">
             <i className="fa fa-heart"></i> Yêu thích (<label className="count">{favorites.length}</label>)
           </li>
           <li
-            id="ads-remove-all"
             className={styles.clearFavAll}
             onClick={removeAllFavorites}
           >
@@ -179,7 +178,7 @@ export default function FavoritesPage() {
       </nav>
 
       {/* LIST FAVORITES */}
-      <section id="list-ads" className={styles.listAds}>
+      <section className={styles.listAds}>
         <div className="row">
           <div className="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding content-left">
             {isLoading ? (
@@ -198,7 +197,7 @@ export default function FavoritesPage() {
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
-                      <article className={`col-sm-12 ${styles.postItem}`} id={'post-item-' + post._id} key={post._id}>
+                      <article className={`col-sm-12 ${styles.postItem}`} key={post._id}>
                         <div className={styles.postImg}>
                           <img
                             src={thumbUrl}

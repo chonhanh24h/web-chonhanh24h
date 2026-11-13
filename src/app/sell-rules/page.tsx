@@ -7,12 +7,12 @@ import styles from './sell-rules.module.css';
 export default function RulesPage() {
   return (
     <div>
-      <div id="content-head" className={styles.contentHead}>
+      <div className={styles.contentHead}>
         <h1 className="text-center">Quy định sử dụng dịch vụ của Chợ nhanh 24h</h1>
         <p className="text-center">Chợ nhanh 24h rất hân hạnh được cung cấp một dịch vụ mua bán trao đổi hàng hóa trực tuyến tốt nhất hiện nay</p>
       </div>
 
-      <div id="content-body" className={styles.contentBody}>
+      <div className={styles.contentBody}>
           <article>
             <h3>1. Đối tượng đăng tin</h3>
             <p>Tin đăng <strong>Cá nhân:</strong> Dành cho đối tượng là các cá nhân có quyền hợp pháp tham gia vào các thoả thuận/hợp đồng mua bán ở Việt Nam và bán hàng không vì mục đích kinh doanh.</p>
@@ -175,7 +175,7 @@ export default function RulesPage() {
           </article>
         </div>
 
-        <div id="content-footer" className={styles.contentFooter}>
+        <div className={styles.contentFooter}>
           <div className={styles.gotocontact}>
             <h3>BẠN VẪN CÒN THẮC MẮC?</h3>
             <div>

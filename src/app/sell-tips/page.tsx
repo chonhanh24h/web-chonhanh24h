@@ -6,12 +6,12 @@ import styles from './sell-tips.module.css';
 export default function TipSellPage() {
   return (
     <div>
-      <div id="tip-head" className={styles.tipHead}>
+      <div className={styles.tipHead}>
         <h1 className="text-center">Một số lời khuyên cho sự thành công của quảng cáo của bạn.</h1>
         <p className="text-center">Bạn sẽ ngay lập tức tìm thấy nhiều liên hệ quan tâm và kết luận thỏa thuận sẽ được dễ dàng hơn.</p>
       </div>
 
-      <div id="tip-body" className={styles.tipBody}>
+      <div className={styles.tipBody}>
         <h3 className="text-center">Đây là những gì bạn có thể làm.</h3>
 
         <div className={styles.tipRow}>

@@ -286,36 +286,32 @@ export default function MyAdsPage() {
   return (
     <>
       {/* HEADER TITLE */}
-      <header id="title-ads" className={styles.titleAds}>
+      <header className={styles.titleAds}>
         <h1>Quảng cáo của tôi</h1>
       </header>
 
       {/* TAB MENU */}
-      <nav id="menu-ads" className={styles.menuAds}>
+      <nav className={styles.menuAds}>
         <ul>
           <li
-            id="ads-adding"
             className={activeTab === 2 ? styles.active : ''}
             onClick={() => handleTabChange(2)}
           >
             Đang đăng (<label className="count">{analytic.post || 0}</label>)
           </li>
           <li
-            id="ads-waiting"
             className={activeTab === 1 ? styles.active : ''}
             onClick={() => handleTabChange(1)}
           >
             Chờ duyệt (<label className="count">{analytic.wait || 0}</label>)
           </li>
           <li
-            id="ads-done"
             className={activeTab === 3 ? styles.active : ''}
             onClick={() => handleTabChange(3)}
           >
             Đã đóng (<label className="count">{analytic.done || 0}</label>)
           </li>
           <li
-            id="ads-cancel"
             className={activeTab === 4 ? styles.active : ''}
             onClick={() => handleTabChange(4)}
           >
@@ -325,7 +321,7 @@ export default function MyAdsPage() {
       </nav>
 
       {/* LIST ADS */}
-      <section id="list-ads" className={styles.listAds}>
+      <section className={styles.listAds}>
         <div className="row">
           <div>
             {isLoading ? (
@@ -344,7 +340,7 @@ export default function MyAdsPage() {
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
-                      <article className={`col-sm-12 ${styles.postItem}`} id={'post-item-' + post._id} key={post._id}>
+                      <article className={`col-sm-12 ${styles.postItem}`} key={post._id}>
                         <div className={styles.postImg}>
                           <img
                             src={thumbUrl}

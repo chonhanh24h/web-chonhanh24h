@@ -90,11 +90,10 @@ export default function SortDropdown({
   };
 
   return (
-    <div id="sort-bar" className={`${styles.wrapper} ${className}`.trim()} ref={ref}>
+    <div className={`${styles.wrapper} ${className}`.trim()} ref={ref}>
       <button
         className={`${styles.button} ${open ? styles.buttonOpen : ''}`}
         type="button"
-        id="dropdownMenu1"
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}

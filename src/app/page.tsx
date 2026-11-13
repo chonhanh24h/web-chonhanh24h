@@ -108,7 +108,7 @@ export default async function HomePage() {
   return (
     <div>
       {/* ── Search bar — truyền dữ liệu từ Server xuống qua props ──────── */}
-      <div id="search" className={styles.searchWrapper}>
+      <div className={styles.searchWrapper}>
         <SearchBar
           categories={categories.map((cat) => ({
             value: cat.alias,
@@ -123,10 +123,10 @@ export default async function HomePage() {
         />
       </div>
 
-      <div id="content" className={styles.mainContentGrid}>
+      <div className={styles.mainContentGrid}>
         {/* ── LEFT col: hot categories (Server Component) ────────────── */}
-        <div id="category-hot" className={styles.section}>
-          <div id="category-hot-top" className={styles.categoryHotTop}>
+        <div className={styles.section}>
+          <div className={styles.categoryHotTop}>
             <h4 className={`text-center ${styles.sectionTitle}`}>
               <i className="fa fa-star" /> Các mục được tìm kiếm hàng đầu!
             </h4>
@@ -138,7 +138,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div id="category-hot-list">
+          <div>
             <div className={styles.hotCategoryListGrid}>
               {HOT_CATEGORIES_LIST.map((item) => (
                 <HotCategoryItem key={item.href} item={item} />
@@ -148,7 +148,7 @@ export default async function HomePage() {
         </div>
 
         {/* ── RIGHT col: area buttons (Render thẳng trên Server) */}
-        <div id="area" className={styles.section}>
+        <div className={styles.section}>
           <div className={styles.areaList}>
             <Link className={styles.btn1} href="/mua-ban/toan-quoc">
               <div className={styles.line1} /><div className={styles.line2} />
@@ -168,7 +168,7 @@ export default async function HomePage() {
       </div>
 
       {/* ── Banner ───────────────────────────────────────────────────────── */}
-      <div id="banner" className={`text-center ${styles.bannerWrapper}`}>
+      <div className={`text-center ${styles.bannerWrapper}`}>
         <Link href="/dang-ky">
           <Image
             src="/images/banner_homepage.gif"

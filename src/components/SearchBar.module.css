@@ -86,7 +86,6 @@
 
 /* ─── Form controls (Input & Select) ─────────────────────────────────────────── */
 
-.formControl,
 .formInput,
 .formSelect {
   width: 100% !important;
@@ -107,13 +106,11 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.formControl:hover,
 .formInput:hover,
 .formSelect:hover {
   border-color: #94a3b8 !important;
 }
 
-.formControl:focus,
 .formInput:focus,
 .formSelect:focus {
   border-color: var(--color-brand-teal) !important;

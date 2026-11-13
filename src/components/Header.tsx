@@ -27,21 +27,21 @@ const Header = () => {
 
   return (
     <header className={`container ${styles.header}`}>
-      <div id="menu" className={styles.topMenu}>
+      <div className={styles.topMenu}>
         <ul className={styles.topMenuList}>
           <li><Link href="/meo-ban-hang">Mẹo bán hàng</Link></li>
           <li><Link href="/lien-he">Liên hệ</Link></li>
         </ul>
       </div>
-      <div id="quan-bar" className={styles.headerBar}>
-        <div id="logo" className={styles.logoWrapper}>
+      <div className={styles.headerBar}>
+        <div className={styles.logoWrapper}>
           <Link href="/">
             <img src="/images/logo.png" alt="Logo" className={styles.logoImg} />
           </Link>
         </div>
-        <div id="login" className={styles.authWrapper}>
+        <div className={styles.authWrapper}>
           {user ? (
-            <div ref={dropdownRef} className={styles.dropdownWrapper} id="logged">
+            <div ref={dropdownRef} className={styles.dropdownWrapper}>
               <button
                 className={styles.navBtnOutline}
                 type="button"
@@ -63,17 +63,17 @@ const Header = () => {
             </div>
           ) : (
             <>
-              <Link href="/dang-nhap" id="btn-login">
+              <Link href="/dang-nhap">
                 <button className={styles.navBtn} type="button">Đăng nhập</button>
               </Link>
-              <Link href="/dang-ky" id="btn-register">
+              <Link href="/dang-ky">
                 <button className={styles.navBtn} type="button">Đăng ký</button>
               </Link>
             </>
           )}
           {user && (
             <Link href="/dang-tin">
-              <button className={styles.postBtn} id="btn-post" type="button">
+              <button className={styles.postBtn} type="button">
                 Đăng tin <i className="glyphicon glyphicon-camera"></i>
               </button>
             </Link>

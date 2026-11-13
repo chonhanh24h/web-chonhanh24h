@@ -102,65 +102,12 @@ a {
   text-decoration: none;
 }
 
-/* Glassmorphism utility */
-.glass {
-  background: hsla(var(--background), 0.7);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid hsla(var(--border), 0.2);
-}
-
-/* Modern buttons */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.75rem 1.5rem;
-  border-radius: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: none;
-  gap: 0.5rem;
-  font-size: 0.9375rem;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary), 0.8));
-  color: #ffffff;
-  box-shadow: 0 4px 15px hsla(var(--primary), 0.3);
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px hsla(var(--primary), 0.4);
-  filter: brightness(1.1);
-}
-
-.btn-outline {
-  border: 1.5px solid hsl(var(--border));
-  background-color: transparent;
-  color: hsl(var(--foreground));
-}
-
-.btn-outline:hover {
-  background-color: hsl(var(--secondary));
-  border-color: hsl(var(--primary), 0.3);
-  transform: translateY(-2px);
-}
-
 /* Brand Helpers */
 .bg-teal {
   background-color: var(--color-brand-teal);
 }
-.bg-teal-hover:hover {
-  background-color: var(--color-brand-teal-light);
-}
 .text-teal {
   color: var(--color-brand-teal);
-}
-.text-teal-hover:hover {
-  color: var(--color-brand-teal-light);
 }
 
 /* Disclaimer banner */

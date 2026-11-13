@@ -4,7 +4,7 @@ import styles from './Footer.module.css';
 const Footer = () => {
   return (
     <footer className={`container ${styles.footer}`}>
-      <div id="menu-footer" className={styles.menuFooter}>
+      <div className={styles.menuFooter}>
         <div className={styles.footerCol}>
           <ul>
             <li><Link href="/about">Rules</Link></li>
@@ -36,7 +36,7 @@ const Footer = () => {
           </ul>
         </div>
       </div>
-      <div id="bottom-footer" className={styles.bottomFooter}>
+      <div className={styles.bottomFooter}>
         <div className={styles.footerLogo}></div>
         <p>© 2026 Chợ Nhanh 24h</p>
       </div>

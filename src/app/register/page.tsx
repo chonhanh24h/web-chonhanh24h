@@ -160,9 +160,9 @@ export default function RegisterPage() {
 
   return (
     <div>
-      <main id="login-form" className={styles.pageMain}>
-        <div id="content">
-          <div id="form-register" className="col-md-8 col-sm-8 col-xs-12">
+      <main className={styles.pageMain}>
+        <div>
+          <div className="col-md-8 col-sm-8 col-xs-12">
             <div className={styles.formHead}>
               <h2>Đăng ký</h2>
               <p>Tạo tài khoản <span>miễn phí</span> để quản lý tin đăng của bạn.</p>
@@ -279,7 +279,7 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div id="advantages" className={`col-md-4 col-sm-4 hidden-xs ${styles.advantages}`}>
+          <div className={`col-md-4 col-sm-4 hidden-xs ${styles.advantages}`}>
             <h3>Tất cả lợi ích của khu vực dành riêng:</h3>
             <div className={`item-advantages row ${styles.itemAdvantages}`}>
               <div className="col-lg-4 col-md-4 col-sm-4 col-xs-4 icon">

@@ -74,7 +74,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
 
   return (
     <div className={styles.searchPage}>
-      <div id="breadcrumbs" className={styles.breadcrumbs}>
+      <div className={styles.breadcrumbs}>
         <ol className={styles.breadcrumbList}>
           <li>
             <Link href="/">Trang chủ</Link>
@@ -84,7 +84,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
         </ol>
       </div>
 
-      <div id="search" className={styles.searchHeaderWrapper}>
+      <div className={styles.searchHeaderWrapper}>
         <SearchBar
           categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
           locations={cities.map(city => ({ value: city.alias, label: city.name }))}
@@ -97,8 +97,8 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
         />
       </div>
 
-      <div id="content" className={styles.postListCard}>
-        <div id="post-list">
+      <div className={styles.postListCard}>
+        <div>
           <div className={styles.listHeader}>
             <h1 className={styles.listTitle}>
               {isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}
@@ -106,7 +106,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
             <SortDropdown />
           </div>
 
-          <div id="posts">
+          <div>
             {isLoading ? (
               <div className={styles.loadingState}>
                 <i className="fa fa-spinner fa-spin text-2xl text-brand-teal mb-2 block"></i>

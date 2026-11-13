@@ -194,8 +194,8 @@ export default function ProfilePage() {
 
   return (
     <>
-      {/* HEADER: title-ads */}
-      <header id="title-ads" className={styles.titleAds}>
+      {/* HEADER */}
+      <header className={styles.titleAds}>
         <h1>Thông tin tài khoản</h1>
       </header>
 
@@ -234,7 +234,7 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              <form id="formProfile" onSubmit={handleProfileSubmit}>
+              <form onSubmit={handleProfileSubmit}>
                 <div className={styles.formGroup}>
                   <label htmlFor="email">Email</label>
                   <input
@@ -315,7 +315,7 @@ export default function ProfilePage() {
                 </div>
               )}
 
-              <form id="formPassword" onSubmit={handlePasswordSubmit}>
+              <form onSubmit={handlePasswordSubmit}>
                 <div className={styles.formGroup}>
                   <label htmlFor="oldpassword">
                     Mật khẩu hiện tại <span className={styles.requiredStar}>*</span>

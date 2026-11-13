@@ -51,7 +51,7 @@ export default function LoginPage() {
   return (
     <main className={styles.pageWrapper}>
       <div>
-        <div id="form-login" className={styles.formCard}>
+        <div className={styles.formCard}>
           <div className={styles.formHead}>
             <h2>Đăng nhập</h2>
             <p>Khám phá tất cả các lợi ích dành cho bạn</p>

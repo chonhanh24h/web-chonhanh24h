@@ -6,6 +6,7 @@ import api from '@/services/api';
 import Link from 'next/link';
 import SearchBar from '@/components/SearchBar';
 import SortDropdown from '@/components/SortDropdown';
+import { getPostImageUrl } from '@/utils/image';
 import styles from '@/app/search/search.module.css';
 
 function SearchPageContent({ params }: { params: Promise<{ location: string }> | { location: string } }) {
@@ -124,7 +125,7 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
                   <article key={post._id} className={styles.postItem}>
                     <div className={styles.postThumb}>
                       <img
-                        src={post.image?.[0] || 'https://via.placeholder.com/400x300?text=No+Image'}
+                        src={getPostImageUrl(post.image?.[0], 'https://via.placeholder.com/400x300?text=No+Image')}
                         alt={post.title}
                         onError={(e: any) => {
                           if (!e.target.dataset.fallback) {

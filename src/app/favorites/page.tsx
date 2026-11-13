@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/services/api';
 import Link from 'next/link';
+import { getPostImageUrl } from '@/utils/image';
 import styles from './favorites.module.css';
 
 interface PostItem {
@@ -193,7 +194,7 @@ export default function FavoritesPage() {
                 <div className="articles">
                   {favorites.map((post) => {
                     const countImg = post.image ? post.image.length : 0;
-                    const thumbUrl = post.image?.[0] ? post.image[0] : '/images/post/no-image.gif';
+                    const thumbUrl = getPostImageUrl(post.image?.[0], '/images/post/no-image.gif');
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
@@ -205,7 +206,7 @@ export default function FavoritesPage() {
                               if (!e.target.dataset.fallback) {
                                 e.target.dataset.fallback = '1';
                                 if (post.has_thumb && post.image?.[0]) {
-                                  e.target.src = post.image[0];
+                                  e.target.src = getPostImageUrl(post.image[0]);
                                 } else {
                                   e.target.src = '/images/post/no-image.gif';
                                 }

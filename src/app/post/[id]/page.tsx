@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import api from '@/services/api';
 import { useAuth } from '@/context/AuthContext';
+import { getPostImageUrl } from '@/utils/image';
 import styles from '../post.module.css';
 
 const postSchema = z.object({
@@ -530,12 +531,13 @@ export default function EditPostPage() {
                           {/* 1. Danh sách ảnh đã có trên hệ thống */}
                           {existingImages.map((src, idx) => {
                             const isCover = idx === 0;
+                            const fullSrc = getPostImageUrl(src);
                             return (
                               <div
                                 key={`exist-${idx}`}
                                 className={`${styles.previewCard} ${isCover ? styles.isCover : ''}`}
                               >
-                                <img src={src} alt={`existing-${idx}`} className={styles.previewImage} />
+                                <img src={fullSrc} alt={`existing-${idx}`} className={styles.previewImage} />
 
                                 {/* Huy hiệu ảnh bìa */}
                                 {isCover && (
@@ -574,7 +576,7 @@ export default function EditPostPage() {
                                     <button
                                       type="button"
                                       className={styles.actionBtn}
-                                      onClick={() => setPreviewModalUrl(src)}
+                                      onClick={() => setPreviewModalUrl(fullSrc)}
                                       title="Xem kích thước lớn"
                                     >
                                       <Eye size={14} />

@@ -33,7 +33,7 @@
 }
 
 .breadcrumbList li a:hover {
-  color: var(--color-brand-teal);
+  color: var(--color-brand-teal, #0097A6);
 }
 
 .breadcrumbSeparator {
@@ -43,6 +43,56 @@
 .breadcrumbCurrent {
   font-weight: 600;
   color: #1e293b;
+}
+
+/* ─── Active Filter Tags ────────────────────────────────────────────────────── */
+
+.activeFiltersBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 4px 10px 4px 12px;
+  font-size: 12px;
+  color: #334155;
+  font-weight: 500;
+}
+
+.filterChipRemove {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  transition: color 0.15s ease;
+}
+
+.filterChipRemove:hover {
+  color: #ef4444;
+}
+
+.clearAllFiltersBtn {
+  font-size: 12px;
+  color: var(--color-brand-teal, #0097A6);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 8px;
+  text-decoration: underline;
 }
 
 /* ─── Post List Card (Danh sách bài post) ────────────────────────────────────── */
@@ -73,6 +123,12 @@
   flex-wrap: wrap;
 }
 
+.listTitleWrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .listTitle {
   font-size: 18px;
   font-weight: 700;
@@ -80,9 +136,25 @@
   margin: 0;
 }
 
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 12px;
+  background-color: #f0fdfa;
+  color: var(--color-brand-teal, #0097A6);
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid #ccfbf1;
+}
+
 @media (max-width: 640px) {
   .listTitle {
     font-size: 16px;
+  }
+  .countBadge {
+    font-size: 12px;
+    padding: 1px 8px;
   }
 }
 
@@ -99,14 +171,15 @@
   gap: 16px;
   padding: 16px 12px;
   border-bottom: 1px solid #f1f5f9;
-  border-radius: 8px;
-  transition: background-color 0.15s ease;
+  border-radius: 10px;
+  transition: all 0.2s ease;
   position: relative;
-  text-decoration: none;
+  background: #ffffff;
 }
 
 .postItem:hover {
   background-color: #f8fafc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
 .postItem:last-child {
@@ -126,6 +199,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
 }
 
 @media (max-width: 640px) {
@@ -147,20 +221,29 @@
   height: 100%;
   object-fit: cover;
   display: block;
+  transition: transform 0.3s ease;
+}
+
+.postItem:hover .postThumb img {
+  transform: scale(1.05);
 }
 
 .postBadge {
   position: absolute;
-  top: 6px;
+  bottom: 6px;
   left: 6px;
-  background: rgba(15, 23, 42, 0.7);
+  background: rgba(15, 23, 42, 0.75);
   color: #ffffff;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 11px;
+  font-weight: 500;
   padding: 2px 6px;
   border-radius: 4px;
   backdrop-filter: blur(4px);
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  line-height: 1;
 }
 
 /* Post Content Body */
@@ -188,14 +271,28 @@
 }
 
 .postHeading a:hover {
-  color: var(--color-brand-teal);
+  color: var(--color-brand-teal, #0097A6);
+}
+
+.postPriceWrapper {
+  margin: 0 0 8px;
 }
 
 .postPrice {
   font-size: 16px;
   font-weight: 700;
-  color: var(--color-brand-red);
-  margin: 0 0 6px;
+  color: var(--color-brand-red, #F9423A);
+}
+
+.postPriceNegotiable {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0284c7;
+  background-color: #f0f9ff;
+  border: 1px solid #e0f2fe;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
 }
 
 .postMeta {
@@ -212,43 +309,152 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  white-space: nowrap;
 }
 
 .postMetaItem i {
   font-size: 12px;
+  color: #94a3b8;
+}
+
+.metaDot {
+  color: #cbd5e1;
+  margin-right: 4px;
+}
+
+.locationText {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .locationText {
+    max-width: 160px;
+  }
 }
 
 /* Favorite Heart Button */
 .favButton {
   position: absolute;
-  top: 16px;
+  top: 14px;
   right: 12px;
   background: none;
   border: none;
   color: #94a3b8;
-  font-size: 18px;
+  font-size: 19px;
   cursor: pointer;
-  padding: 4px;
+  padding: 6px;
   border-radius: 50%;
-  transition: color 0.2s ease, transform 0.15s ease;
+  transition: all 0.2s ease;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 2;
 }
 
 .favButton:hover {
-  color: var(--color-brand-red);
+  color: var(--color-brand-red, #F9423A);
   transform: scale(1.15);
+  background-color: #fef2f2;
 }
 
-/* Loading & Empty States */
-.loadingState {
-  text-align: center;
-  padding: 60px 20px;
-  color: #64748b;
-  font-size: 14px;
+.favButtonActive {
+  color: #ef4444;
 }
+
+.favButtonActive i {
+  color: #ef4444;
+}
+
+/* ─── Skeleton Loading (Placeholder Shimmer) ────────────────────────────────── */
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeletonContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeletonItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.skeletonThumb {
+  width: 140px;
+  height: 105px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@media (max-width: 640px) {
+  .skeletonThumb {
+    width: 105px;
+    height: 80px;
+  }
+}
+
+.skeletonBody {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.skeletonTitle {
+  width: 80%;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeletonTitleShort {
+  width: 45%;
+  height: 14px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeletonPrice {
+  width: 110px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  margin-top: 2px;
+}
+
+.skeletonMeta {
+  width: 60%;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ─── Empty State ───────────────────────────────────────────────────────────── */
 
 .emptyState {
   text-align: center;
@@ -257,75 +463,133 @@
 }
 
 .emptyIcon {
-  font-size: 40px;
+  font-size: 48px;
   color: #cbd5e1;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
   display: block;
 }
 
 .emptyTitle {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 700;
   color: #334155;
-  margin: 0 0 6px;
+  margin: 0 0 8px;
 }
 
 .emptyDesc {
-  font-size: 13px;
+  font-size: 14px;
   color: #94a3b8;
-  margin: 0;
+  margin: 0 0 20px;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
-/* Pagination */
-.pagination {
+.emptyResetBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: var(--color-brand-teal, #0097A6);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.emptyResetBtn:hover {
+  background-color: var(--color-brand-teal-dark, #00838f);
+  color: #ffffff;
+}
+
+/* ─── Cursor Pagination: Load More Button ──────────────────────────────────── */
+
+.loadMoreWrapper {
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
-  padding-top: 24px;
+  padding: 24px 0 12px;
   margin-top: 16px;
   border-top: 1px solid #f1f5f9;
 }
 
-.pageBtn {
+.loadMoreBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  background: #fff;
-  color: #475569;
-  text-decoration: none;
+  gap: 8px;
+  padding: 12px 32px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--color-brand-teal, #0097A6);
+  background-color: #ffffff;
+  color: var(--color-brand-teal, #0097A6);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 151, 166, 0.08);
+  min-width: 220px;
 }
 
-.pageBtn:hover:not(.disabled) {
-  border-color: var(--color-brand-teal);
-  color: var(--color-brand-teal);
+.loadMoreBtn:hover:not(:disabled) {
+  background-color: var(--color-brand-teal, #0097A6);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 151, 166, 0.25);
+  transform: translateY(-1px);
 }
 
-.pageBtn.disabled {
-  border-color: #f1f5f9;
-  color: #cbd5e1;
+.loadMoreBtn:disabled {
+  background-color: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
   cursor: not-allowed;
-  pointer-events: none;
+  transform: none;
+  box-shadow: none;
 }
 
-.pageCurrent {
-  display: inline-flex;
-  align-items: center;
+.allLoadedNotice {
+  display: flex;
   justify-content: center;
-  min-width: 34px;
-  height: 34px;
-  padding: 0 8px;
+  align-items: center;
+  padding: 20px 0 8px;
+  margin-top: 16px;
+  border-top: 1px solid #f1f5f9;
   font-size: 13px;
-  font-weight: 700;
-  border-radius: 6px;
-  background: var(--color-brand-teal);
-  color: #fff;
+  color: #94a3b8;
+  font-weight: 500;
 }
 
+/* ─── Toast Notification ────────────────────────────────────────────────────── */
+
+.toastNotification {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 12px 20px;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  animation: toastSlideUp 0.3s ease-out;
+}
+
+@keyframes toastSlideUp {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}

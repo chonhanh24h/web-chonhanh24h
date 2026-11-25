@@ -1,46 +1,69 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
-import api from '@/services/api';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
+import api from '@/services/api';
 import SearchBar from '@/components/SearchBar';
 import SortDropdown from '@/components/SortDropdown';
-import { getPostImageUrl } from '@/utils/image';
+import PostCard, { type PostItemData } from '@/components/PostCard';
+import PostSkeleton from '@/components/PostSkeleton';
 import styles from '@/app/search/search.module.css';
+
+interface CategoryItem {
+  _id: string;
+  name: string;
+  alias: string;
+  level: number;
+  parent_id?: string;
+}
+
+interface CityItem {
+  name: string;
+  alias: string;
+}
 
 function SearchPageContent({ params }: { params: Promise<{ location: string }> | { location: string } }) {
   const resolvedParams = params instanceof Promise ? React.use(params) : params;
   const { location } = resolvedParams;
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const currentPage = parseInt(searchParams.get('page') || '1', 10);
-  const [posts, setPosts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [cities, setCities] = useState<any[]>([]);
+
+  const [posts, setPosts] = useState<PostItemData[]>([]);
+  const [categories, setCategories] = useState<CategoryItem[]>([]);
+  const [cities, setCities] = useState<CityItem[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const createPageUrl = (pageNumber: number) => {
-    const queryParams = new URLSearchParams(searchParams.toString());
-    queryParams.set('page', pageNumber.toString());
-    Array.from(queryParams.keys()).forEach(key => {
-      if (!queryParams.get(key)) {
-        queryParams.delete(key);
-      }
-    });
-    return `/mua-ban/${location}?${queryParams.toString()}`;
-  };
+  const queryKeyword = searchParams.get('q') || searchParams.get('search') || '';
 
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage(null);
+    }, 3000);
+  }, []);
+
+  // Fetch initial posts whenever search parameters or location change
   useEffect(() => {
+    let isCancelled = false;
+
     const fetchData = async () => {
+      setIsLoading(true);
       const paramsObj = Object.fromEntries(searchParams.entries());
       const cleanedParams = Object.fromEntries(
         Object.entries(paramsObj).filter(([_, v]) => v !== '')
       );
 
-      const apiParams: any = { ...cleanedParams };
+      const apiParams: Record<string, string> = { ...cleanedParams };
       if (location !== 'toan-quoc') {
         apiParams.area_alias = location;
       }
+      delete apiParams.cursor;
 
       try {
         const [postsRes, catsRes, citiesRes] = await Promise.all([
@@ -48,48 +71,146 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
           api.get('/categories'),
           api.get('/cities'),
         ]);
-        setPosts(postsRes.data);
-        setCategories(catsRes.data);
-        setCities(citiesRes.data);
+
+        if (isCancelled) return;
+
+        const resData = postsRes.data;
+        const items = Array.isArray(resData) ? resData : (resData?.data || []);
+
+        setPosts(items);
+        setNextCursor(resData?.nextCursor || null);
+        setHasMore(Boolean(resData?.hasMore));
+        setTotal(typeof resData?.total === 'number' ? resData.total : items.length);
+
+        setCategories(catsRes.data || []);
+        setCities(citiesRes.data || []);
       } catch (err) {
-        console.error('Failed to fetch search data', err);
+        if (!isCancelled) {
+          console.error('Failed to fetch search data', err);
+          setPosts([]);
+          setHasMore(false);
+          setNextCursor(null);
+        }
       } finally {
-        setIsLoading(false);
+        if (!isCancelled) {
+          setIsLoading(false);
+        }
       }
     };
+
     fetchData();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [searchParams, location]);
 
-  const handleSaveFavorite = async (id: string) => {
+  // Load more posts via cursor pagination
+  const handleLoadMore = async () => {
+    if (!nextCursor || isLoadingMore) return;
+
+    setIsLoadingMore(true);
+    const paramsObj = Object.fromEntries(searchParams.entries());
+    const cleanedParams = Object.fromEntries(
+      Object.entries(paramsObj).filter(([_, v]) => v !== '')
+    );
+
+    const apiParams: Record<string, string> = {
+      ...cleanedParams,
+      cursor: nextCursor,
+    };
+    if (location !== 'toan-quoc') {
+      apiParams.area_alias = location;
+    }
+
     try {
-      const res = await api.put('/account/my-favorite/save', { id });
-      alert(res.data?.msg || 'Đã lưu vào danh sách yêu thích');
-    } catch (error: any) {
-      if (error.response?.status === 401) {
-        alert('Vui lòng đăng nhập để lưu tin');
-      } else {
-        alert(error.response?.data?.msg || error.response?.data?.message || 'Có lỗi xảy ra');
+      const res = await api.get('/posts', { params: apiParams });
+      const resData = res.data;
+      const newItems: PostItemData[] = Array.isArray(resData) ? resData : (resData?.data || []);
+
+      setPosts((prev) => [...prev, ...newItems]);
+      setNextCursor(resData?.nextCursor || null);
+      setHasMore(Boolean(resData?.hasMore));
+      if (typeof resData?.total === 'number') {
+        setTotal(resData.total);
       }
+    } catch (err) {
+      console.error('Failed to load more posts', err);
+      showToast('Không thể tải thêm tin đăng. Vui lòng thử lại.');
+    } finally {
+      setIsLoadingMore(false);
     }
   };
 
+  const handleFavorite = async (id: string, isFavorited: boolean) => {
+    try {
+      const res = await api.put('/account/my-favorite/save', { id });
+      showToast(res.data?.msg || (isFavorited ? 'Đã lưu vào danh sách yêu thích' : 'Đã bỏ lưu tin'));
+    } catch (error: any) {
+      if (error.response?.status === 401) {
+        showToast('Vui lòng đăng nhập để lưu tin yêu thích');
+      } else {
+        showToast(error.response?.data?.msg || error.response?.data?.message || 'Có lỗi xảy ra');
+      }
+      throw error;
+    }
+  };
+
+  const removeSearchFilter = (paramKey: string) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete(paramKey);
+    nextParams.delete('cursor');
+    const queryString = nextParams.toString();
+    router.push(`/mua-ban/${location}${queryString ? `?${queryString}` : ''}`);
+  };
+
+  const clearAllFilters = () => {
+    router.push('/mua-ban/toan-quoc');
+  };
+
+  const currentLocationName = cities.find((c) => c.alias === location)?.name || (location === 'toan-quoc' ? 'Toàn quốc' : location);
+
   return (
     <div className={styles.searchPage}>
+      {/* Toast Notification */}
+      {toastMessage && (
+        <div className={styles.toastNotification} role="alert">
+          <i className="fa fa-info-circle text-brand-teal" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {/* Breadcrumbs */}
       <div className={styles.breadcrumbs}>
         <ol className={styles.breadcrumbList}>
           <li>
             <Link href="/">Trang chủ</Link>
           </li>
           <li className={styles.breadcrumbSeparator}>/</li>
-          <li className={styles.breadcrumbCurrent}>Tìm kiếm</li>
+          <li>
+            <Link href="/mua-ban/toan-quoc">Mua bán</Link>
+          </li>
+          {location !== 'toan-quoc' && (
+            <>
+              <li className={styles.breadcrumbSeparator}>/</li>
+              <li className={styles.breadcrumbCurrent}>{currentLocationName}</li>
+            </>
+          )}
         </ol>
       </div>
 
+      {/* Search Header */}
       <div className={styles.searchHeaderWrapper}>
         <SearchBar
-          categories={categories.map(cat => ({ value: cat.alias, label: cat.name, level: cat.level, parent_id: cat.parent_id, _id: cat._id }))}
-          locations={cities.map(city => ({ value: city.alias, label: city.name }))}
-          defaultQuery={searchParams.get('q') || searchParams.get('search') || ''}
+          categories={categories.map((cat) => ({
+            value: cat.alias,
+            label: cat.name,
+            level: cat.level,
+            parent_id: cat.parent_id,
+            _id: cat._id,
+          }))}
+          locations={cities.map((city) => ({ value: city.alias, label: city.name }))}
+          defaultQuery={queryKeyword}
           defaultCategory="tat-ca-danh-muc"
           defaultLocation={location}
           queryPlaceholder="Nội dung tìm kiếm"
@@ -98,109 +219,125 @@ function SearchPageContent({ params }: { params: Promise<{ location: string }> |
         />
       </div>
 
-      <div className={styles.postListCard}>
-        <div>
-          <div className={styles.listHeader}>
-            <h1 className={styles.listTitle}>
-              {isLoading ? 'Đang tìm kiếm...' : `${posts.length} kết quả tìm được`}
-            </h1>
-            <SortDropdown />
-          </div>
+      {/* Active Filter Chips */}
+      {(queryKeyword || location !== 'toan-quoc') && (
+        <div className={styles.activeFiltersBar}>
+          {queryKeyword && (
+            <span className={styles.filterChip}>
+              Từ khóa: &quot;{queryKeyword}&quot;
+              <button
+                type="button"
+                className={styles.filterChipRemove}
+                onClick={() => removeSearchFilter('q')}
+                title="Bỏ lọc từ khóa"
+              >
+                <i className="fa fa-times" />
+              </button>
+            </span>
+          )}
+          {location !== 'toan-quoc' && (
+            <span className={styles.filterChip}>
+              Khu vực: {currentLocationName}
+              <button
+                type="button"
+                className={styles.filterChipRemove}
+                onClick={() => router.push(`/mua-ban/toan-quoc${searchParams.toString() ? `?${searchParams.toString()}` : ''}`)}
+                title="Đổi về toàn quốc"
+              >
+                <i className="fa fa-times" />
+              </button>
+            </span>
+          )}
+          <button
+            type="button"
+            className={styles.clearAllFiltersBtn}
+            onClick={clearAllFilters}
+          >
+            Xóa tất cả bộ lọc
+          </button>
+        </div>
+      )}
 
-          <div>
-            {isLoading ? (
-              <div className={styles.loadingState}>
-                <i className="fa fa-spinner fa-spin text-2xl text-brand-teal mb-2 block"></i>
-                Đang tải danh sách tin đăng...
-              </div>
-            ) : posts.length === 0 ? (
-              <div className={styles.emptyState}>
-                <i className={`fa fa-search ${styles.emptyIcon}`}></i>
-                <h3 className={styles.emptyTitle}>Không tìm thấy kết quả nào</h3>
-                <p className={styles.emptyDesc}>Hãy thử điều chỉnh bộ lọc hoặc từ khóa tìm kiếm của bạn.</p>
-              </div>
-            ) : (
+      {/* Post List Card */}
+      <div className={styles.postListCard}>
+        <div className={styles.listHeader}>
+          <div className={styles.listTitleWrapper}>
+            <h1 className={styles.listTitle}>
+              {isLoading ? 'Đang tìm kiếm tin đăng...' : 'Kết quả tìm kiếm'}
+            </h1>
+            {!isLoading && total > 0 && (
+              <span className={styles.countBadge}>
+                {total} tin đăng
+              </span>
+            )}
+          </div>
+          <SortDropdown />
+        </div>
+
+        <div>
+          {isLoading ? (
+            <PostSkeleton count={6} />
+          ) : posts.length === 0 ? (
+            <div className={styles.emptyState}>
+              <i className={`fa fa-search ${styles.emptyIcon}`} />
+              <h3 className={styles.emptyTitle}>Không tìm thấy kết quả nào</h3>
+              <p className={styles.emptyDesc}>
+                Hãy thử điều chỉnh từ khóa tìm kiếm hoặc chọn danh mục, khu vực khác.
+              </p>
+              <button
+                type="button"
+                className={styles.emptyResetBtn}
+                onClick={clearAllFilters}
+              >
+                <i className="fa fa-refresh mr-1" />
+                Khám phá tất cả tin đăng
+              </button>
+            </div>
+          ) : (
+            <>
               <div className={styles.postsContainer}>
                 {posts.map((post) => (
-                  <article key={post._id} className={styles.postItem}>
-                    <div className={styles.postThumb}>
-                      <img
-                        src={getPostImageUrl(post.image?.[0], 'https://via.placeholder.com/400x300?text=No+Image')}
-                        alt={post.title}
-                        onError={(e: any) => {
-                          if (!e.target.dataset.fallback) {
-                            e.target.dataset.fallback = '1';
-                            e.target.src = 'https://via.placeholder.com/400x300?text=No+Image';
-                          }
-                        }}
-                      />
-                      <div className={styles.postBadge}>
-                        <span>{post.image?.length || 0}</span>
-                      </div>
-                    </div>
-
-                    <div className={styles.postBody}>
-                      <h3 className={styles.postHeading}>
-                        <Link href={`/tin-dang/${post.category_alias}/${post.title_alias}/${post._id}`}>
-                          {post.title}
-                        </Link>
-                      </h3>
-                      <p className={styles.postPrice}>
-                        {post.price?.toLocaleString('vi-VN')} đ
-                      </p>
-                      <p className={styles.postMeta}>
-                        <span className={styles.postMetaItem}>
-                          <i className="fa fa-clock-o"></i>
-                          {new Date(post.createdAt).toLocaleDateString('vi-VN')}
-                        </span>
-                        {(post.address || post.city || post.area) && (
-                          <span className={styles.postMetaItem}>
-                            <span>•</span>
-                            <i className="fa fa-map-marker"></i>
-                            {post.address && `${post.address}, `}
-                            {post.city && `${post.city}, `}
-                            {post.area}
-                          </span>
-                        )}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      className={styles.favButton}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        handleSaveFavorite(post._id);
-                      }}
-                      title="Lưu tin yêu thích"
-                    >
-                      <i className="fa fa-heart-o"></i>
-                    </button>
-                  </article>
+                  <PostCard
+                    key={post._id}
+                    post={post}
+                    onFavorite={handleFavorite}
+                  />
                 ))}
               </div>
-            )}
 
-            {!isLoading && posts.length > 0 && (
-              <div className={styles.pagination}>
-                <Link
-                  href={currentPage <= 1 ? '#' : createPageUrl(currentPage - 1)}
-                  className={`${styles.pageBtn} ${currentPage <= 1 ? styles.disabled : ''}`}
-                >
-                  &laquo; Previous
-                </Link>
-                <span className={styles.pageCurrent}>
-                  {currentPage}
-                </span>
-                <Link
-                  href={posts.length < 20 ? '#' : createPageUrl(currentPage + 1)}
-                  className={`${styles.pageBtn} ${posts.length < 20 ? styles.disabled : ''}`}
-                >
-                  Next &raquo;
-                </Link>
-              </div>
-            )}
-          </div>
+              {/* Cursor Pagination: Load More */}
+              {hasMore && (
+                <div className={styles.loadMoreWrapper}>
+                  <button
+                    type="button"
+                    className={styles.loadMoreBtn}
+                    onClick={handleLoadMore}
+                    disabled={isLoadingMore}
+                  >
+                    {isLoadingMore ? (
+                      <>
+                        <i className="fa fa-spinner fa-spin mr-2" />
+                        Đang tải thêm tin đăng...
+                      </>
+                    ) : (
+                      <>
+                        <i className="fa fa-chevron-down mr-2" />
+                        Xem thêm tin đăng {total > posts.length ? `(${total - posts.length} tin còn lại)` : ''}
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
+
+              {/* All Posts Loaded Notice */}
+              {!hasMore && posts.length > 0 && (
+                <div className={styles.allLoadedNotice}>
+                  <i className="fa fa-check-circle-o mr-1" />
+                  Đã hiển thị tất cả {posts.length} tin đăng
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

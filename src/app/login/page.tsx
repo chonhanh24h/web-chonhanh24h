@@ -33,10 +33,10 @@ export default function LoginPage() {
     setError(null);
     try {
       const response = await api.post('/auth/login', data);
-      const { access_token, user } = response.data;
-      
-      if (access_token && user) {
-        login(access_token, user);
+      const { user } = response.data;
+
+      if (user) {
+        login(user);
         router.push('/');
       } else if (response.data.error) {
         setError(response.data.error);

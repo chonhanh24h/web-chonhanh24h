@@ -69,7 +69,7 @@ export default function FavoritesPage() {
     setError('');
 
     try {
-      const res = await api.get('/account/my-favorite', {
+      const res = await api.get('/account/favorites', {
         params: { page: page || 1 }
       });
       const results = res.data;
@@ -108,7 +108,7 @@ export default function FavoritesPage() {
 
   const removeFavorite = async (id: string) => {
     try {
-      const res = await api.put('/account/my-favorite/unsave', { id });
+      const res = await api.delete(`/account/favorites/${id}`);
       if (res.data.status) {
         setFavorites(prev => prev.filter(p => p._id !== id));
       } else {
@@ -123,7 +123,7 @@ export default function FavoritesPage() {
   const removeAllFavorites = async () => {
     if (!confirm('Bạn có chắc chắn muốn xóa tất cả tin yêu thích?')) return;
     try {
-      const res = await api.put('/account/my-favorite/unsave-all');
+      const res = await api.delete('/account/favorites');
       if (res.data.status) {
         setFavorites([]);
         setPageNext(undefined);

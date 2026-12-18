@@ -250,7 +250,7 @@ export default function EditPostPage() {
     const s3Urls: string[] = [];
     for (let i = 0; i < imageFiles.length; i++) {
       const file = imageFiles[i];
-      const { data } = await api.post('/posts/upload-url', {
+      const { data } = await api.post('/posts/upload-urls', {
         fileName: file.name,
         fileType: file.type,
       });

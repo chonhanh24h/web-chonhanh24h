@@ -65,7 +65,7 @@ export default function RegisterPage() {
     setIsSendingOtp(true);
     setOtpError(null);
     try {
-      await api.post('/auth/register/request-otp', { email });
+      await api.post('/auth/register/otp', { email });
       setOtpSent(true);
       setOtpCooldown(60);
       otpRefs.current[0]?.focus();

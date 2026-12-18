@@ -84,7 +84,7 @@ export default function MyAdsPage() {
   // Fetch analytics
   const fetchAnalytics = useCallback(async () => {
     try {
-      const res = await api.get('/posts/my-ads/analytic');
+      const res = await api.get('/posts/me/analytics');
       console.log('res', res);
       const data = res.data;
       if (data) {
@@ -107,7 +107,7 @@ export default function MyAdsPage() {
     setError('');
 
     try {
-      const res = await api.get('/posts/my-ads/list', {
+      const res = await api.get('/posts/me', {
         params: { page, type }
       });
       const results: MyAdsResponse = res.data;
@@ -167,7 +167,7 @@ export default function MyAdsPage() {
   // Update post status
   const updateStatus = async (id: string, type: number) => {
     try {
-      const res = await api.put('/posts/my-ads/update-status', { id, type });
+      const res = await api.put(`/posts/${id}/status`, { type });
       const data = res.data;
       if (data.status) {
         // Optimistically update counts

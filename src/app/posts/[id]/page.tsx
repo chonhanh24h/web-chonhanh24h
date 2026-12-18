@@ -84,7 +84,7 @@ export default function PostDetailPage() {
 
   const handleSaveFavorite = async (postId: string) => {
     try {
-      const res = await api.put('/account/my-favorite/save', { id: postId });
+      const res = await api.post('/account/favorites', { id: postId });
       setIsSaved(true);
       alert(res.data?.msg || 'Đã lưu vào danh sách yêu thích');
     } catch (error: any) {

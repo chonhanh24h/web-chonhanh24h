@@ -164,7 +164,7 @@ function CategorySearchPageContent({
 
   const handleFavorite = async (id: string, isFavorited: boolean) => {
     try {
-      const res = await api.put('/account/my-favorite/save', { id });
+      const res = await api.post('/account/favorites', { id });
       showToast(res.data?.msg || (isFavorited ? 'Đã lưu vào danh sách yêu thích' : 'Đã bỏ lưu tin'));
     } catch (error: any) {
       if (error.response?.status === 401) {

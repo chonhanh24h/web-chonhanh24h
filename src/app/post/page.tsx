@@ -226,8 +226,8 @@ export default function CreatePostPage() {
     for (let i = 0; i < imageFiles.length; i++) {
       const file = imageFiles[i];
       // Step 2: Request presigned URL from post-service
-      // POST /posts/upload-url — backend returns { presignedUrl, imageUrl }
-      const { data } = await api.post('/posts/upload-url', {
+      // POST /posts/upload-urls — backend returns { presignedUrl, imageUrl }
+      const { data } = await api.post('/posts/upload-urls', {
         fileName: file.name,
         fileType: file.type,
       });

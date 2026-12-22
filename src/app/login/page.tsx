@@ -65,33 +65,33 @@ export default function LoginPage() {
 
           <div className={styles.formBody}>
             <form onSubmit={handleSubmit(onSubmit)}>
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
+              <div className="mb-4">
+                <label htmlFor="email" className="block mb-1.5 text-sm font-semibold text-gray-700">Email</label>
                 <input
                   type="email"
-                  className="form-control"
+                  className="bg-white"
                   id="email"
                   {...register('email')}
                 />
                 {errors.email && <p className={styles.fieldError}>{errors.email.message}</p>}
               </div>
-              <div className="form-group">
-                <label htmlFor="password">Mật khẩu</label>
+              <div className="mb-4">
+                <label htmlFor="password" className="block mb-1.5 text-sm font-semibold text-gray-700">Mật khẩu</label>
                 <input
                   type="password"
-                  className="form-control"
+                  className="bg-white"
                   id="password"
                   {...register('password')}
                 />
                 <p className={styles.forgotPassword}><Link href="/forgot-password">Quên mật khẩu?</Link></p>
                 {errors.password && <p className={styles.fieldError}>{errors.password.message}</p>}
               </div>
-              <div className="checkbox">
-                <label>
-                  <input type="checkbox" /> Ghi nhớ đăng nhập
+              <div className="mb-4">
+                <label className="inline-flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+                  <input type="checkbox" className="h-4 w-4 rounded border-gray-300 accent-brand-teal" /> Ghi nhớ đăng nhập
                 </label>
               </div>
-              <div className="form-group">
+              <div className="mb-4">
                 <button type="submit" className={styles.btnLogin} disabled={isLoading}>
                   {isLoading ? <Loader2 className="w-6 h-6 animate-spin mx-auto" /> : 'Đăng nhập'}
                 </button>
@@ -103,10 +103,8 @@ export default function LoginPage() {
             <Link href="/dang-ky">
               <button type="button" className={styles.btnRegister}>Đăng ký</button>
             </Link>
-            <div className="clearfix"></div>
           </div>
         </div>
-        <div className="clearfix"></div>
       </div>
     </main>
   );

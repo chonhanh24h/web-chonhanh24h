@@ -166,8 +166,8 @@ export default function FavoritesPage() {
       {/* TAB MENU */}
       <nav className={styles.menuAds}>
         <ul>
-          <li className="active">
-            <i className="fa fa-heart"></i> Yêu thích (<label className="count">{favorites.length}</label>)
+          <li className={styles.active}>
+            <i className="fa fa-heart"></i> Yêu thích (<span className="count">{favorites.length}</span>)
           </li>
           <li
             className={styles.clearFavAll}
@@ -180,15 +180,15 @@ export default function FavoritesPage() {
 
       {/* LIST FAVORITES */}
       <section className={styles.listAds}>
-        <div className="row">
-          <div className="col-lg-12 col-md-12 col-sm-12 col-xs-12 no-padding content-left">
+        <div className="w-full">
+          <div className="w-full">
             {isLoading ? (
               <div className="text-center py-20">
                 <i className="fa fa-spinner fa-spin fa-3x text-teal"></i>
                 <p className="mt-4 text-muted-foreground">Đang tải...</p>
               </div>
             ) : error ? (
-              <div className="alert alert-danger text-center">{error}</div>
+              <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-center text-sm text-red-700">{error}</div>
             ) : favorites.length > 0 ? (
               <>
                 <div className="articles">
@@ -198,7 +198,7 @@ export default function FavoritesPage() {
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
-                      <article className={`col-sm-12 ${styles.postItem}`} key={post._id}>
+                      <article className={`w-full ${styles.postItem}`} key={post._id}>
                         <div className={styles.postImg}>
                           <img
                             src={thumbUrl}
@@ -246,7 +246,6 @@ export default function FavoritesPage() {
                             </button>
                           </div>
                         </div>
-                        <div className="clearfix"></div>
                       </article>
                     );
                   })}
@@ -269,7 +268,7 @@ export default function FavoritesPage() {
                 )}
               </>
             ) : (
-              <div className={`alert alert-info text-center ${styles.emptyState}`}>
+              <div className={`rounded-md border border-sky-200 bg-sky-50 px-4 py-6 text-center text-sm text-sky-800 ${styles.emptyState}`}>
                 <i className={`fa fa-heart-o fa-3x ${styles.emptyIcon}`}></i>
                 <strong>Danh sách yêu thích trống</strong>
                 <p className={styles.emptyDesc}>

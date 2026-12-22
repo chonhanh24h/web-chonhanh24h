@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
+import { ChevronDown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/services/api';
 import { getPostImageUrl } from '@/utils/image';
@@ -218,50 +219,57 @@ export default function MyAdsPage() {
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }, [open]);
 
+    const menuItemClass =
+      'block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-gray-900 whitespace-nowrap no-underline';
+
     return (
-      <div className={`dropdown${open ? ' open' : ''}`} ref={ref}>
+      <div className="relative inline-block" ref={ref}>
         <button
-          className="btn btn-default dropdown-toggle"
+          className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-brand-teal/30 cursor-pointer"
           type="button"
           aria-haspopup="true"
           aria-expanded={open}
           onClick={() => setOpen(prev => !prev)}
         >
-          Áp dụng <span className="caret"></span>
+          Áp dụng
+          <ChevronDown
+            className={`w-4 h-4 shrink-0 transition-transform duration-150 ${open ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
         </button>
         {open && (
-          <ul className="dropdown-menu" style={{ display: 'block', position: 'absolute', zIndex: 1000 }}>
+          <ul className="absolute right-0 top-full mt-1 z-50 min-w-[140px] rounded-md border border-gray-200 bg-white py-1 shadow-lg list-none m-0">
             {status === 1 && ( // waiting
               <>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); setOpen(false); }}>Hủy</a></li>
-                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); setOpen(false); }}>Hủy</a></li>
+                <li><a href={editUrl} className={menuItemClass} target="_blank">Chỉnh sửa</a></li>
               </>
             )}
             {status === 2 && ( // adding
               <>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 3); setOpen(false); }}>Hoàn thành</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); setOpen(false); }}>Hủy</a></li>
-                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 3); setOpen(false); }}>Hoàn thành</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 4); setOpen(false); }}>Hủy</a></li>
+                <li><a href={editUrl} className={menuItemClass} target="_blank">Chỉnh sửa</a></li>
               </>
             )}
             {status === 3 && ( // done
               <>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
-                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
+                <li><a href={editUrl} className={menuItemClass} target="_blank">Chỉnh sửa</a></li>
               </>
             )}
             {status === 4 && ( // cancel
               <>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 1); setOpen(false); }}>Khôi phục</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
-                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 1); setOpen(false); }}>Khôi phục</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
+                <li><a href={editUrl} className={menuItemClass} target="_blank">Chỉnh sửa</a></li>
               </>
             )}
             {status === 5 && ( // expired
               <>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); /* renew logic */ }}>Gia hạn</a></li>
-                <li><a href="#" onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
-                <li><a href={editUrl} target="_blank">Chỉnh sửa</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); /* renew logic */ }}>Gia hạn</a></li>
+                <li><a href="#" className={menuItemClass} onClick={(e) => { e.preventDefault(); updateStatus(post._id, 6); setOpen(false); }}>Xóa</a></li>
+                <li><a href={editUrl} className={menuItemClass} target="_blank">Chỉnh sửa</a></li>
               </>
             )}
           </ul>
@@ -323,7 +331,7 @@ export default function MyAdsPage() {
 
       {/* LIST ADS */}
       <section className={styles.listAds}>
-        <div className="row">
+        <div className="w-full">
           <div>
             {isLoading ? (
               <div className="text-center py-20">
@@ -331,7 +339,7 @@ export default function MyAdsPage() {
                 <p className="mt-4 text-muted-foreground">Đang tải...</p>
               </div>
             ) : error ? (
-              <div className="alert alert-danger text-center">{error}</div>
+              <div className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-center text-sm text-red-700">{error}</div>
             ) : posts.length > 0 ? (
               <>
                 <div className="articles">
@@ -341,7 +349,7 @@ export default function MyAdsPage() {
                     const postLink = `/tin-dang/${post.category_alias || 'khac'}/${alias(post.title)}/${alias(post._id)}`;
 
                     return (
-                      <article className={`col-sm-12 ${styles.postItem}`} key={post._id}>
+                      <article className={`w-full ${styles.postItem}`} key={post._id}>
                         <div className={styles.postImg}>
                           <img
                             src={thumbUrl}
@@ -383,7 +391,6 @@ export default function MyAdsPage() {
                             <ActionDropdown post={post} />
                           </div>
                         </div>
-                        <div className="clearfix"></div>
                       </article>
                     );
                   })}
@@ -406,7 +413,7 @@ export default function MyAdsPage() {
                 )}
               </>
             ) : (
-              <div className="alert alert-info text-center">
+              <div className="rounded-md border border-sky-200 bg-sky-50 px-4 py-4 text-center text-sm text-sky-800">
                 <strong>Danh sách rỗng</strong>
               </div>
             )}

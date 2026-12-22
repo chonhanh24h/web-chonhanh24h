@@ -148,7 +148,7 @@ export default function RegisterPage() {
 
   if (success) {
     return (
-      <div className="container" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="max-w-[1200px] mx-auto px-4 min-h-[60vh] flex items-center justify-center">
         <div style={{ textAlign: 'center', padding: '40px', border: '1px solid #d6e9c6', borderRadius: '10px', backgroundColor: '#dff0d8', color: '#3c763d' }}>
           <CheckCircle2 size={64} style={{ margin: '0 auto 20px', color: '#3c763d' }} />
           <h2 style={{ fontSize: '24px', fontWeight: 'bold', marginBottom: '10px' }}>Đăng ký thành công!</h2>
@@ -161,8 +161,8 @@ export default function RegisterPage() {
   return (
     <div>
       <main className={styles.pageMain}>
-        <div>
-          <div className="col-md-8 col-sm-8 col-xs-12">
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+          <div className="sm:col-span-8">
             <div className={styles.formHead}>
               <h2>Đăng ký</h2>
               <p>Tạo tài khoản <span>miễn phí</span> để quản lý tin đăng của bạn.</p>
@@ -176,23 +176,23 @@ export default function RegisterPage() {
 
             <div className={styles.formBody}>
               <form onSubmit={handleSubmit(onSubmit)}>
-                <div className="form-group">
-                  <label htmlFor="fullName">Họ và tên</label>
+                <div className="mb-4">
+                  <label htmlFor="fullName" className="block mb-1.5 text-sm font-semibold text-gray-700">Họ và tên</label>
                   <input
                     type="text"
-                    className="form-control"
+                    className="block bg-white"
                     id="fullName"
                     placeholder="Họ và tên"
                     {...register('fullName')}
                   />
                   {errors.fullName && <p className={styles.fieldError}>{errors.fullName.message}</p>}
                 </div>
-                <div className="form-group">
-                  <label htmlFor="email">Email</label>
+                <div className="mb-4">
+                  <label htmlFor="email" className="block mb-1.5 text-sm font-semibold text-gray-700">Email</label>
                   <div className={styles.emailOtpRow}>
                     <input
                       type="email"
-                      className={`form-control ${styles.emailInput}`}
+                      className={`block bg-white ${styles.emailInput}`}
                       id="email"
                       placeholder="Email"
                       {...register('email')}
@@ -220,8 +220,8 @@ export default function RegisterPage() {
                   {otpError && <p className={styles.fieldError}>{otpError}</p>}
                   {otpSent && !otpError && <p style={{ fontSize: '12px', marginTop: '5px', color: '#3c763d' }}>✓ Mã OTP đã được gửi đến email của bạn.</p>}
                 </div>
-                <div className="form-group">
-                  <label htmlFor="otp">Mã OTP</label>
+                <div className="mb-4">
+                  <label htmlFor="otp" className="block mb-1.5 text-sm font-semibold text-gray-700">Mã OTP</label>
                   <input type="hidden" {...register('otp')} />
                   <div className={styles.otpContainer}>
                     {otpValues.map((digit, index) => (
@@ -243,22 +243,22 @@ export default function RegisterPage() {
                   </div>
                   {errors.otp && <p className={styles.fieldError}>{errors.otp.message}</p>}
                 </div>
-                <div className="form-group">
-                  <label htmlFor="password">Mật khẩu</label>
+                <div className="mb-4">
+                  <label htmlFor="password" className="block mb-1.5 text-sm font-semibold text-gray-700">Mật khẩu</label>
                   <input
                     type="password"
-                    className="form-control"
+                    className="block bg-white"
                     id="password"
                     placeholder="Mật khẩu"
                     {...register('password')}
                   />
                   {errors.password && <p className={styles.fieldError}>{errors.password.message}</p>}
                 </div>
-                <div className="form-group">
-                  <label htmlFor="confirmPassword">Nhập lại mật khẩu</label>
+                <div className="mb-4">
+                  <label htmlFor="confirmPassword" className="block mb-1.5 text-sm font-semibold text-gray-700">Nhập lại mật khẩu</label>
                   <input
                     type="password"
-                    className="form-control"
+                    className="block bg-white"
                     id="confirmPassword"
                     placeholder="Nhập lại mật khẩu"
                     {...register('confirmPassword')}
@@ -266,9 +266,10 @@ export default function RegisterPage() {
                   {errors.confirmPassword && <p className={styles.fieldError}>{errors.confirmPassword.message}</p>}
                 </div>
 
-                <div className={`checkbox ${styles.checkboxRow}`}>
-                  <label>
-                    <input type="checkbox" required /> Tôi chấp nhận các điều khoản sử dụng và chính sách bảo mật của Chợ Nhanh 24h.
+                <div className={styles.checkboxRow}>
+                  <label className="flex items-start gap-2 cursor-pointer select-none">
+                    <input type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 rounded border-gray-300 accent-brand-teal" />
+                    <span>Tôi chấp nhận các điều khoản sử dụng và chính sách bảo mật của Chợ Nhanh 24h.</span>
                   </label>
                 </div>
                 <button type="submit" className={styles.btnRegisterSubmit} disabled={isLoading}>
@@ -279,40 +280,38 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <div className={`col-md-4 col-sm-4 hidden-xs ${styles.advantages}`}>
+          <div className={`hidden sm:block sm:col-span-4 ${styles.advantages}`}>
             <h3>Tất cả lợi ích của khu vực dành riêng:</h3>
-            <div className={`item-advantages row ${styles.itemAdvantages}`}>
-              <div className="col-lg-4 col-md-4 col-sm-4 col-xs-4 icon">
-                <img src="/images/signup_veloce.png" alt="" />
+            <div className={`grid grid-cols-12 items-center gap-3 ${styles.itemAdvantages}`}>
+              <div className="col-span-4">
+                <img src="/images/signup_veloce.png" alt="" className="max-w-full h-auto" />
               </div>
-              <div className={`col-lg-8 col-md-8 col-sm-8 col-xs-8 ${styles.message}`}>
+              <div className={`col-span-8 ${styles.message}`}>
                 <h3><span className={styles.msgIndex}>1.</span> Nhanh chóng</h3>
                 <p>Quản lý tin đăng của bạn nhanh chóng và hiệu quả. Đăng tin mà không cần email xác nhận.</p>
               </div>
             </div>
 
-            <div className={`item-advantages row ${styles.itemAdvantages}`}>
-              <div className="col-lg-4 col-md-4 col-sm-4 col-xs-4 icon">
-                <img src="/images/signup_comoda.png" alt="" />
+            <div className={`grid grid-cols-12 items-center gap-3 ${styles.itemAdvantages}`}>
+              <div className="col-span-4">
+                <img src="/images/signup_comoda.png" alt="" className="max-w-full h-auto" />
               </div>
-              <div className={`col-lg-8 col-md-8 col-sm-8 col-xs-8 ${styles.message}`}>
+              <div className={`col-span-8 ${styles.message}`}>
                 <h3><span className={styles.msgIndex}>2.</span> Thoải mái</h3>
                 <p>Kích hoạt các dịch vụ hiển thị một cách thoải mái bất cứ lúc nào!</p>
               </div>
             </div>
 
-            <div className={`item-advantages row ${styles.itemAdvantages}`}>
-              <div className="col-lg-4 col-md-4 col-sm-4 col-xs-4 icon">
-                <img src="/images/signup_utile.png" alt="" />
+            <div className={`grid grid-cols-12 items-center gap-3 ${styles.itemAdvantages}`}>
+              <div className="col-span-4">
+                <img src="/images/signup_utile.png" alt="" className="max-w-full h-auto" />
               </div>
-              <div className={`col-lg-8 col-md-8 col-sm-8 col-xs-8 ${styles.message}`}>
+              <div className={`col-span-8 ${styles.message}`}>
                 <h3><span className={styles.msgIndex}>3.</span> Hữu ích</h3>
                 <p>Theo dõi thống kê tin đăng của bạn: lượt xem và phản hồi.</p>
               </div>
             </div>
           </div>
-
-          <div className="clearfix"></div>
         </div>
       </main>
     </div>

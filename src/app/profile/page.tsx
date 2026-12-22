@@ -201,9 +201,9 @@ export default function ProfilePage() {
 
       {/* CONTENT: content-t1 */}
       <section className={styles.contentSection}>
-        <div className="row">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN */}
-          <div className="col-lg-8 col-md-8 col-sm-12 col-xs-12">
+          <div className="md:col-span-8">
             {/* DESCRIPTION BLOCK */}
             <div className={styles.blockDescription}>
               <p>
@@ -392,7 +392,7 @@ export default function ProfilePage() {
           </div>
 
           {/* RIGHT COLUMN */}
-          <div className="col-lg-4 col-md-4 col-sm-12 col-xs-12">
+          <div className="md:col-span-4">
             <div className={styles.sideCard}>
               <div className={styles.sideCardHeader}>
                 <div className={styles.userAvatar}>
@@ -445,7 +445,6 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        <div className="clearfix"></div>
       </section>
     </>
   );

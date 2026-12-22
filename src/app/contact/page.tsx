@@ -58,8 +58,8 @@ export default function ContactPage() {
   };
 
   return (
-    <div className={styles.pageMain}>
-      <div className="col-md-8 col-sm-8 col-xs-12">
+    <div className={`grid grid-cols-1 sm:grid-cols-12 gap-6 items-start ${styles.pageMain}`}>
+      <div className="sm:col-span-8">
         <div className={styles.formHead}>
           <h2>Liên hệ</h2>
           <p>Sử dụng mẫu này để liên hệ với <b>Chợ Nhanh 24h</b></p>
@@ -79,11 +79,11 @@ export default function ContactPage() {
           )}
 
           <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="form-group">
-              <label htmlFor="name">Họ tên</label>
+            <div className="mb-4">
+              <label htmlFor="name" className="block mb-1.5 text-sm font-semibold text-gray-700">Họ tên</label>
               <input
                 type="text"
-                className="form-control"
+                className="block bg-white"
                 id="name"
                 placeholder="Họ tên của bạn"
                 {...register('name')}
@@ -91,11 +91,11 @@ export default function ContactPage() {
               {errors.name && <p className={styles.fieldError}>{errors.name.message}</p>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="email">Email</label>
+            <div className="mb-4">
+              <label htmlFor="email" className="block mb-1.5 text-sm font-semibold text-gray-700">Email</label>
               <input
                 type="email"
-                className="form-control"
+                className="block bg-white"
                 id="email"
                 placeholder="Email"
                 {...register('email')}
@@ -103,11 +103,11 @@ export default function ContactPage() {
               {errors.email && <p className={styles.fieldError}>{errors.email.message}</p>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="title">Tiêu đề</label>
+            <div className="mb-4">
+              <label htmlFor="title" className="block mb-1.5 text-sm font-semibold text-gray-700">Tiêu đề</label>
               <input
                 type="text"
-                className={`form-control ${styles.fullWidth}`}
+                className={`block bg-white ${styles.fullWidth}`}
                 id="title"
                 placeholder="Tiêu đề"
                 {...register('title')}
@@ -115,11 +115,11 @@ export default function ContactPage() {
               {errors.title && <p className={styles.fieldError}>{errors.title.message}</p>}
             </div>
 
-            <div className="form-group">
-              <label htmlFor="content">Nội dung</label>
+            <div className="mb-4">
+              <label htmlFor="content" className="block mb-1.5 text-sm font-semibold text-gray-700">Nội dung</label>
               <textarea
                 rows={6}
-                className={`form-control ${styles.fullWidth}`}
+                className={`block bg-white ${styles.fullWidth}`}
                 id="content"
                 placeholder="Nhập nội dung ở đây..."
                 {...register('content')}
@@ -134,7 +134,7 @@ export default function ContactPage() {
         </div>
       </div>
 
-      <div className={`col-md-4 col-sm-4 hidden-xs ${styles.advantages}`}>
+      <div className={`hidden sm:block sm:col-span-4 ${styles.advantages}`}>
         <h3>Những lợi ích khi là thành viên của <b>Chợ Nhanh 24h</b>:</h3>
         <div className={styles.itemAdvantages}>
           <div className={styles.icon}>
@@ -166,7 +166,6 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-      <div className="clearfix" />
     </div>
   );
 }
